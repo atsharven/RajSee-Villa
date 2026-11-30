@@ -1,24 +1,29 @@
+
 # RajSee Villa
 
-Open [the viewer](index.html) directly in a browser. It runs offline. The starting view contains the house, both staircases, the court, terraces, roof structures, garden and compound walls in plain colours. Choose a floor to see a cut at 1.22 m above it. **Top plan** looks straight down. Drag or use the arrow keys to orbit, and use the wheel, pinch or zoom buttons to move closer. **Neighbour side** hides the boundary walls so you can inspect the elevation. Use the checkbox to show them again.
+Open [index.html](index.html) in a browser to explore the existing villa, floor cutaways and roof. The viewer runs offline. Drag to orbit, scroll or pinch to zoom, and choose **Top plan** for a straight-down view. **Neighbour side** hides the boundary walls for a clear elevation. The **Boundary walls** checkbox brings them back.
 
-The original plan, photographs and the owner's observations describe the existing house. The screened rear door probably opens into Bedroom 2. The boundary offsets, wall and slab thicknesses, stair geometry and floor heights are approximate. Check site dimensions before setting out work. [Photo evidence and open measurements](docs/existing-condition-review.md) · [Original drawing](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
+The plan and site photos inform the layout. Floor heights, stairs, wall thicknesses and the plot enclosure are approximate. [Model notes and evidence](docs/existing-condition-review.md) · [Original plan](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
 
-## Planning files
+## Where to make a change
 
-- [Editable 3D model](assets/rajsee-villa.glb)
-- [Exterior and rear access](assets/existing-villa.png)
-- [Ground and first-floor cutaways](assets/existing-floor-cutaways.png)
+| Change | File |
+| --- | --- |
+| Ground rooms, doors and courtyard | [src/model/ground.js](src/model/ground.js) |
+| Upper rooms, landing and terraces | [src/model/first.js](src/model/first.js) |
+| Roof structures, facade and grounds | [src/model/exterior.js](src/model/exterior.js) |
+| Footprints, slabs, stairs and model assembly | [src/model/villa.js](src/model/villa.js) |
+| Levels and room labels | [src/model/data.js](src/model/data.js) |
+| Colour and finish studies | [src/model/finishes.js](src/model/finishes.js) |
+| Controls, floor cuts and WebGL drawing | [src/viewer/](src/viewer/) |
 
-## Editing the model
+Coordinates are in metres. X runs from the side road toward the neighbour, Y is height, and Z runs from the front toward the rear. Use the wall, deck and repeat helpers in [src/model/build.js](src/model/build.js). A wall opening specifies the start, end, sill and head along the wall.
 
-`src/model.js` describes the villa in metres. X increases from the side road toward the neighbour, Y is height and Z increases from front to rear. `src/model-data.js` holds the floor levels and room labels. The helpers in `src/model-kit.js` build walls with openings, decks around voids and repeated parts.
+The viewer uses the model scripts listed in `index.html` as classic scripts so a browser can open the file directly. The exporter loads the same model and unit meshes.
 
-`src/geometry.js` supplies the closed meshes and floor sections. `src/renderer.js` draws them, and `src/viewer.js` connects the controls, labels and reference images. The viewer and GLB exporter use the same solids.
+## Try a finish
 
-## Trying finishes
-
-Use the **Finishes** menu to switch between the base model, photo colours and a sample warm stone palette. Each choice uses the same geometry and camera. The GLB download always uses the base palette. Add a named entry to `choices` in [`src/finishes.js`](src/finishes.js) to try another scheme. Set only the surface keys you want to change.
+The **Finishes** menu compares solid colour palettes on the same geometry. Add an entry to `choices` in [finishes.js](src/model/finishes.js). Include only the surfaces you want to change.
 
 ```js
 limewash: {
@@ -27,15 +32,15 @@ limewash: {
 },
 ```
 
-These studies show solid colours. Surface grain, sheen and photo lighting are outside the current preview.
+## Export and verify
 
-## Export and checks
-
-Use Node.js 22 or later to regenerate the GLB and check a change. No package installation is needed.
+Use Node.js 22 or later. The export and checks use the standard library.
 
 ```sh
 node tools/export-model.cjs
-node --test tests/model.test.cjs
+node --test
 ```
 
-The checks compare the committed GLB with the source, inspect mesh closure, trace the room envelopes and verify the floor joints and planned openings. The supplied source files live in `assets/Photos Ansal A 60/`.
+Regenerate the GLB after changing geometry or the base palette. The tests compare the export to the committed file and check the geometry, openings and finish overrides.
+
+[Editable GLB](assets/rajsee-villa.glb) · [Exterior sheet](assets/existing-villa.png) · [Floor cutaways](assets/existing-floor-cutaways.png)

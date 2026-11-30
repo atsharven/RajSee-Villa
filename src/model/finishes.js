@@ -1,5 +1,5 @@
 // Solid surface colors, in sRGB. A study overrides the base palette by material key.
-globalThis.VillaFinishes = (() => {
+RajSee.finishes = (() => {
   const base = {
     "wall": "#a6b5ba",
     "interior": "#e4dbca",
@@ -61,5 +61,9 @@ globalThis.VillaFinishes = (() => {
     return { ...base, ...choices[choice].colors };
   }
 
-  return { choices, palette };
+  function rgb(hex) {
+    return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  }
+
+  return { choices, palette, rgb };
 })();

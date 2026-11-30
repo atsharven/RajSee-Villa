@@ -2,79 +2,92 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f8f6ef">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
   <meta name="description" content="Explore the existing Ansal A-60 villa, floor cutaways and finish studies.">
   <title>RajSee Villa · Existing model</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="src/model-data.js" defer></script>
-  <script src="src/model-kit.js" defer></script>
-  <script src="src/model.js" defer></script>
-  <script src="src/finishes.js" defer></script>
-  <script src="src/geometry.js" defer></script>
-  <script src="src/renderer.js" defer></script>
-  <script src="src/viewer.js" defer></script>
+  <script src="src/model/data.js" defer></script>
+  <script src="src/model/build.js" defer></script>
+  <script src="src/model/ground.js" defer></script>
+  <script src="src/model/first.js" defer></script>
+  <script src="src/model/exterior.js" defer></script>
+  <script src="src/model/villa.js" defer></script>
+  <script src="src/model/finishes.js" defer></script>
+  <script src="src/model/solids.js" defer></script>
+  <script src="src/viewer/sections.js" defer></script>
+  <script src="src/viewer/renderer.js" defer></script>
+  <script src="src/viewer/app.js" defer></script>
 </head>
 <body>
-  <header class="masthead">
-    <a class="brand" href="./index.html"><span class="mark" aria-hidden="true"></span> RajSee Villa</a>
-    <span class="address">Ansal A-60 <span>/</span> Ajmer</span>
-  </header>
-  <main>
-    <div class="heading">
-      <div><p class="eyebrow">Existing villa · November 2026</p><h1>The villa model<span>.</span></h1></div>
-      <a class="download" href="assets/rajsee-villa.glb" download><span aria-hidden="true">↓</span> Download 3D model <small>GLB</small></a>
+  <header class="header">
+    <div>
+      <p class="location">Ansal A-60 · Ajmer</p>
+      <h1>RajSee Villa</h1>
     </div>
-    <div class="workspace">
-      <section class="drawing" aria-label="Villa model viewer">
+    <a class="download" href="assets/rajsee-villa.glb" download>Download GLB <span aria-hidden="true">↓</span></a>
+  </header>
+
+  <main>
+    <section aria-label="Villa model viewer">
+      <div class="toolbar">
         <div class="views" role="group" aria-label="Model view">
           <button type="button" data-view="villa" aria-pressed="true">Whole villa</button>
           <button type="button" data-view="ground" aria-pressed="false">Ground floor</button>
           <button type="button" data-view="first" aria-pressed="false">First floor</button>
           <button type="button" data-view="roof" aria-pressed="false">Roof</button>
         </div>
-        <div class="stage">
-          <div class="stage-head"><span class="stage-title" id="drawing-title" aria-live="polite">Whole villa</span>
-            <label class="angle"><span class="sr-only">Camera angle</span>
-              <select id="angle"><option value="axon">Axonometric</option><option value="plan">Top plan</option><option value="front">Front</option><option value="court">Court side</option><option value="rear">Rear</option><option value="neighbour">Neighbour side</option><option value="custom" hidden>Free orbit</option></select>
-            </label>
-          </div>
-          <div class="viewport">
-            <canvas id="model" tabindex="0" aria-label="Interactive villa model. Drag or use arrow keys to rotate, plus and minus to zoom, and Home to reset."></canvas>
-            <div id="room-labels" aria-hidden="true"></div>
-            <div id="fallback" hidden><img alt="Villa exterior reference sheet"><p>Static drawing · Interactive orbit needs WebGL.</p></div>
-            <noscript><a href="assets/existing-villa.png">Open the exterior drawing</a> · <a href="assets/existing-floor-cutaways.png">Open the floor cutaways</a></noscript>
-          </div>
-          <div class="stage-foot">
-            <div class="scale" aria-label="Model scale"><span id="scale-line"></span>2 m</div>
-            <div class="tools" role="group" aria-label="Camera controls"><button id="out" aria-label="Zoom out" title="Zoom out">−</button><button id="in" aria-label="Zoom in" title="Zoom in">+</button><button id="reset" aria-label="Reset view" title="Reset view">↺</button></div>
-          </div>
+        <div class="settings" data-webgl hidden>
+          <label><span>Angle</span>
+            <select id="angle">
+              <option value="axon">Axonometric</option>
+              <option value="plan">Top plan</option>
+              <option value="front">Front</option>
+              <option value="court">Court side</option>
+              <option value="rear">Rear</option>
+              <option value="neighbour">Neighbour side</option>
+              <option value="custom" hidden>Free orbit</option>
+            </select>
+          </label>
+          <label><span>Finishes</span> <select id="finish"></select></label>
         </div>
-        <div class="draw-notes"><span class="orbit-help">Drag to orbit <b>·</b> Scroll to zoom</span>
-          <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
-          <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
-          <label id="finish-option">Finishes <select id="finish"></select></label>
-        </div>
-      </section>
-      <aside class="details" aria-labelledby="area-title">
-        <p class="eyebrow">In this view</p><h2 id="area-title">House &amp; grounds</h2>
-        <p class="description" id="area-copy">The front garden faces the road. The sunken court runs along the left of the house, and the spiral stair serves the yard at the rear.</p>
-        <div class="level-line"><span id="datum-label">Floor levels</span><strong id="datum">0 / 3.30 / 6.46 m</strong></div>
-        <figure class="reference">
-          <a id="photo-link" href="assets/Photos%20Ansal%20A%2060/IMG20261103114234.jpg"><img id="reference-image" src="assets/reference-front.webp" alt="Villa facade seen from the front garden"></a>
-          <figcaption><span class="eyebrow" id="ref-kind">Site photograph</span><a id="reference-title" href="assets/Photos%20Ansal%20A%2060/IMG20261103114234.jpg">Front elevation ↗</a></figcaption>
-        </figure>
-        <a id="plan-link" class="text-link" href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan <span aria-hidden="true">↗</span></a>
-      </aside>
-    </div>
-    <details id="assumptions">
-      <summary>Sources &amp; dimensions to check</summary>
-      <div class="sources">
-        <p>The local plan and site photographs define this reconstruction. The plan gives a 14.50 × 29.00 m plot. Its outline and room dimensions imply different scales. The model follows the photographed enclosure.</p>
-        <p>The store access, stair rises, upper service return and wall thicknesses need site measurements. Bedroom 2 is the probable connection to the screened rear door. Floor heights are approximate.</p>
-        <nav aria-label="Project references"><a href="docs/existing-condition-review.md">Photo evidence ↗</a><a href="assets/existing-villa.png">Exterior sheet ↗</a><a href="assets/existing-floor-cutaways.png">Floor cutaways ↗</a><a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original drawing ↗</a></nav>
       </div>
-    </details>
+
+      <div class="stage">
+        <div class="viewport">
+          <canvas id="model" tabindex="0" hidden aria-label="Interactive villa. Drag or use arrow keys to rotate, use plus and minus to zoom, or press Home to reset."></canvas>
+          <div id="room-labels" aria-hidden="true"></div>
+          <div id="fallback">
+            <img alt="" hidden>
+            <p>Interactive viewing needs JavaScript and WebGL. Open the <a href="assets/existing-floor-cutaways.png">floor cutaways</a> for a static view.</p>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <div class="model-level"><span id="datum-label">Floor levels</span> <output id="datum" aria-live="polite"></output></div>
+          <div class="scale" data-webgl hidden><span id="scale-line"></span>2 m</div>
+          <div class="tools" role="group" aria-label="Camera controls" data-webgl hidden>
+            <button type="button" id="out" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="reset" aria-label="Reset view" title="Reset view">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-options" data-webgl hidden>
+        <span>Drag to orbit · Scroll or pinch to zoom</span>
+        <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
+        <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
+      </div>
+    </section>
   </main>
+
+  <footer class="footer">
+    <p>Photo-based model · Approximate dimensions</p>
+    <nav aria-label="Planning files">
+      <a href="assets/existing-floor-cutaways.png">Floor cutaways</a>
+      <a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan</a>
+      <a href="docs/existing-condition-review.md">Model notes</a>
+    </nav>
+  </footer>
 </body>
 </html>

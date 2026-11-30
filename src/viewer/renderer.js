@@ -1,18 +1,25 @@
-// One opaque, depth-tested mesh per view. Orbiting changes only the camera uniforms.
-globalThis.createVillaRenderer = (canvas, model) => {
+// One draw call per view. Finishes update a shader palette without rebuilding the mesh.
+RajSee.createRenderer = canvas => {
+  const { shapes, rotate, center } = RajSee.solids;
+  const { palette, rgb } = RajSee.finishes;
+  const materials = Object.keys(palette());
+  const materialIds = new Map(materials.map((key, i) => [key, i]));
+  const stride = 5, cutFace = materials.length;
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true });
   if (!gl) return null;
   const program = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, `
-      attribute vec3 position, color;
+      attribute vec3 position;
+      attribute vec2 surface;
+      uniform vec3 palette[${materials.length + 1}];
       uniform vec3 rightAxis, upAxis, eyeAxis;
       uniform vec2 origin, scale;
       varying lowp vec3 paint;
       void main() {
         vec2 plane = vec2(dot(position,rightAxis), dot(position,upAxis));
         gl_Position = vec4((plane-origin)*scale, -dot(position,eyeAxis)/80.0, 1.0);
-        paint = color;
+        paint = min(vec3(1.0), palette[int(surface.x)] * surface.y);
       }`],
     [gl.FRAGMENT_SHADER, `
       precision mediump float;
@@ -33,39 +40,44 @@ globalThis.createVillaRenderer = (canvas, model) => {
   gl.enable(gl.CULL_FACE);
   // In plan, +Z points up the page and +X right. This projection reverses winding.
   gl.frontFace(gl.CW);
-  const uniforms = Object.fromEntries(["rightAxis","upAxis","eyeAxis","origin","scale"]
+  const uniforms = Object.fromEntries(["rightAxis","upAxis","eyeAxis","origin","scale","palette[0]"]
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  for (const [name, offset] of [["position",0],["color",12]]) {
+  for (const [name, size, offset] of [["position", 3, 0], ["surface", 2, 12]]) {
     const attribute = gl.getAttribLocation(program, name);
     gl.enableVertexAttribArray(attribute);
-    gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 24, offset);
+    gl.vertexAttribPointer(attribute, size, gl.FLOAT, false, stride * 4, offset);
   }
 
-  const { shapes, rotate, center, viewParts } = VillaGeometry;
-  const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2), 16) / 255);
-  const cutColor = rgb("#887f6e");
   let mesh, framing;
-  function setView(view, showBoundary, colors) {
-    const data = [];
-    const palette = Object.fromEntries(Object.entries(colors).map(([id,color]) => [id,rgb(color)]));
-    for (const part of viewParts(model.parts, view, showBoundary)) {
-      const shape = shapes[part.shape || "box"], mid = center(part);
+  function setPalette(colors) {
+    const values = materials.flatMap(id => rgb(colors[id]));
+    gl.uniform3fv(uniforms["palette[0]"], [...values, ...rgb("#887f6e")]);
+  }
+  function setParts(parts) {
+    const shapeOf = part => shapes[part.shape || "box"];
+    const count = parts.reduce((sum, part) => sum + shapeOf(part).indices.length, 0);
+    mesh = new Float32Array(count * stride);
+    let offset = 0;
+    for (const part of parts) {
+      const { positions, normals, indices } = shapeOf(part);
+      const mid = center(part);
+      const [sx, sy, sz] = part.s;
       const yaw = part.yaw || 0, tilt = part.tilt || 0;
-      const vertices = [];
-      for (let i = 0; i < shape.positions.length; i += 3) {
-        const rotated = rotate(...part.s.map((size,k) => size * shape.positions[i+k]), yaw, tilt);
-        const point = rotated.map((v,k) => v + mid[k]);
-        const n = rotate(...shape.normals.slice(i,i+3), yaw, tilt);
-        const light = Math.max(0, -0.53*n[0] + 0.8*n[1] - 0.28*n[2]);
-        const shade = 0.72 + 0.32*light;
-        const color = part.cutFace && n[1] > 0.99 ? cutColor : palette[part.material];
-        vertices.push([...point, ...color.map(v => Math.min(1,v*shade))]);
+      const vertices = new Float32Array(positions.length / 3 * stride);
+      for (let i = 0, v = 0; i < positions.length; i += 3, v += stride) {
+        const [x, y, z] = rotate(sx * positions[i], sy * positions[i+1], sz * positions[i+2], yaw, tilt);
+        const [nx, ny, nz] = rotate(normals[i], normals[i+1], normals[i+2], yaw, tilt);
+        const light = Math.max(0, -0.53*nx + 0.8*ny - 0.28*nz);
+        const material = part.cutFace && ny > 0.99 ? cutFace : materialIds.get(part.material);
+        vertices.set([x + mid[0], y + mid[1], z + mid[2], material, 0.72 + 0.32*light], v);
       }
-      for (const index of shape.indices) data.push(...vertices[index]);
+      for (const index of indices) {
+        const start = index * stride;
+        for (let i = 0; i < stride; i++) mesh[offset++] = vertices[start + i];
+      }
     }
-    mesh = new Float32Array(data);
     framing = null;
     gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
   }
@@ -81,7 +93,7 @@ globalThis.createVillaRenderer = (canvas, model) => {
     const span = [], target = [0,0,0];
     for (const axis of axes(...angle)) {
       let low = Infinity, high = -Infinity;
-      for (let i = 0; i < mesh.length; i += 6) {
+      for (let i = 0; i < mesh.length; i += stride) {
         const value = mesh[i]*axis[0] + mesh[i+1]*axis[1] + mesh[i+2]*axis[2];
         low = Math.min(low,value);
         high = Math.max(high,value);
@@ -109,11 +121,11 @@ globalThis.createVillaRenderer = (canvas, model) => {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3fv(uniforms.rightAxis,right); gl.uniform3fv(uniforms.upAxis,up); gl.uniform3fv(uniforms.eyeAxis,eye);
     gl.uniform2f(uniforms.origin,cx,cy); gl.uniform2f(uniforms.scale, 2*scale/width, 2*scale/height);
-    gl.drawArrays(gl.TRIANGLES,0,mesh.length / 6);
+    gl.drawArrays(gl.TRIANGLES,0,mesh.length / stride);
     return {
       scale,
       project(p) { return [width/2 + (dot(p,right)-cx)*scale, height/2 - (dot(p,up)-cy)*scale]; }
     };
   }
-  return { setView, draw };
+  return { setParts, setPalette, draw };
 };

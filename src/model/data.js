@@ -1,5 +1,5 @@
 // Floor datums and room label locations, in metres.
-globalThis.VillaData = (() => {
+globalThis.RajSee = (() => {
   const ground = 0, first = 3.30, roof = 6.46, deckThickness = 0.16;
   const soffit = height => Number((height - deckThickness).toFixed(2));
   const levels = {
@@ -48,5 +48,5 @@ globalThis.VillaData = (() => {
     ],
   };
 
-  return { levels, labels, labelHeights };
+  return { data: { levels, labels, labelHeights } };
 })();
