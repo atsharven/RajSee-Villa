@@ -21,3 +21,9 @@ The source folder contains a one-page plan and 167 image files. Of the images, 1
 - The large openings, steps, wall offsets and terraces can be used to discuss circulation and layout. Door widths, wall thicknesses, heights, finishes and cabinetry are approximate. The neighbour's hidden elevations and the structural role of each wall remain unverified.
 
 The original source files remain in the supplied photo folder. The clean timber-and-grey frontage in the two concept images belongs to an earlier design exercise.
+
+## 30 November follow-up
+
+- The side elevation shows recessed vent openings. The model joins their backing to the side returns and closes the small joints between neighbour wall sections. Both main stair flights now meet their turning landings. The checks cover room enclosure at several heights, slab overlaps, and clearance above the modelled stair treads.
+- The roof drawing shows a 3,200 × 1,600 mm machine room and a short stair. The model keeps the larger schematic stair-head enclosure and the tank above it. Its footprint, door and final stair runs are estimates. The rear photo shows a side window beside the screened door that is already represented. A farther bay-side opening for Bedroom 2 is still uncertain. [Side elevation](../assets/Photos%20Ansal%20A%2060/IMG20260910163001.jpg) · [Rear service bay](../assets/Photos%20Ansal%20A%2060/Iphone%20Wide%20Back%20left.jpeg) · [Roof drawing](../assets/plan-roof.png)
+- The optional photo palette approximates the blue-grey walls, muted maroon fascia and light front doors seen in November. The warm stone palette is a design study. [Front elevation](../assets/Photos%20Ansal%20A%2060/IMG20261103114234.jpg)

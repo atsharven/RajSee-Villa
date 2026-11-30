@@ -1,0 +1,65 @@
+// Solid surface colors, in sRGB. A study overrides the base palette by material key.
+globalThis.VillaFinishes = (() => {
+  const base = {
+    "wall": "#a6b5ba",
+    "interior": "#e4dbca",
+    "floor": "#e8dfcc",
+    "cream": "#e0ccb0",
+    "red": "#aa6d5e",
+    "frame": "#f3ebdd",
+    "glass": "#557b85",
+    "door": "#b99977",
+    "front-door": "#b99977",
+    "metal": "#535d59",
+    "terrace": "#d5ccba",
+    "roof": "#e1d8c5",
+    "paving": "#c0b7a5",
+    "earth": "#a5997c",
+    "stair": "#aa9d87",
+    "boundary": "#b7b3a5",
+    "brick": "#ac785f",
+    "tank": "#4c5958",
+    "parapet": "#acbabd",
+    "court": "#baae97",
+    "cabinet": "#c4af8d",
+    "counter": "#707670",
+    "bamboo": "#aa8b67",
+    "rail": "#865d55",
+    "shaft-dark": "#616866",
+    "stone": "#bba98f",
+    "ceiling": "#f3ebdb",
+    "steel": "#8d9998",
+    "trim": "#c3ae8f",
+  };
+
+  const choices = {
+    base: { name: "Base model" },
+    photo: {
+      name: "Photo colours",
+      colors: {
+        wall: "#8ea0b6",
+        parapet: "#98a8bb",
+        red: "#7a4a4a",
+        "front-door": "#e9e2d2",
+      }
+    },
+    stone: {
+      name: "Warm stone study",
+      colors: {
+        wall: "#d4c6ad",
+        parapet: "#d4c6ad",
+        cream: "#e9dcc4",
+        red: "#68584d",
+        rail: "#55564c",
+        frame: "#58564f",
+        "front-door": "#715644",
+      }
+    },
+  };
+
+  function palette(choice = "base") {
+    return { ...base, ...choices[choice].colors };
+  }
+
+  return { choices, palette };
+})();

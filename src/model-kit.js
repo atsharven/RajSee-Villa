@@ -1,0 +1,77 @@
+// Shared construction helpers. Coordinates and openings are in metres.
+globalThis.VillaBuilder = (() => {
+  function createBuilder() {
+    const parts = [];
+    function floor(level) {
+      function box(name, material, p, s, options = {}) {
+        parts.push({ name, level, material, p, s, ...options });
+      }
+      function copies(name, material, origins, size) {
+        for (const origin of origins) box(name, material, origin, size);
+      }
+      function row(name, material, origin, size, step, count) {
+        for (let i = 0; i < count; i++) {
+          box(name, material, origin.map((v, axis) => v + i * step[axis]), size);
+        }
+      }
+      // span is the wall's lengthwise range. An opening is [start, end, sill, head].
+      function wall(name, material, axis, centre, span, height, thickness, openings = []) {
+        function section(start, end, bottom, top) {
+          if (end - start < 0.00001 || top - bottom < 0.00001) return;
+          const edge = centre - thickness / 2;
+          if (axis === "x") box(name, material, [start, bottom, edge], [end - start, top - bottom, thickness]);
+          else box(name, material, [edge, bottom, start], [thickness, top - bottom, end - start]);
+        }
+        let cursor = span[0];
+        const [base, top] = height;
+        for (const [start, end, sill, head] of openings) {
+          section(cursor, start, base, top);
+          section(start, end, base, sill);
+          section(start, end, head, top);
+          cursor = end;
+        }
+        section(cursor, span[1], base, top);
+      }
+      return { box, copies, row, wall };
+    }
+    return { parts, floor };
+  }
+
+  // Reuse the photographed window divisions on the two storeys.
+  function casement(level, name, axis, centre, start, end, sill, head, mullions, rails) {
+    function bar(label, material, lo, hi, bottom, top, depth) {
+      if (axis === "x") level.box(label, material, [lo,bottom,centre-depth/2], [hi-lo,top-bottom,depth]);
+      else level.box(label, material, [centre-depth/2,bottom,lo], [depth,top-bottom,hi-lo]);
+    }
+    bar(name+" glass", "glass", start,end,sill,head,0.07);
+    for (const fraction of mullions) {
+      const x = start + fraction*(end-start);
+      bar(name+" mullion", "frame", x-0.023,x+0.023,sill,head,0.11);
+    }
+    for (const y of rails) bar(name+" rail", "frame", start,end,y-0.022,y+0.022,0.12);
+  }
+
+  // Trim a deck at a stairwell, an open edge or a previously laid slab.
+  function subtract(rect, cut) {
+    const [x, z, right, rear] = rect;
+    const left = Math.max(x, cut[0]), front = Math.max(z, cut[1]);
+    const end = Math.min(right, cut[2]), back = Math.min(rear, cut[3]);
+    if (end - left < 0.00001 || back - front < 0.00001) return [rect];
+    return [[x,z,right,front], [x,back,right,rear], [x,front,left,back], [end,front,right,back]]
+      .filter(([x0,z0,x1,z1]) => x1 - x0 > 0.00001 && z1 - z0 > 0.00001);
+  }
+  function deckBuilder(level, top, holes = []) {
+    const occupied = [...holes];
+    return (name, material, rectangles, thickness = VillaData.levels.deckThickness) => {
+      for (const rect of rectangles) {
+        const tiles = occupied.reduce((tiles, cut) => tiles.flatMap(tile => subtract(tile, cut)), [rect]);
+        for (const [x,z,right,rear] of tiles) {
+          level.box(name, material, [x, top - thickness, z], [right - x, thickness, rear - z], { deck: true });
+        }
+        occupied.push(rect);
+      }
+    };
+  }
+
+  return { createBuilder, casement, deckBuilder };
+})();
