@@ -4,9 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Explore the existing Ansal A-60 villa, floor cutaways and finish studies.">
   <title>RajSee Villa · Existing model</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="src/model-data.js" defer></script>
+  <script src="src/model-kit.js" defer></script>
   <script src="src/model.js" defer></script>
+  <script src="src/finishes.js" defer></script>
   <script src="src/geometry.js" defer></script>
   <script src="src/renderer.js" defer></script>
   <script src="src/viewer.js" defer></script>
@@ -30,7 +34,7 @@
           <button type="button" data-view="roof" aria-pressed="false">Roof</button>
         </div>
         <div class="stage">
-          <div class="stage-head"><span class="stage-title" id="drawing-title">Whole villa</span>
+          <div class="stage-head"><span class="stage-title" id="drawing-title" aria-live="polite">Whole villa</span>
             <label class="angle"><span class="sr-only">Camera angle</span>
               <select id="angle"><option value="axon">Axonometric</option><option value="plan">Top plan</option><option value="front">Front</option><option value="court">Court side</option><option value="rear">Rear</option><option value="neighbour">Neighbour side</option><option value="custom" hidden>Free orbit</option></select>
             </label>
@@ -49,6 +53,7 @@
         <div class="draw-notes"><span class="orbit-help">Drag to orbit <b>·</b> Scroll to zoom</span>
           <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
           <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
+          <label id="finish-option">Finishes <select id="finish"></select></label>
         </div>
       </section>
       <aside class="details" aria-labelledby="area-title">

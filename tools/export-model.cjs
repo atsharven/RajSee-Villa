@@ -2,7 +2,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 require("../src/geometry.js");
+require("../src/model-data.js");
+require("../src/model-kit.js");
 require("../src/model.js");
+require("../src/finishes.js");
 
 function exportModel(model) {
   const chunks = [], bufferViews = [], accessors = [], meshes = [], nodes = [];
@@ -28,24 +31,25 @@ function exportModel(model) {
       indices: data(Uint16Array.from(shape.indices), "SCALAR", 34963)
     };
   }
-  const colors = Object.keys(model.colors);
+  const palette = VillaFinishes.palette();
+  const colors = Object.keys(palette);
+  const round = values => values.map(value => Number(value.toFixed(7)));
   const materials = colors.map(name => {
-    const hex = model.colors[name];
+    const hex = palette[name];
     const linear = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255)
       .map(v => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
-    return { name, pbrMetallicRoughness: { baseColorFactor: [...linear,1], metallicFactor: 0, roughnessFactor: 0.92 } };
+    return { name, pbrMetallicRoughness: { baseColorFactor: [...round(linear),1], metallicFactor: 0, roughnessFactor: 0.92 } };
   });
   const roots = new Map(), meshIndex = new Map();
-  const round = values => values.map(value => Number(value.toFixed(7)));
   for (const part of model.parts) {
     if (!roots.has(part.level)) {
       roots.set(part.level, nodes.length);
       nodes.push({ name: part.level, children: [] });
     }
-    const shape = part.shape || "box", key = shape + "/" + part.color;
+    const shape = part.shape || "box", key = shape + "/" + part.material;
     if (!meshIndex.has(key)) {
       meshIndex.set(key, meshes.length);
-      meshes.push({ name: key, primitives: [{ ...geometry[shape], material: colors.indexOf(part.color) }] });
+      meshes.push({ name: key, primitives: [{ ...geometry[shape], material: colors.indexOf(part.material) }] });
     }
     const node = { name: part.name, mesh: meshIndex.get(key), translation: round(VillaGeometry.center(part)), scale: round(part.s) };
     if (part.yaw || part.tilt) node.rotation = round(VillaGeometry.rotation(part));

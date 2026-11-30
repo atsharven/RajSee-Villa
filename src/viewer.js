@@ -1,32 +1,39 @@
 (() => {
   const get = id => document.getElementById(id);
   const model = RAJSEE_MODEL, canvas = get("model");
+  const { levels, labelHeights } = VillaData;
+  const { choices, palette } = VillaFinishes;
   const photoDir = "assets/Photos Ansal A 60/";
   const floors = {
-    villa: { title: "Whole villa", area: "House & grounds", datum: "0 / 3.30 / 6.46 m",
+    villa: { title: "Whole villa", area: "House & grounds",
       copy: "The front garden faces the road. The sunken court runs along the left of the house, and the spiral stair serves the yard at the rear.",
       ref: "Front elevation", image: "reference-front.webp", original: photoDir+"IMG20261103114234.jpg",
       alt: "The villa and front garden photographed from the road in November." },
-    ground: { title: "Ground floor", area: "Rooms around the court", datum: "0.00 m",
+    ground: { title: "Ground floor", area: "Rooms around the court",
       copy: "Two openings lead from the front hall into the lobby. The dining area, lounge and Bedroom 1 each face the court. The kitchen opens onto the rear service bay.",
       ref: "Sunken courtyard", image: "reference-court.webp", original: photoDir+"Iphone Wide Side Porch.jpeg",
       alt: "Three sides of the sunken court, with doors and glazing below the open pergola.", plan: "ground" },
-    first: { title: "First floor", area: "Landing & terraces", datum: "+3.30 m",
+    first: { title: "First floor", area: "Landing & terraces",
       copy: "The puja recess sits beside the opening over the lounge. Bedroom 3 faces Terrace 02. The study and service room open onto the terrace by the spiral stair.",
       ref: "Upper landing and puja", image: "reference-landing.webp", original: photoDir+"IMG20261103114754.jpg",
       alt: "The puja recess and the guard along the opening above the lounge.", plan: "first" },
-    roof: { title: "Roof", area: "Stair head & tank", datum: "+6.46 m",
+    roof: { title: "Roof", area: "Stair head & tank",
       copy: "The main stair reaches the roof inside the stair head. The tank sits above it. The parapet follows the stepped outline around the court and terraces.",
       ref: "Roof plan", image: "plan-roof.png", original: photoDir+"Map Ansal A-60.pdf",
       alt: "The roof outline and stair head on the original villa drawing." }
   };
-  const angle = get("angle"), boundary = get("boundary"), labels = get("labels");
-  let view = "villa", yaw, pitch, zoom, frame = 0, renderer;
+  const angle = get("angle"), boundary = get("boundary"), labels = get("labels"), finish = get("finish");
+  for (const [id, choice] of Object.entries(choices)) finish.add(new Option(choice.name, id));
+  let view = "villa", yaw, pitch, fitAngle, zoom, frame = 0, renderer;
   let labelNodes = [];
+  function rebuildMesh() {
+    renderer?.setView(view, boundary.checked, palette(finish.value));
+    redraw();
+  }
   function render() {
     frame = 0;
     if (!renderer) return;
-    const projection = renderer.draw(yaw,pitch,zoom);
+    const projection = renderer.draw(yaw,pitch,zoom,fitAngle);
     if (!projection) return;
     get("scale-line").style.width = (2 * projection.scale) + "px";
     const placed = [];
@@ -46,27 +53,37 @@
     layer.replaceChildren();
     labelNodes = [];
     if (!renderer || !labels.checked || !model.labels[view]) return;
-    const height = view === "ground" ? 0.18 : view === "first" ? 3.48 : 10.12;
     for (const [name,x,z] of model.labels[view]) {
       const element = document.createElement("span");
       element.className = "room"; element.textContent = name;
       layer.append(element);
-      labelNodes.push({ element, point: [x,height,z] });
+      labelNodes.push({ element, point: [x,labelHeights[view],z] });
     }
   }
-  function preset(name) {
+  function preset(name, resetZoom = false) {
     const floorCut = view === "ground" || view === "first";
     const angles = { axon: floorCut ? (canvas.clientWidth < 560 ? [0.22,1.13] : [1.11,0.99]) : [0.79,0.50], plan: [0,Math.PI/2],
       front: [0,0.10], court: [Math.PI/2,0.14], rear: [Math.PI,0.14], neighbour: [-Math.PI/2,0.14] };
-    [yaw,pitch] = angles[name];
-    angle.value = name; zoom = 1; redraw();
+    fitAngle = angles[name];
+    [yaw,pitch] = fitAngle;
+    angle.value = name;
+    if (resetZoom) zoom = 1;
+    if (view === "villa" && name === "neighbour" && boundary.checked) {
+      boundary.checked = false;
+      rebuildMesh();
+    }
+    redraw();
+  }
+  function datum(view) {
+    if (view === "villa") return [levels.ground, levels.first.toFixed(2), levels.roof.toFixed(2)].join(" / ") + " m";
+    return (levels[view] > 0 ? "+" : "") + levels[view].toFixed(2) + " m";
   }
   function setView(next) {
     view = next;
     const info = floors[view], whole = view === "villa";
     for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
     get("drawing-title").textContent = info.title; get("area-title").textContent = info.area;
-    get("area-copy").textContent = info.copy; get("datum").textContent = info.datum;
+    get("area-copy").textContent = info.copy; get("datum").textContent = datum(view);
     get("datum-label").textContent = whole ? "Floor levels" : "Model level";
     get("ref-kind").textContent = view === "roof" ? "Original drawing" : "Site photograph";
     get("reference-image").src = "assets/"+info.image; get("reference-image").alt = info.alt;
@@ -84,8 +101,8 @@
       fallback.src = whole ? "assets/existing-villa.png" : "assets/plan-"+view+".png";
       fallback.alt = whole ? "Existing villa reference sheet" : info.title+" drawing";
     }
-    renderer?.setView(view,boundary.checked);
-    setLabels(); preset("axon");
+    setLabels(); preset("axon", true);
+    rebuildMesh();
   }
 
   function orbit(dx,dy) {
@@ -114,13 +131,14 @@
   canvas.addEventListener("keydown", e => {
     const actions = { ArrowLeft:()=>orbit(-0.12,0), ArrowRight:()=>orbit(0.12,0),
       ArrowUp:()=>orbit(0,0.09), ArrowDown:()=>orbit(0,-0.09), "+":()=>magnify(1.2), "=":()=>magnify(1.2),
-      "-":()=>magnify(1/1.2), Home:()=>preset("axon") };
+      "-":()=>magnify(1/1.2), Home:()=>preset("axon", true) };
     if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
   });
   document.querySelector(".views").addEventListener("click", e => { if (e.target.dataset.view) setView(e.target.dataset.view); });
   get("in").onclick = () => magnify(1.2); get("out").onclick = () => magnify(1/1.2);
-  get("reset").onclick = () => preset("axon"); angle.onchange = () => preset(angle.value);
-  boundary.onchange = () => { renderer?.setView(view,boundary.checked); redraw(); };
+  get("reset").onclick = () => preset("axon", true); angle.onchange = () => preset(angle.value);
+  boundary.onchange = rebuildMesh;
+  finish.onchange = rebuildMesh;
   labels.onchange = () => { setLabels(); redraw(); };
   function initialize() {
     try { renderer = createVillaRenderer(canvas,model); } catch (error) { console.error(error); renderer = null; }
@@ -128,7 +146,7 @@
   }
   function updateRenderer() {
     canvas.hidden = !renderer;
-    for (const el of document.querySelectorAll(".angle,.scale,.tools,.orbit-help")) el.hidden = !renderer;
+    for (const el of document.querySelectorAll(".angle,.scale,.tools,.orbit-help,#finish-option")) el.hidden = !renderer;
     setView(view);
   }
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); renderer = null; updateRenderer(); });

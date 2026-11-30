@@ -3,7 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { exportModel } = require("../tools/export-model.cjs");
-const { parts, colors, labels } = RAJSEE_MODEL;
+const { parts, levels, labels } = RAJSEE_MODEL;
+const colors = VillaFinishes.palette();
 const { shapes, viewParts } = VillaGeometry;
 const near = (a,b) => Math.abs(a-b) < 0.00001;
 const end = (p,i) => p.p[i]+p.s[i];
@@ -12,7 +13,7 @@ const hasPoint = (p,x,y,z) => [x,y,z].every((v,i) => v >= p.p[i]-0.00001 && v <=
 
 test("The whole villa and GLB contain every solid with its source transform and flat material", () => {
   assert.equal(viewParts(parts,"villa"),parts);
-  assert.ok(parts.every(p => p.color in colors && p.p.every(Number.isFinite) && p.s.every(v => Number.isFinite(v) && v>0)));
+  assert.ok(parts.every(p => p.material in colors && p.p.every(Number.isFinite) && p.s.every(v => Number.isFinite(v) && v>0)));
   const unique = new Set(parts.map(p => [...p.p,...p.s,p.yaw || 0,p.tilt || 0].map(v=>v.toFixed(5)).join("/")));
   assert.equal(unique.size,parts.length,"duplicate solids");
   const bytes = fs.readFileSync(path.resolve(__dirname,"../assets/rajsee-villa.glb"));
@@ -28,7 +29,7 @@ test("The whole villa and GLB contain every solid with its source transform and 
       const node=doc.nodes[id], p=expected[i], primitive=doc.meshes[node.mesh].primitives[0];
       assert.equal(node.name,p.name);
       assert.deepEqual(Object.keys(primitive.attributes),["POSITION","NORMAL"]);
-      assert.equal(doc.materials[primitive.material].name,p.color);
+      assert.equal(doc.materials[primitive.material].name,p.material);
       assert.ok(node.scale.every((v,k)=>near(v,p.s[k])));
       assert.ok(node.translation.every((v,k)=>near(v,p.p[k]+p.s[k]/2)));
       assert.ok((node.rotation || [0,0,0,1]).every((v,k)=>near(v,VillaGeometry.rotation(p)[k])));
@@ -73,7 +74,7 @@ test("Floor and roof slabs meet without overlap and leave the planned voids", ()
 
 // Slice at the actual box edges. Each grid cell is either solid or air, even for a 1 mm slit.
 function outsideAt(level,height) {
-  const shell = parts.filter(p => p.level === level && ["wall","interior","door","glass","frame"].includes(p.color)
+  const shell = parts.filter(p => p.level === level && ["wall","interior","door","front-door","glass","frame"].includes(p.material)
     && p.p[1] < height && end(p,1) > height);
   const axis = k => [...new Set([-4,25,...shell.flatMap(p=>[p.p[k],end(p,k)]).map(v=>Number(v.toFixed(6)))])].sort((a,b)=>a-b);
   const xs=axis(0), zs=axis(2), width=xs.length-1, heightCells=zs.length-1;
@@ -116,10 +117,20 @@ test("Partitions reach the underside of the deck and intentional doors and stair
   const lobby=parts.filter(p=>p.name==="Hall to entry lobby wall");
   assert.ok(!lobby.some(p=>hasPoint(p,5.45,1.5,5.5) || hasPoint(p,7.2,1.5,5.5)));
   assert.ok(lobby.some(p=>hasPoint(p,6.3,1.5,5.5)),"missing dividing pier");
-  for(const [level,top] of [["ground",3.3],["first",6.46]]) {
-    const treads=parts.filter(p=>p.level===level && /Main stair (first|second) flight/.test(p.name));
+  for (const [level, next] of [["ground", "first"], ["first", "roof"]]) {
+    const stair = parts.filter(p => p.level === level && p.stair);
+    const landing = stair.find(p => p.name === "Main stair landing");
+    const treads = stair.filter(p => p !== landing);
     assert.equal(treads.length,17);
-    assert.ok(near(Math.max(...treads.map(p=>end(p,1))),top));
+    assert.ok(near(end(treads.at(-1), 1), levels[next]));
+    assert.ok(near(end(treads.find(p => p.arrivalFlight), 2), landing.p[2]), "gap at turning landing");
+    for (const step of stair) {
+      const [x, , z] = VillaGeometry.center(step);
+      const head = end(step, 1) + 1.9;
+      const blocked = parts.some(p => p.level === next && p.deck && p.p[1] < head
+        && hasPoint(p, x, p.p[1], z));
+      assert.ok(!blocked, level + " stair slab clearance");
+    }
   }
   const spiral=parts.filter(p=>p.name==="Rear spiral tread");
   assert.equal(spiral.length,18);
@@ -129,4 +140,39 @@ test("Partitions reach the underside of the deck and intentional doors and stair
     assert.ok(cut.some(p=>p.cutFace));
     assert.ok(!cut.some(p=>p.overhead || p.level==="roof"));
   }
+});
+
+test("The photographed lobby openings, rear recess and service return stay in place", () => {
+  const solid = (name, x, y, z) => parts.some(p => p.name === name && hasPoint(p, x, y, z));
+  const lobby = "Lobby wall by WC, small room, stair and kitchen";
+  for (const z of [6.4, 7.99, 9.72, 11, 12.24]) assert.ok(!solid(lobby, 8.375, 1.5, z), "blocked lobby opening");
+  for (const z of [7.1, 8.9, 10.37, 11.65]) assert.ok(solid(lobby, 8.375, 1.5, z), "missing pier");
+  assert.ok(solid(lobby, 8.375, 0.5, 12.24), "missing wall below serving hatch");
+  assert.ok(!solid("Rear entry recess wall", 7.75, 1.5, 18.56), "blocked rear door");
+  assert.ok(solid("Rear screened bedroom entrance door", 7.75, 1.5, 18.56), "missing rear door leaf");
+  assert.ok(solid("Bedroom 3 service terrace return", 9.12, 4.6, 14.5), "missing terrace return");
+
+  const neighbour = parts.filter(p => p.name === "Neighbour boundary wall");
+  const parapets = parts.filter(p => p.name === "Roof parapet");
+  assert.ok(Math.max(...neighbour.map(p => end(p, 1))) > Math.max(...parapets.map(p => end(p, 1))));
+  for (let i = 1; i < neighbour.length; i++) {
+    assert.ok(near(end(neighbour[i - 1], 2), neighbour[i].p[2]), "neighbour wall segments must share an edge");
+  }
+});
+
+test("Finish studies override known surfaces and leave the base palette and geometry alone", () => {
+  for (const [id, choice] of Object.entries(VillaFinishes.choices)) {
+    const study = VillaFinishes.palette(id);
+    assert.deepEqual(Object.keys(study), Object.keys(colors));
+    for (const color of Object.values(study)) assert.match(color, /^#[0-9a-f]{6}$/i);
+    for (const [material, color] of Object.entries(choice.colors ?? {})) {
+      assert.equal(study[material], color);
+    }
+  }
+  const photo = VillaFinishes.palette("photo");
+  assert.notEqual(photo["front-door"], colors["front-door"]);
+  assert.equal(photo.door, colors.door);
+  photo.wall = "#ffffff";
+  assert.deepEqual(VillaFinishes.palette(), colors);
+  assert.ok(!Object.hasOwn(RAJSEE_MODEL, "colors"));
 });
