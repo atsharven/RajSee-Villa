@@ -20,7 +20,7 @@ test("The offline page loads the same model as the exporter", () => {
   const browser = vm.createContext();
   for (const [, src] of html.matchAll(/<script src="([^"]+)" defer>/g)) {
     const file = fs.readFileSync(path.join(root, src), "utf8");
-    if (src !== "src/viewer/app.js") vm.runInContext(file, browser, { filename: src });
+    if (!["src/viewer/app.js", "src/viewer/realistic.js"].includes(src)) vm.runInContext(file, browser, { filename: src });
   }
   assert.equal(JSON.stringify(browser.RajSee.model), JSON.stringify(model));
   assert.equal(JSON.stringify(browser.RajSee.finishes.palette()), JSON.stringify(colors));

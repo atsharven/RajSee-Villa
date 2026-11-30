@@ -17,7 +17,9 @@
   <script src="src/model/solids.js" defer></script>
   <script src="src/viewer/sections.js" defer></script>
   <script src="src/viewer/renderer.js" defer></script>
+  <script src="src/viewer/orbit.js" defer></script>
   <script src="src/viewer/app.js" defer></script>
+  <script src="src/viewer/realistic.js" defer></script>
 </head>
 <body>
   <header class="header">
@@ -25,11 +27,14 @@
       <p class="location">Ansal A-60 · Ajmer</p>
       <h1>RajSee Villa</h1>
     </div>
-    <a class="download" href="assets/rajsee-villa.glb" download>Download GLB <span aria-hidden="true">↓</span></a>
+    <div class="header-actions">
+      <button class="mode-switch" id="view-mode" type="button" hidden>Realistic view <span aria-hidden="true">↗</span></button>
+      <a class="download" href="assets/rajsee-villa.glb" download>Download GLB <span aria-hidden="true">↓</span></a>
+    </div>
   </header>
 
   <main>
-    <section aria-label="Villa model viewer">
+    <section id="planning" aria-label="Villa model viewer">
       <div class="toolbar">
         <div class="views" role="group" aria-label="Model view">
           <button type="button" data-view="villa" aria-pressed="true">Whole villa</button>
@@ -79,6 +84,62 @@
         <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
       </div>
     </section>
+    <section id="realistic" aria-label="Realistic villa viewer" hidden>
+      <div class="realistic-toolbar">
+        <label>View <select id="real-camera">
+          <option value="front">Front approach</option>
+          <option value="court">Courtyard</option>
+          <option value="rear">Rear service</option>
+          <option value="hall">Drawing / dining</option>
+          <option value="lounge">Lounge</option>
+          <option value="kitchen">Kitchen</option>
+          <option value="roof">Above the villa</option>
+        </select></label>
+        <label>Light <select id="real-light">
+          <option value="0">Morning · 09:00</option>
+          <option value="1">Midday · 12:30</option>
+          <option value="2" selected>Late afternoon · 16:30</option>
+          <option value="-1">Neutral colour check</option>
+        </select></label>
+        <label>Quality <select id="real-quality">
+          <option value="balanced">Balanced</option>
+          <option value="detail">High</option>
+        </select></label>
+      </div>
+      <div class="realistic-workspace">
+        <div class="stage realistic-stage">
+          <div class="viewport">
+            <canvas id="real-canvas" tabindex="0" aria-label="Realistic villa. Drag or use arrow keys to look around. Use plus and minus to zoom, or Home to reset."></canvas>
+            <p id="real-status" role="status">Loading realistic view…</p>
+          </div>
+          <div class="stage-footer">
+            <div class="real-caption"><span id="real-caption"></span><a id="real-reference" target="_blank" rel="noopener" hidden>Reference photo ↗</a></div>
+            <div class="tools" role="group" aria-label="Realistic camera controls">
+              <button type="button" id="real-out" aria-label="Zoom out">−</button>
+              <button type="button" id="real-in" aria-label="Zoom in">+</button>
+              <button type="button" id="real-reset" aria-label="Reset camera">↺</button>
+            </div>
+          </div>
+        </div>
+        <aside class="finish-panel" aria-labelledby="finish-heading">
+          <h2 id="finish-heading">Finish study</h2>
+          <label>Palette <select id="real-palette"></select></label>
+          <label>Surface <select id="real-surface"></select></label>
+          <label class="swatch-row">Colour
+            <input type="color" id="real-colour">
+            <output id="real-hex" for="real-colour"></output>
+          </label>
+          <label class="roughness-row">Roughness
+            <input type="range" id="real-rough" min="0.12" max="1" step="0.01">
+          </label>
+          <label class="check-row"><input type="checkbox" id="real-details" checked> Material detail</label>
+          <label class="check-row"><input type="checkbox" id="real-compare"> Preview preset</label>
+          <button type="button" id="real-clear">Reset selected surface</button>
+          <p id="real-save" hidden>Edits saved in this browser.</p>
+          <p>Colours are approximate. Confirm paint and tile choices with physical samples.</p>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -87,6 +148,7 @@
       <a href="assets/existing-floor-cutaways.png">Floor cutaways</a>
       <a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan</a>
       <a href="docs/existing-condition-review.md">Model notes</a>
+      <a href="docs/realistic-view.md">Render notes</a>
     </nav>
   </footer>
 </body>

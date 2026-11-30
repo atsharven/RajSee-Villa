@@ -3,6 +3,8 @@
 
 Open [index.html](index.html) in a browser to explore the existing villa, floor cutaways and roof. The viewer runs offline. Drag to orbit, scroll or pinch to zoom, and choose **Top plan** for a straight-down view. **Neighbour side** hides the boundary walls for a clear elevation. The **Boundary walls** checkbox brings them back.
 
+Choose **Realistic view** for perspective room cameras, daylight studies, editable paint and material roughness. It loads on demand and runs offline. [Realistic view and research](docs/realistic-view.md)
+
 The plan and site photos inform the layout. Floor heights, stairs, wall thicknesses and the plot enclosure are approximate. [Model notes and evidence](docs/existing-condition-review.md) · [Original plan](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
 
 ## Where to make a change
@@ -16,6 +18,7 @@ The plan and site photos inform the layout. Floor heights, stairs, wall thicknes
 | Levels and room labels | [src/model/data.js](src/model/data.js) |
 | Colour and finish studies | [src/model/finishes.js](src/model/finishes.js) |
 | Controls, floor cuts and WebGL drawing | [src/viewer/](src/viewer/) |
+| Realistic cameras, materials and lighting | [src/advanced/](src/advanced/) |
 
 Coordinates are in metres. X runs from the side road toward the neighbour, Y is height, and Z runs from the front toward the rear. Use the wall, deck and repeat helpers in [src/model/build.js](src/model/build.js). A wall opening specifies the start, end, sill and head along the wall.
 
@@ -41,6 +44,6 @@ node tools/export-model.cjs
 node --test
 ```
 
-Regenerate the GLB after changing geometry or the base palette. The tests compare the export to the committed file and check the geometry, openings and finish overrides.
+Regenerate the GLB after changing geometry or the base palette. Run `node tools/bake-light.cjs` after changing geometry, scene context or sunlight. The tests compare the export to the committed file and check the geometry, openings and finish overrides.
 
 [Editable GLB](assets/rajsee-villa.glb) · [Exterior sheet](assets/existing-villa.png) · [Floor cutaways](assets/existing-floor-cutaways.png)

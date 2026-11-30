@@ -1,0 +1,34 @@
+# Realistic view
+
+Open [index.html](../index.html) and choose **Realistic view**. The seven cameras cover the approach, courtyard, rear service area, drawing and dining, lounge, kitchen and roof. Drag to orbit outdoors or look around from a fixed point indoors. The camera toolbar also supports keyboard orbit, zoom and reset. **Reference photo** opens the original for views with a useful comparison.
+
+Compare daylight in November at 09:00, 12:30 and 16:30 IST. **Neutral colour check** removes the warm sunlight and colour grading for finish comparisons. Choose a palette, adjust a surface's colour or roughness, and use **Preview preset** to compare before and after. Edits are saved per palette in browsers that allow local storage for file URLs. **Material detail** shows or hides the scan and pattern detail.
+
+## What the photos support
+
+The front photo supports muted blue-grey plaster, warm stone around the front opening, pale frames and worn maroon trim. Its original EXIF shows 11:42 on 3 November 2026 and 24 mm equivalent focal length. The hall photo shows late sun crossing the room, a pale floor and warmer walls. Its original EXIF shows 16:42 on 26 October 2026 and 15 mm equivalent. The court photo shows the shaded blue walls and overhead slats. The kitchen photo shows worktops, upper cabinets and the dark red accent. Cameras and colours were matched by eye. The model compass follows the plan interpretation documented in the layout review. [Front photo](../assets/Photos%20Ansal%20A%2060/IMG20261103114234.jpg) · [Hall photo](../assets/Photos%20Ansal%20A%2060/IMG20261026164257.jpg) · [Court photo](../assets/Photos%20Ansal%20A%2060/Iphone%20Wide%20Side%20Porch.jpeg) · [Kitchen photo](../assets/Photos%20Ansal%20A%2060/IMG-20260226-WA0079.jpg) · [Plan orientation](layout-review.md#orientation-and-site)
+
+Trees, neighbouring volumes, road surfaces, cabinet sizes and paint wear are illustrative. The kitchen accent is a render finish layer. The original file dimensions, openings and floor cuts continue to come from the shared model. Scan textures supply detail at material scale. Exact finishes, shadow timing and dimensions require site verification.
+
+## Decisions from the rendering research
+
+- Rockstar's published trailer guided the composition and use of warm directional light. The implementation uses methods documented by game graphics teams for a small, static scene. [Rockstar trailer](https://www.rockstargames.com/newswire/article/3928aaa9471o3a/grand-theft-auto-vi-watch-trailer-2-now) · [Activision on precomputed lighting](https://research.activision.com/publications/2021/09/large-scale-global-illumination-in-call-of-duty)
+- The supplied prototype traced rays on opening the view. This one traces them in Node and ships a compressed atlas with a sky term and three sunlight transfers. The sun shadow changes with the light preset. The one-bounce bake uses neutral reflectance, so edits recolour receiving surfaces without re-baking. Actual bounced colour spill is approximated. [Activision on visibility-based lighting](https://research.activision.com/publications/archives/precomputed-lighting-in-call-of-dutyinfinite-warfare) · [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) · [Ramamoorthi and Hanrahan's irradiance environment maps](https://graphics.stanford.edu/papers/envmap/)
+- Lights and roughness drive a GGX material model. Interior floor sheen comes from a half-resolution mirrored scene when using daylight in a room. Glass combines transmitted scene colour with an analytic sky reflection. Separate neutral lighting helps with colour comparisons. The daylight display curve uses a highlight shoulder derived from Khronos PBR Neutral. [Filament PBR reference](https://google.github.io/filament/main/filament.html) · [Khronos PBR Neutral](https://github.com/KhronosGroup/ToneMapping/tree/main/PBR_Neutral)
+- One fitted shadow map is reused during camera movement. High quality adds a small bloom chain and contrast-based edge smoothing. The atmosphere uses a gradient, a procedural cloud layer and distance haze. Render size is bounded, and the browser redraws only in response to input or resize. WebGL2 can render through an 8-bit colour target when HDR support is missing. [Hillaire's production atmosphere paper](https://doi.org/10.1111/cgf.14050) · [Jimenez's game post-processing](https://www.iryoku.com/next-generation-post-processing-in-call-of-duty-advanced-warfare/) · [NVIDIA's FXAA white paper](https://developer.download.nvidia.com/assets/gamedev/files/sdk/11/FXAA_WhitePaper.pdf) · [WebGL 2 specification](https://registry.khronos.org/webgl/specs/latest/2.0/)
+
+The handoff also described Blender stills, photo alignment, reconstruction and a full materials pipeline. This release covers the interactive offline view. Screen-space global illumination, animated props, a Blender still pipeline and calibrated photo matching would be separate work.
+
+## Materials and rebuilds
+
+The scan data contains 512 px grayscale colour detail plus packed normal and roughness maps. The source assets are CC0. [Poly Haven licence](https://polyhaven.com/license) · [Blue plaster](https://polyhaven.com/a/blue_plaster_weathered) · [Sandstone paving](https://polyhaven.com/a/red_sandstone_pavement) · [Teak veneer](https://polyhaven.com/a/teak_veneer) · [Dry ground](https://polyhaven.com/a/dry_ground_01) · [Worn concrete](https://polyhaven.com/a/concrete_floor_worn_001)
+
+- Edit cameras and optional scene context in [scene.js](../src/advanced/scene.js). Edit roughness, surface roles and texture scale in [surfaces.js](../src/advanced/surfaces.js). Keep the planning palettes in [finishes.js](../src/model/finishes.js).
+- Regenerate the lightmap with `node tools/bake-light.cjs` after geometry or sunlight changes. The test suite checks the committed atlas against its inputs. Current bake is about 24 million rays, 27 seconds on the test laptop and 310 KiB on disk.
+- Rebuild the textures only to change the scan pack. `python tools/pack-textures.py` uses Pillow and downloads the listed CC0 maps. The generated script is about 573 KiB and loads once on demand. The viewer takes these maps offline from encoded local data.
+
+## Verification
+
+All 12 Node tests passed. Visible Chrome and Edge were tested offline through the actual controls, including style edits, reload persistence, context restoration, and 320 px and 390 px layout checks. Forced WebGL2, HDR and texture failures exercised the corresponding fallbacks.
+
+In a short desktop orbit test of 64 frames per view at 1110 × 640, median GPU time was 0.95 ms at the front and 1.07 ms in the hall on RTX 3050 in Chrome. Edge on the integrated Radeon measured 2.46 ms and 3.26 ms respectively. Both were using High. The first screenshot took about 1.4 seconds from opening the view in that run. These are local sample measurements. The phone hardware remains untested.
