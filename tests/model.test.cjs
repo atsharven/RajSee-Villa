@@ -2,14 +2,29 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const { exportModel } = require("../tools/export-model.cjs");
-const { parts, levels, labels } = RAJSEE_MODEL;
-const colors = VillaFinishes.palette();
-const { shapes, viewParts } = VillaGeometry;
+require("../src/viewer/sections.js");
+const { model, solids, finishes, viewParts } = RajSee;
+const { parts, levels, labels } = model;
+const { shapes } = solids;
+const colors = finishes.palette();
 const near = (a,b) => Math.abs(a-b) < 0.00001;
 const end = (p,i) => p.p[i]+p.s[i];
 const overlaps = (a,b) => [0,1,2].every(i => Math.min(end(a,i),end(b,i)) - Math.max(a.p[i],b.p[i]) > 0.00001);
 const hasPoint = (p,x,y,z) => [x,y,z].every((v,i) => v >= p.p[i]-0.00001 && v <= end(p,i)+0.00001);
+
+test("The offline page loads the same model as the exporter", () => {
+  const root = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const browser = vm.createContext();
+  for (const [, src] of html.matchAll(/<script src="([^"]+)" defer>/g)) {
+    const file = fs.readFileSync(path.join(root, src), "utf8");
+    if (src !== "src/viewer/app.js") vm.runInContext(file, browser, { filename: src });
+  }
+  assert.equal(JSON.stringify(browser.RajSee.model), JSON.stringify(model));
+  assert.equal(JSON.stringify(browser.RajSee.finishes.palette()), JSON.stringify(colors));
+});
 
 test("The whole villa and GLB contain every solid with its source transform and flat material", () => {
   assert.equal(viewParts(parts,"villa"),parts);
@@ -17,7 +32,7 @@ test("The whole villa and GLB contain every solid with its source transform and 
   const unique = new Set(parts.map(p => [...p.p,...p.s,p.yaw || 0,p.tilt || 0].map(v=>v.toFixed(5)).join("/")));
   assert.equal(unique.size,parts.length,"duplicate solids");
   const bytes = fs.readFileSync(path.resolve(__dirname,"../assets/rajsee-villa.glb"));
-  assert.deepEqual(exportModel(RAJSEE_MODEL),bytes,"regenerate the GLB after changing the model");
+  assert.deepEqual(exportModel(model),bytes,"regenerate the GLB after changing the model");
   assert.equal(bytes.readUInt32LE(8),bytes.length);
   const doc = JSON.parse(bytes.toString("utf8",20,20+bytes.readUInt32LE(12)));
   assert.equal(doc.nodes.filter(n => n.mesh !== undefined).length,parts.length);
@@ -32,7 +47,7 @@ test("The whole villa and GLB contain every solid with its source transform and 
       assert.equal(doc.materials[primitive.material].name,p.material);
       assert.ok(node.scale.every((v,k)=>near(v,p.s[k])));
       assert.ok(node.translation.every((v,k)=>near(v,p.p[k]+p.s[k]/2)));
-      assert.ok((node.rotation || [0,0,0,1]).every((v,k)=>near(v,VillaGeometry.rotation(p)[k])));
+      assert.ok((node.rotation || [0,0,0,1]).every((v,k)=>near(v,solids.rotation(p)[k])));
     }
   }
 });
@@ -125,7 +140,7 @@ test("Partitions reach the underside of the deck and intentional doors and stair
     assert.ok(near(end(treads.at(-1), 1), levels[next]));
     assert.ok(near(end(treads.find(p => p.arrivalFlight), 2), landing.p[2]), "gap at turning landing");
     for (const step of stair) {
-      const [x, , z] = VillaGeometry.center(step);
+      const [x, , z] = solids.center(step);
       const head = end(step, 1) + 1.9;
       const blocked = parts.some(p => p.level === next && p.deck && p.p[1] < head
         && hasPoint(p, x, p.p[1], z));
@@ -161,18 +176,18 @@ test("The photographed lobby openings, rear recess and service return stay in pl
 });
 
 test("Finish studies override known surfaces and leave the base palette and geometry alone", () => {
-  for (const [id, choice] of Object.entries(VillaFinishes.choices)) {
-    const study = VillaFinishes.palette(id);
+  for (const [id, choice] of Object.entries(finishes.choices)) {
+    const study = finishes.palette(id);
     assert.deepEqual(Object.keys(study), Object.keys(colors));
     for (const color of Object.values(study)) assert.match(color, /^#[0-9a-f]{6}$/i);
     for (const [material, color] of Object.entries(choice.colors ?? {})) {
       assert.equal(study[material], color);
     }
   }
-  const photo = VillaFinishes.palette("photo");
+  const photo = finishes.palette("photo");
   assert.notEqual(photo["front-door"], colors["front-door"]);
   assert.equal(photo.door, colors.door);
   photo.wall = "#ffffff";
-  assert.deepEqual(VillaFinishes.palette(), colors);
-  assert.ok(!Object.hasOwn(RAJSEE_MODEL, "colors"));
+  assert.deepEqual(finishes.palette(), colors);
+  assert.ok(!Object.hasOwn(model, "colors"));
 });

@@ -1,5 +1,5 @@
 // Shared construction helpers. Coordinates and openings are in metres.
-globalThis.VillaBuilder = (() => {
+RajSee.builder = (() => {
   function createBuilder() {
     const parts = [];
     function floor(level) {
@@ -62,7 +62,7 @@ globalThis.VillaBuilder = (() => {
   }
   function deckBuilder(level, top, holes = []) {
     const occupied = [...holes];
-    return (name, material, rectangles, thickness = VillaData.levels.deckThickness) => {
+    return (name, material, rectangles, thickness = RajSee.data.levels.deckThickness) => {
       for (const rect of rectangles) {
         const tiles = occupied.reduce((tiles, cut) => tiles.flatMap(tile => subtract(tile, cut)), [rect]);
         for (const [x,z,right,rear] of tiles) {

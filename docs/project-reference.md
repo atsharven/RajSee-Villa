@@ -6,8 +6,8 @@ Historical notes from 9 November 2026. The draft layout and proposed changes bel
 
 ## Sources
 
-- [Original floor plan](floor-plan.pdf), showing the ground floor, first floor and open roof terrace. Its written plot dimensions are 14.50 × 29.00 m, with a stated area of 420.50 sq m and built-up area of 3,627 sq ft.
-- Selected photos of the [front](../assets/front.jpg), [courtyard](../assets/courtyard.jpg) and [rear spiral stair](../assets/rear-stair.jpg). The complete photo set remains in the shared `Photos Ansal A 60` folder.
+- The original drawing shows the ground floor, first floor and open roof terrace. The written plot dimensions are 14.50 × 29.00 m, with a stated area of 420.50 sq m and built-up area of 3,627 sq ft. [Original floor plan](../assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
+- The original photo set includes these views of the [front](../assets/Photos%20Ansal%20A%2060/Iphone%20Wide%20Front%20Close.jpeg), [courtyard](../assets/Photos%20Ansal%20A%2060/Iphone%20Wide%20Side%20Porch.jpeg) and [rear spiral stair](../assets/Photos%20Ansal%20A%2060/Iphone%20Back%20left.jpeg).
 - [Aerial reference](../assets/aerial-reference.png). The owner identified the **upper, light-coloured roof** as this villa; the adjacent property is not modelled.
 - [Hall renovation research](renovation-research.pdf) and its [editable text](renovation-research.md). The accompanying rendered pictures are design ideas, not photographs of completed work.
 

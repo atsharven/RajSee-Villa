@@ -1,13 +1,17 @@
 // Node's standard library is sufficient. Each named part stays editable in a 3D application.
 const fs = require("node:fs");
 const path = require("node:path");
-require("../src/geometry.js");
-require("../src/model-data.js");
-require("../src/model-kit.js");
-require("../src/model.js");
-require("../src/finishes.js");
+require("../src/model/data.js");
+require("../src/model/build.js");
+require("../src/model/ground.js");
+require("../src/model/first.js");
+require("../src/model/exterior.js");
+require("../src/model/villa.js");
+require("../src/model/finishes.js");
+require("../src/model/solids.js");
+const { model, solids, finishes } = RajSee;
 
-function exportModel(model) {
+function exportModel(villa) {
   const chunks = [], bufferViews = [], accessors = [], meshes = [], nodes = [];
   let offset = 0;
   function data(array, type, target, extra = {}) {
@@ -22,7 +26,7 @@ function exportModel(model) {
     return accessors.length - 1;
   }
   const geometry = {};
-  for (const [name, shape] of Object.entries(VillaGeometry.shapes)) {
+  for (const [name, shape] of Object.entries(solids.shapes)) {
     geometry[name] = {
       attributes: {
         POSITION: data(Float32Array.from(shape.positions), "VEC3", 34962, { min: [-0.5,-0.5,-0.5], max: [0.5,0.5,0.5] }),
@@ -31,17 +35,16 @@ function exportModel(model) {
       indices: data(Uint16Array.from(shape.indices), "SCALAR", 34963)
     };
   }
-  const palette = VillaFinishes.palette();
+  const palette = finishes.palette();
   const colors = Object.keys(palette);
   const round = values => values.map(value => Number(value.toFixed(7)));
   const materials = colors.map(name => {
-    const hex = palette[name];
-    const linear = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255)
+    const linear = finishes.rgb(palette[name])
       .map(v => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
     return { name, pbrMetallicRoughness: { baseColorFactor: [...round(linear),1], metallicFactor: 0, roughnessFactor: 0.92 } };
   });
   const roots = new Map(), meshIndex = new Map();
-  for (const part of model.parts) {
+  for (const part of villa.parts) {
     if (!roots.has(part.level)) {
       roots.set(part.level, nodes.length);
       nodes.push({ name: part.level, children: [] });
@@ -51,8 +54,8 @@ function exportModel(model) {
       meshIndex.set(key, meshes.length);
       meshes.push({ name: key, primitives: [{ ...geometry[shape], material: colors.indexOf(part.material) }] });
     }
-    const node = { name: part.name, mesh: meshIndex.get(key), translation: round(VillaGeometry.center(part)), scale: round(part.s) };
-    if (part.yaw || part.tilt) node.rotation = round(VillaGeometry.rotation(part));
+    const node = { name: part.name, mesh: meshIndex.get(key), translation: round(solids.center(part)), scale: round(part.s) };
+    if (part.yaw || part.tilt) node.rotation = round(solids.rotation(part));
     nodes[roots.get(part.level)].children.push(nodes.length);
     nodes.push(node);
   }
@@ -73,8 +76,8 @@ function exportModel(model) {
 }
 if (require.main === module) {
   const dest = path.join(__dirname,"../assets/rajsee-villa.glb");
-  const file = exportModel(RAJSEE_MODEL);
+  const file = exportModel(model);
   fs.writeFileSync(dest,file);
-  console.log(RAJSEE_MODEL.parts.length + " parts, " + file.length + " bytes");
+  console.log(model.parts.length + " parts, " + file.length + " bytes");
 }
 module.exports = { exportModel };

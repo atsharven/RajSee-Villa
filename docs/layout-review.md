@@ -6,8 +6,8 @@ Historical notes from 8–9 November 2026. The links and findings below describe
 
 ## Sources and how to read them
 
-- [Floor-plan PDF](floor-plan.pdf): a one-page drawing headed “existing villa”, with ground, first and roof plans. The same sheet also says “proposed site shown in red”. Its red outline should therefore not be treated as a measured record of the present fence without checking.
-- Photo set in the shared `Photos Ansal A 60` folder, especially `Iphone Wide Front Close.jpeg`, `Iphone Wide Side Porch.jpeg`, `Iphone Wide Back left.jpeg`, `Hall Red.jpg`, `Hall Right.jpg`, and the newer `IMG20261108120539.jpg`. Selected views are included here: [front](../assets/front.jpg), [courtyard](../assets/courtyard.jpg), [inside opening](../assets/lounge-opening.jpg), [main stair](../assets/main-stair.jpg) and [rear stair](../assets/rear-stair.jpg).
+- The one-page floor plan is headed “existing villa”, with ground, first and roof plans. The same sheet also says “proposed site shown in red”. Its red outline should therefore not be treated as a measured record of the present fence without checking. [Original floor plan](../assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
+- Selected views from the original photo set show the [front](../assets/Photos%20Ansal%20A%2060/Iphone%20Wide%20Front%20Close.jpeg), [courtyard](../assets/Photos%20Ansal%20A%2060/Iphone%20Wide%20Side%20Porch.jpeg), [inside opening](../assets/Photos%20Ansal%20A%2060/IMG20261103115125.jpg), [main stair](../assets/Photos%20Ansal%20A%2060/IMG-20260226-WA0092.jpg) and [rear stair](../assets/Photos%20Ansal%20A%2060/Iphone%20Back%20left.jpeg).
 - [Aerial image](../assets/aerial-reference.png): the owner identified the **upper light-coloured roof** as this villa. The lower roof belongs to the adjacent property.
 - The owner's explanations from this project, recorded below. The labelled spaces in the drawing are retained even where the present-day use or construction may differ.
 
