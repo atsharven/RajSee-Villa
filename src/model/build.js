@@ -2,9 +2,10 @@
 RajSee.builder = (() => {
   function createBuilder() {
     const parts = [];
-    function floor(level) {
+    function floor(level, elevation = 0) {
       function box(name, material, p, s, options = {}) {
-        parts.push({ name, level, material, p, s, ...options });
+        const position = elevation ? [p[0], elevation + p[1], p[2]] : p;
+        parts.push({ name, level, material, p: position, s, ...options });
       }
       function copies(name, material, origins, size) {
         for (const origin of origins) box(name, material, origin, size);

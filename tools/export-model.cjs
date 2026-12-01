@@ -1,6 +1,8 @@
 // Node's standard library is sufficient. Each named part stays editable in a 3D application.
 const fs = require("node:fs");
 const path = require("node:path");
+const { dimensions, writeReference } = require("./model-reference.cjs");
+globalThis.RajSee = { dimensions };
 require("../src/model/data.js");
 require("../src/model/build.js");
 require("../src/model/ground.js");
@@ -77,6 +79,7 @@ if (require.main === module) {
   const dest = path.join(__dirname,"../assets/rajsee-villa.glb");
   const file = exportModel(model);
   fs.writeFileSync(dest,file);
+  writeReference(model.parts, solids);
   console.log(model.parts.length + " parts, " + file.length + " bytes");
 }
 module.exports = { exportModel };

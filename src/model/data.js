@@ -1,6 +1,7 @@
 // Floor datums and room label locations, in metres.
-globalThis.RajSee = (() => {
-  const ground = 0, first = 3.30, roof = 6.46, deckThickness = 0.16;
+RajSee.data = (() => {
+  const ground = 0;
+  const { first, roof, deckThickness } = RajSee.dimensions.levels;
   const soffit = height => Number((height - deckThickness).toFixed(2));
   const levels = {
     ground, first, roof, deckThickness,
@@ -48,5 +49,5 @@ globalThis.RajSee = (() => {
     ],
   };
 
-  return { data: { levels, labels, labelHeights } };
+  return { levels, labels, labelHeights };
 })();

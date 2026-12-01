@@ -1,6 +1,7 @@
 // X runs from the side road to the neighbour, Y is up, and Z runs from front to rear.
 // Coordinates describe the existing villa. Finish choices live in finishes.js.
 RajSee.model = (() => {
+  const { stairs, spiral: spiralDimensions } = RajSee.dimensions;
   const { levels, labels } = RajSee.data;
   const { createBuilder, deckBuilder } = RajSee.builder;
   const { parts, floor } = createBuilder();
@@ -41,26 +42,26 @@ RajSee.model = (() => {
   deckBuilder(roof, levels.roof, stairWell)("Roof slab", "roof", upperPlan);
 
   function mainStair(level, base, top) {
-    const rise = (top - base) / 17;
-    for (let i = 0; i < 17; i++) {
+    const rise = (top - base) / stairs.risers;
+    for (let i = 0; i < stairs.risers; i++) {
       const tread = base + rise * (i + 1);
-      const depth = Math.min(tread - base, i < 9 ? 0.29 : 0.25);
-      if (i < 9) {
+      const depth = Math.min(tread - base, i < stairs.firstRunRisers ? 0.29 : 0.25);
+      if (i < stairs.firstRunRisers) {
         level.box("Main stair first flight", "stair", [8.48 + i * 0.23, tread - depth, 9.26], [0.23, depth, 0.92], { stair: true });
       } else {
         // The first tread meets the turning landing at Z = 9.26.
-        const run = i === 9 ? 0.24 : 0.23;
-        level.box("Main stair second flight", "stair", [10.57, tread - depth, 9.02 - (i - 9) * 0.23], [0.93, depth, run],
+        const run = i === stairs.firstRunRisers ? 0.24 : 0.23;
+        level.box("Main stair second flight", "stair", [10.57, tread - depth, 9.02 - (i - stairs.firstRunRisers) * 0.23], [0.93, depth, run],
           { stair: true, arrivalFlight: true });
       }
     }
-    level.box("Main stair landing", "stair", [10.55, base + 9 * rise - 0.29, 9.26], [1, 0.29, 0.92], { stair: true });
+    level.box("Main stair landing", "stair", [10.55, base + stairs.firstRunRisers * rise - 0.29, 9.26], [1, 0.29, 0.92], { stair: true });
   }
   mainStair(ground, levels.ground, levels.first);
   mainStair(first, levels.first, levels.roof);
 
   function rearSpiral() {
-    const cx = 10.825, cz = 17.875, steps = 18;
+    const cx = 10.825, cz = 17.875, steps = spiralDimensions.treads;
     spiral.box("Rear spiral centre pole", "metal", [cx - 0.055, -0.07, cz - 0.055], [0.11, 4.07, 0.11], { shape: "cylinder" });
     let previous;
     for (let i = 0; i < steps; i++) {
@@ -69,9 +70,9 @@ RajSee.model = (() => {
       const x = Math.cos(angle), z = -Math.sin(angle);
       spiral.box("Rear spiral tread", "steel", [cx + 0.405*x - 0.415, y, cz + 0.405*z - 0.105],
         [0.83, 0.055, 0.21], { yaw: angle });
-      const rail = [cx + 0.747*x, y + 0.95, cz + 0.747*z];
+      const rail = [cx + 0.747*x, y + spiralDimensions.guardHeight, cz + 0.747*z];
       if (i % 2 === 0 || i === steps - 1) {
-        spiral.box("Rear spiral railing post", "metal", [rail[0] - 0.023, y, rail[2] - 0.023], [0.046, 0.95, 0.046]);
+        spiral.box("Rear spiral railing post", "metal", [rail[0] - 0.023, y, rail[2] - 0.023], [0.046, spiralDimensions.guardHeight, 0.046]);
       }
       if (previous) {
         const [dx,dy,dz] = rail.map((v,k) => v - previous[k]);
@@ -86,7 +87,7 @@ RajSee.model = (() => {
   rearSpiral();
 
   RajSee.addGround(ground);
-  RajSee.addFirst(first, facade, loungeVoid);
+  RajSee.addFirst(floor("first", levels.first), floor("facade", levels.first), loungeVoid);
   RajSee.addExterior({ roofHead, facade, site, boundary }, groundPlan);
 
   return { parts, levels, labels };
