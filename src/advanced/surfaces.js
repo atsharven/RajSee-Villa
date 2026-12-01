@@ -11,7 +11,7 @@ RajSee.adv.surfaces = (() => {
     "door":        { rough: 0.55, pattern: 5 },
     "front-door":  { rough: 0.5,  pattern: 5 },
     "metal":       { rough: 0.42, metal: 0.8, pattern: 8 },
-    "terrace":     { rough: 0.78, pattern: 3, scale: 0.4 },
+    "terrace":     { rough: 0.88, pattern: 7, scale: 1.0 },
     "roof":        { rough: 0.92, pattern: 7, scale: 1.0 },
     "paving":      { rough: 0.84, pattern: 10, scale: 0.55 },
     "earth":       { rough: 0.97, pattern: 7, scale: 2.0 },
@@ -34,11 +34,11 @@ RajSee.adv.surfaces = (() => {
     "context-wall": { color: "#b2a28c", rough: .9, pattern: 1, scale: 1.2 },
     "context-shadow": { color: "#655e52", rough: .55, pattern: 0 },
     "kitchen-accent": { color: "#924849", rough: .79, pattern: 1, scale: .7 },
-    ground: { color: "#ab9274", rough: 0.96, pattern: 7, scale: 2.5 },
+    ground: { color: "#958775", rough: 0.96, pattern: 7, scale: 2.5 },
     road: { color: "#77746e", rough: 0.94, pattern: 7, scale: 3.2 },
     verge: { color: "#9c915e", rough: .97, pattern: 9 },
     trunk: { color: "#655241", rough: 0.94, pattern: 7, scale: 1 },
-    leaf: { color: "#738350", rough: 0.91, pattern: 9 },
+    leaf: { color: "#5d7247", rough: 0.91, pattern: 9 },
   };
   // Accent on the room side of the long kitchen wall. Both drawing and picking use these limits.
   const accentMin = [11.662,1.45,10.5], accentMax = [11.688,3.14,15.3];
@@ -74,5 +74,6 @@ RajSee.adv.surfaces = (() => {
     });
     return { A, B };
   }
-  return { keys, names, accentMin, accentMax, pickMaterial, resolve, pack };
+  const scanCount = Math.max(...keys.map(layer));
+  return { keys, names, scanCount, accentMin, accentMax, pickMaterial, resolve, pack };
 })();

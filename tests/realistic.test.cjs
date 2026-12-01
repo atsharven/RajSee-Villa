@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { gunzipSync } = require("node:zlib");
-const { readFileSync } = require("node:fs");
+const { readFileSync, existsSync } = require("node:fs");
 const path = require("node:path");
 const { fingerprint } = require("../tools/bake-light.cjs");
 for (const name of ["sky", "surfaces", "light-data"]) require("../src/advanced/" + name + ".js");
@@ -12,6 +12,7 @@ const atlas = mesh.layout(parts);
 const bytes = gunzipSync(Buffer.from(lightmap.encoded, "base64"));
 const pixelBytes = atlas.size ** 2 * 4;
 const flags = bytes.subarray(pixelBytes);
+const paint = { interior: flags, paintRuns: lightmap.paintRuns };
 
 test("Lighting uses IST solar directions, with morning east and afternoon west", () => {
   const deg = y => Math.asin(y) * 180 / Math.PI;
@@ -29,6 +30,7 @@ test("Lighting uses IST solar directions, with morning east and afternoon west",
 test("The lightmap matches current geometry and preserves separate paint and time-dependent bounce", () => {
   assert.equal(lightmap.source, fingerprint(), "Run node tools/bake-light.cjs to update daylight");
   assert.equal(atlas.size, lightmap.size);
+  assert.equal(atlas.checksum, lightmap.layout);
   assert.equal(atlas.faces.length, lightmap.faces);
   assert.equal(bytes.length, pixelBytes + lightmap.faces);
   const covered = new Uint8Array(atlas.size ** 2);
@@ -38,6 +40,10 @@ test("The lightmap matches current geometry and preserves separate paint and tim
     for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
       const index = (y+j)*atlas.size + x+i;
       assert.ok(!covered[index]++);
+      if (i < 0 || i === w || j < 0 || j === h) {
+        const edge = (y + Math.max(0,Math.min(h-1,j))) * atlas.size + x + Math.max(0,Math.min(w-1,i));
+        assert.equal(bytes.readUInt32LE(index*4), bytes.readUInt32LE(edge*4), "Gutter must extend its own face");
+      }
     }
   }
   const isCourt = face => parts[face.part].name === "Courtyard back wall";
@@ -52,7 +58,7 @@ test("The lightmap matches current geometry and preserves separate paint and tim
 
 test("Realistic meshes share the model and finish edits pack by material", () => {
   assert.deepEqual(parts.slice(0,RajSee.model.parts.length), RajSee.model.parts);
-  const geometry = mesh.build(parts,surfaces.keys,atlas,flags);
+  const geometry = mesh.build(parts,surfaces.keys,atlas,paint);
   const { vertices, opaque, panes } = geometry;
   assert.ok(opaque.length && panes.length);
   assert.ok([...opaque, ...panes.flatMap(p => p.indices)].every(i => i < vertices.length / mesh.stride));
@@ -67,6 +73,52 @@ test("Realistic meshes share the model and finish edits pack by material", () =>
   assert.notEqual(palette.wall,RajSee.finishes.palette().wall);
 });
 
+test("Paint follows the kitchen wall into the open service bay in both the mesh and picker", () => {
+  require("../src/viewer/inspect.js");
+  for (const view of ["villa","ground"]) {
+    const { displayed, vertices, opaque } = mesh.build(parts,surfaces.keys,atlas,paint,view);
+    const pick = RajSee.makePicker(displayed.filter(({part}) => part.name === "Neighbour side wall"));
+    for (const [z, expected] of [[12,"interior"],[16.3,"wall"]]) {
+      assert.equal(pick([11,.9,z],[1,0,0]).material, expected);
+      const hit = Array.from({length: opaque.length/3}, (_,i) => i*3).some(i => {
+        const points = [0,1,2].map(k => vertices.subarray(opaque[i+k]*mesh.stride,(opaque[i+k]+1)*mesh.stride));
+        return points.every(p => Math.abs(p[0]-11.675)<1e-4 && p[3] === -1 && p[6] === surfaces.keys.indexOf(expected))
+          && Math.min(...points.map(p => p[2])) < z && Math.max(...points.map(p => p[2])) > z;
+      });
+      assert.ok(hit, expected+" mesh span missing at "+z);
+    }
+  }
+});
+
+test("A baked box maps every corner to its corresponding atlas edge", () => {
+  const part = {name:"Rotated wall", p:[0,0,0], s:[.2,2,4], material:"wall", yaw:.3};
+  const atlas = mesh.layout([part]);
+  const result = mesh.build([part], ["wall"], atlas, {interior:[],paintRuns:{}});
+  atlas.faces.forEach((face, side) => {
+    const shape = RajSee.solids.shapes.box;
+    for (let k=0;k<4;k++) {
+      const vertex = side*4+k;
+      const expected = [[face.u, face.x, face.w],[face.v, face.y, face.h]];
+      expected.forEach(([axis,start,length], channel) => {
+        const unit = shape.positions[vertex*3+axis];
+        assert.equal(result.vertices[vertex*mesh.stride+7+channel],(start+(unit+.5)*length)/atlas.size);
+      });
+    }
+  });
+});
+
+test("The photo-linked cameras and texture pack resolve offline", () => {
+  for (const {photo} of Object.values(scene.cameras)) {
+    if (photo) assert.ok(existsSync(path.join(__dirname,"../assets/Photos Ansal A 60",photo)),photo);
+  }
+  require("../src/advanced/texture-data.js");
+  assert.equal(RajSee.adv.textureMaps.length,surfaces.scanCount);
+  for (const pair of RajSee.adv.textureMaps) {
+    assert.equal(pair.length,2);
+    for (const jpeg of pair) assert.match(jpeg,/^data:image\/jpeg;base64,\/9j\//);
+  }
+});
+
 test("The planning page does not eagerly load realistic assets", () => {
   const html = readFileSync(path.join(__dirname, "../index.html"),"utf8");
   assert.doesNotMatch(html, /<script[^>]+src=["'][^"']*advanced\//);
@@ -74,12 +126,12 @@ test("The planning page does not eagerly load realistic assets", () => {
 
 test("Realistic cutaways use the planning solids and omit scenery", () => {
   for (const view of ["ground","first","roof"]) {
-    const { displayed, vertices } = mesh.build(parts,surfaces.keys,atlas,flags,view);
+    const { displayed, vertices } = mesh.build(parts,surfaces.keys,atlas,paint,view);
     assert.deepEqual(displayed.map(({part}) => part), RajSee.viewParts(parts,view));
     assert.ok(displayed.every(({part}) => part.level && part.level !== "boundary"));
     for (let i=0; i<vertices.length; i+=mesh.stride) assert.ok(vertices[i+6] >= 0);
   }
-  const wallHidden = mesh.build(parts,surfaces.keys,atlas,flags,"villa",false);
+  const wallHidden = mesh.build(parts,surfaces.keys,atlas,paint,"villa",false);
   assert.ok(!wallHidden.displayed.some(({part}) => part.level === "boundary"));
 });
 

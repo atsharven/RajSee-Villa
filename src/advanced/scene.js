@@ -1,15 +1,16 @@
 // Perspective compositions use the same model coordinates as the cutaways.
 RajSee.adv.scene = (() => {
   const cameras = {
-    front: { label: "Front approach", photo: "IMG20261103114234.jpg", eye: [-5.4, 2.20, -14.9], target: [5.7, 2.8, 1.5] },
+    front: { label: "Front approach", photo: "Front from Road.jpg", exposure: 1.08, eye: [-5.4, 2.20, -14.9], target: [5.7, 2.8, 1.5] },
     street: { label: "From the street", photo: "Iphone Wide Front.jpeg", eye: [4.4, 1.6, -15.8], target: [5.9, 3.0, .85] },
     garden: { label: "From the front garden", photo: "Iphone Wide Front Close.jpeg", eye: [-.15, 1.54, -4.7], target: [5.75, 3.79, 1.0], inside: true, fov: 1.17, exposure: .96 },
     side: { label: "Court-side elevation", photo: "Iphone Side.jpeg", eye: [-14, 1.75, 5.9], target: [2.7, 3.1, 9.2] },
-    landing: { label: "First-floor lounge landing", photo: "IMG20261103115125.jpg", eye: [7.66, 4.88, 7.55], target: [5.46, 2.02, 9.77], inside: true, exposure: 1.65 },
+    landing: { label: "First-floor lounge landing", photo: "IMG20261103115125.jpg", eye: [7.62, 4.78, 8.76], target: [4.83, 4.40, 8.62], inside: true, fov: 1.16, exposure: 2.15 },
     court: { label: "Courtyard", photo: "Iphone Wide Side Porch.jpeg", eye: [-1.55, 1.64, 8.08], target: [4.5, 2.75, 8.08], inside: true, fov: 1.16 },
     terrace: { label: "Terrace 02", photo: "IMG20261103115018.jpg", eye: [4.42, 4.75, 12.93], target: [0.16, 4.45, 10.85], inside: true, fov: 1.12, exposure: 1.38 },
-    rear: { label: "Rear service", photo: "Iphone Wide Back left.jpeg", eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
-    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true, floorMirror: true },
+    rear: { label: "Rear overview", eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
+    service: { label: "Rear service entrance", photo: "Iphone Wide Back left.jpeg", eye: [8.95, 1.56, 20.7], target: [8.45, 2.53, 16.8], inside: true, fov: 1.34, exposure: 1.05 },
+    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true, fov: 1.14, exposure: 2.36, floorMirror: true },
     lounge: { label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, floorMirror: true, exposure: 2.55 },
     kitchen: { label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, floorMirror: true, exposure: 3.08 },
     roof: { label: "Above the villa", eye: [-9.5, 19.6, 14.8], target: [5.2, 4.2, 9.1] },

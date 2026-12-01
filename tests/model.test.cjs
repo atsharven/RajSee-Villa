@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const { exportModel } = require("../tools/export-model.cjs");
-require("../src/model/sections.js");
+require("../tools/bake-light.cjs");
 const { model, solids, finishes, viewParts } = RajSee;
 const { parts, levels, labels } = model;
 const { shapes } = solids;
@@ -87,33 +87,11 @@ test("Floor and roof slabs meet without overlap and leave the planned voids", ()
   assert.ok(deckAt(2.3,3.23,13.3) && !deckAt(2.3,6.4,13.3),"covered Terrace 02");
 });
 
-// Slice at the actual box edges. Each grid cell is either solid or air, even for a 1 mm slit.
-function outsideAt(level,height) {
-  const shell = parts.filter(p => p.level === level && ["wall","interior","door","front-door","glass","frame"].includes(p.material)
-    && p.p[1] < height && end(p,1) > height);
-  const axis = k => [...new Set([-4,25,...shell.flatMap(p=>[p.p[k],end(p,k)]).map(v=>Number(v.toFixed(6)))])].sort((a,b)=>a-b);
-  const xs=axis(0), zs=axis(2), width=xs.length-1, heightCells=zs.length-1;
-  const cells=new Uint8Array(width*heightCells);
-  for(const p of shell) {
-    const [left,right,front,rear]=[p.p[0],end(p,0),p.p[2],end(p,2)].map(v=>Number(v.toFixed(6)));
-    const start=xs.indexOf(left), stop=xs.indexOf(right);
-    for(let z=zs.indexOf(front);z<zs.indexOf(rear);z++) cells.fill(1,z*width+start,z*width+stop);
-  }
-  const queue=[0]; cells[0]=2;
-  for(let i=0;i<queue.length;i++) {
-    const k=queue[i], x=k%width, z=Math.floor(k/width);
-    for(const [nx,nz] of [[x-1,z],[x+1,z],[x,z-1],[x,z+1]]) {
-      const n=nz*width+nx;
-      if(nx>=0 && nx<width && nz>=0 && nz<heightCells && !cells[n]) {cells[n]=2;queue.push(n);}
-    }
-  }
-  return (x,z) => cells[(zs.findIndex(v=>v>z)-1)*width + xs.findIndex(v=>v>x)-1]===2;
-}
 test("Rooms are enclosed while the court and terraces remain open to the outside", () => {
   const exterior = new Set(["Court","Court below","Service terrace","Spiral stair","Terrace 02"]);
   for(const [level,heights] of [["ground",[0.03,0.8,1.4,2.31,2.73,3.10]],["first",[3.34,4.4,5.5,6.22]],["roof-head",[6.55,7.7,8.45]]]) {
     for(const y of heights) {
-      const outside=outsideAt(level,y);
+      const { outside }=RajSee.adv.bake.outsideAt(parts,level,y);
       if(level==="roof-head") assert.ok(!outside(10,8),"open stair head at "+y);
       else for(const [name,x,z] of labels[level]) {
         // Low parapets enclose the two terraces below guard height.

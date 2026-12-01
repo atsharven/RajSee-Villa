@@ -31,4 +31,4 @@ for name in materials:
     items.append([encode(luminance, 85), encode(detail, 86)])
     print(name, *(len(s) for s in items[-1]), flush=True)
 destination = Path(__file__).resolve().parents[1] / "src" / "advanced" / "texture-data.js"
-destination.write_text("// Generated Poly Haven CC0 detail maps. See docs/realistic-view.md.\nRajSee.adv.textureMaps = " + json.dumps(items, indent=2) + ";\n", encoding="utf-8")
+destination.write_text("// Generated Poly Haven CC0 detail maps. See docs/realistic-view.md.\nRajSee.adv.textureMaps = " + json.dumps(items, indent=2) + ";\n", encoding="utf-8", newline="\n")

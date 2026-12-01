@@ -32,21 +32,33 @@ RajSee.finishes = (() => {
     "trim": "#c3ae8f",
   };
 
+  const facadeStone = "#cdb295";
   const choices = {
     base: { name: "Base model" },
     photo: {
       name: "Photo colours",
       colors: {
-        wall: "#879eae",
-        cream: "#cdb295",
-        earth: "#967e62",
+        wall: "#90a0ab",
+        cream: facadeStone,
+        earth: "#85745f",
         paving: "#aea99d",
+        interior: "#e9ddc4",
+        counter: "#363331",
+        terrace: "#a39e93",
         boundary: "#aea99f",
         metal: "#464346",
-        parapet: "#91a6b3",
+        parapet: "#98a6af",
         red: "#7a4a4a",
         "front-door": "#e9e2d2",
       }
+    },
+    chalk: {
+      name: "Warm chalk · white frames",
+      colors: {
+        wall: "#e6dfcc", parapet: "#ded7c4", boundary: "#c9c1af",
+        cream: facadeStone, frame: "#f2f1ea", metal: "#454844", rail: "#454844",
+        red: "#938678", interior: "#f0e9dc", cabinet: "#b59b7f",
+      },
     },
     stone: {
       name: "Warm stone study",

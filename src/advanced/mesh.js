@@ -34,12 +34,18 @@ RajSee.adv.mesh = (() => {
         x += face.w + 2;
         row = Math.max(row, face.h + 2);
       }
-      if (y + row <= size) return { byPart, faces, size };
+      if (y + row <= size) {
+        let checksum = 2166136261;
+        for (const {part, x, y, w, h} of faces) {
+          for (const value of [part, x, y, w, h]) checksum = Math.imul(checksum ^ value, 16777619);
+        }
+        return { byPart, faces, size, checksum: checksum >>> 0 };
+      }
     }
     throw Error("Villa lightmap exceeds the atlas limit");
   }
 
-  function build(parts, materials, atlas, interior, view = "villa", boundary = true) {
+  function build(parts, materials, atlas, { interior, paintRuns }, view = "villa", boundary = true) {
     const vertices = [], opaque = [], panes = [];
     let faceId = 0;
     const displayed = [];
@@ -49,27 +55,50 @@ RajSee.adv.mesh = (() => {
       const part = RajSee.viewPart(original, view, boundary);
       if (!part) continue;
       const paints = [];
-      const base = vertices.length / stride;
       const shape = shapes[part.shape || "box"];
       const mid = center(part);
-      for (let i = 0; i < shape.positions.length; i += 3) {
-        const unit = shape.positions.slice(i, i + 3);
-        const faceIndex = i / 12 | 0;
-        const face = faces[faceIndex];
-        const underside = part.deck && face?.normal[1] < -.99;
-        let paint = part.material;
-        if (underside) paint = "ceiling";
-        else if (part.deck && ["floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
-        else if (face && interior[firstFace + faceIndex]) paint = "interior";
-        if (i % 12 === 0) paints.push(paint);
-        // An open section receives sky light where the original bake saw a ceiling.
+      const indices = [];
+      function vertex(i, unit, face, paint) {
         const uv = face && view === "villa" ? [
-          (face.x + (unit[face.u] + 0.5) * face.w) / atlas.size,
-          (face.y + (unit[face.v] + 0.5) * face.h) / atlas.size,
-        ] : [0.5 / atlas.size, 0.5 / atlas.size];
-        vertices.push(...transform(part, mid, unit), ...rotated(shape.normals.slice(i, i + 3), part), materials.indexOf(paint), ...uv);
+          (face.x + (unit[face.u] + .5) * face.w) / atlas.size,
+          (face.y + (unit[face.v] + .5) * face.h) / atlas.size,
+        ] : [.5 / atlas.size, .5 / atlas.size];
+        vertices.push(...transform(part, mid, unit), ...rotated(shape.normals.slice(i,i+3), part), materials.indexOf(paint), ...uv);
       }
-      const indices = shape.indices.map(index => base + index);
+      if (part.shape === "cylinder") {
+        const base = vertices.length / stride;
+        for (let i=0; i<shape.positions.length; i+=3) vertex(i,shape.positions.slice(i,i+3),null,part.material);
+        indices.push(...shape.indices.map(i => base+i));
+      } else for (let side=0; side<6; side++) {
+        const face = faces[side], id = firstFace + side;
+        const runs = face && paintRuns[id];
+        let paint = part.material;
+        if (part.deck && face?.normal[1] < -.99) paint = "ceiling";
+        else if (part.deck && ["floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
+        else if (face && interior[id]) paint = "interior";
+
+        function quad(material, axis, low, high) {
+          const base = vertices.length / stride;
+          for (let i = side*12; i < (side+1)*12; i+=3) {
+            const unit = shape.positions.slice(i,i+3);
+            if (axis !== undefined) unit[axis] = unit[axis] < 0 ? low : high;
+            vertex(i, unit, face, material);
+          }
+          indices.push(base,base+1,base+2, base,base+2,base+3);
+        }
+        if (!runs) {
+          paints.push(paint);
+          quad(paint);
+          continue;
+        }
+        const axis = face.u === 1 ? face.v : face.u;
+        const unit = edge => (edge-part.p[axis])/part.s[axis] - .5;
+        const material = inside => inside ? "interior" : part.material;
+        for (const [i,[start,inside]] of runs.entries()) {
+          quad(material(inside), axis, unit(start), i+1 < runs.length ? unit(runs[i+1][0]) : .5);
+        }
+        paints.push(point => material(runs.findLast(([start]) => point[axis] >= start)?.[1] ?? runs[0][1]));
+      }
       if (part.material === "glass") panes.push({ mid, indices });
       else opaque.push(...indices);
       displayed.push({ part, paints });
