@@ -43,22 +43,14 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   facade.box("Front stone surround top", "cream", [1.125, 5.95, 0.66], [7.375, 0.85, 0.64]);
   facade.box("Front tower red accent", "red", [11.5, 0, -0.14], [0.25, 7.4, 0.06]);
   facade.box("Front tower above roof", "wall", [11.15, L.roof, -0.08], [0.67, 0.94, 1.33]);
-  facade.box("Court pergola side beam", "wall", [1.225, 6.23, 5.5], [0.175, 0.22, 4.75]);
+  facade.box("Court pergola side beam", "wall", [1.225, 6.23, 5.455], [0.25, 0.22, 4.67]);
   facade.box("Court pergola support", "wall", [1.275, L.first, 10.075], [0.2, 2.93, 0.175]);
   facade.box("Master side red window sill", "red", [0.83, 3.84, 2.58], [0.47, 0.2, 2.34]);
   facade.box("Master side red window canopy", "red", [0.83, 5.72, 2.58], [0.47, 0.18, 2.34]);
   facade.box("Master side red window return", "red", [0.83, 3.84, 4.75], [0.47, 2.06, 0.17]);
-  facade.box("Courtyard canopy red fascia", "red", [1.1, 6.2, 5.5], [0.125, 0.18, 4.75]);
+  facade.box("Courtyard canopy red fascia", "red", [1.1, 6.2, 5.455], [0.125, 0.18, 4.67]);
   facade.copies("Rear side window canopy", "red", [[1.77, 2.68, 15.5], [1.77, 5.98, 15.5]], [0.27, 0.16, 3.22]);
-  facade.copies("Terrace opening grille frame", "wall", [[0.05, 6.18, 10.125], [0.05, 6.18, 11.56]], [4.78, 0.2, 0.18]);
-  facade.copies("Terrace opening grille frame", "wall", [[0.05, 6.18, 10.305], [4.65, 6.18, 10.305]], [0.18, 0.2, 1.255]);
-  facade.box("Stepped stone relief base", "stone", [5.88, 5.97, 0.632], [1.4, 0.14, 0.028]);
-  facade.box("Stepped stone relief upper panel", "stone", [6.03, 6.11, 0.634], [1.1, 0.15, 0.026]);
-  facade.row("Pale inset in relief", "cream", [6.11, 6.15, 0.614], [0.105, 0.083, 0.024], [0.255, 0, 0], 4);
-  facade.row("Court pergola slat", "rail", [1.24, 6.25, 6.15], [3.48, 0.13, 0.077], [0, 0, 0.57], 7);
-  facade.copies("Terrace opening grille post", "wall", [[-0.01, 3.32, 10.12], [-0.01, 3.32, 11.54]], [0.28, 3.11, 0.24]);
-  facade.box("Terrace frame above planter", "wall", [-0.01, 6.43, 10.12], [0.32, 0.27, 1.66]);
-  facade.row("Terrace opening grille bar", "rail", [0.42, 6.24, 10.31], [0.065, 0.11, 1.24], [0.54, 0, 0], 8);
+  facade.row("Court pergola slat", "rail", [1.475, 6.25, 6.15], [3.245, 0.13, 0.077], [0, 0, 0.57], 7);
   facade.box("Rear vent shaft face", "wall", [1.42, 0, 14.88], [0.14, 2.3, 0.8]);
   facade.box("Rear vent shaft face", "wall", [1.42, 2.86, 14.88], [0.14, 3.25, 0.8]);
   facade.box("Rear vent shaft face", "wall", [1.42, 6.71, 14.88], [0.14, 0.94, 0.8]);
@@ -99,9 +91,8 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   }
 
   // Compound walls and gates.
-  boundary.box("Front utility wall", "cream", [1.25, -0.5, -5.1], [1.9, 1.75, 0.11475]);
-  boundary.box("Front unfinished wall base", "boundary", [3.15, -0.5, -5.1], [9.1, 0.95, 0.11475]);
-  boundary.box("Front unfinished brickwork", "brick", [3.15, 0.45, -5.1], [9.1, 0.75, 0.11475]);
+  boundary.box("Front utility wall", "stone", [1.25, -0.5, -5.1], [1.9, 1.75, 0.11475]);
+  boundary.box("Front compound wall", "boundary", [3.15, -0.5, -5.1], [9.1, 1.7, 0.11475]);
   for (const [front, rear] of [[-4.94063,-4.4625], [-4.284,-1.275], [-1.0965,3], [3.28,8], [8.28,13], [13.28,18], [18.28,20.75]]) {
     boundary.box("Side compound wall", "boundary", [-2.25,-0.5,front], [0.18,1.6,rear-front]);
   }

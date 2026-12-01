@@ -37,8 +37,13 @@ RajSee.finishes = (() => {
     photo: {
       name: "Photo colours",
       colors: {
-        wall: "#8ea0b6",
-        parapet: "#98a8bb",
+        wall: "#879eae",
+        cream: "#cdb295",
+        earth: "#967e62",
+        paving: "#aea99d",
+        boundary: "#aea99f",
+        metal: "#464346",
+        parapet: "#91a6b3",
         red: "#7a4a4a",
         "front-door": "#e9e2d2",
       }
@@ -65,5 +70,9 @@ RajSee.finishes = (() => {
     return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
   }
 
-  return { choices, palette, rgb };
+  function linearRgb(hex) {
+    return rgb(hex).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  }
+
+  return { choices, palette, rgb, linearRgb };
 })();

@@ -1,0 +1,178 @@
+// Offline-only directional daylight bake. The browser only decodes the result.
+RajSee.adv.bake = (() => {
+  const CELL = 0.85;
+
+  function occluders(parts) {
+    const list = [];
+    parts.forEach((p, index) => {
+      if (p.material === "glass" || p.shape || p.noBake || p.s.some(v => v < 0.012)) return;
+      const c = RajSee.solids.center(p), yaw = p.yaw || 0, tilt = p.tilt || 0, hs = p.s.map(v => v / 2);
+      let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (let k = 0; k < 8; k++) {
+        const r = RajSee.solids.rotate((k & 1 ? hs[0] : -hs[0]), (k & 2 ? hs[1] : -hs[1]), (k & 4 ? hs[2] : -hs[2]), yaw, tilt);
+        for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], c[i] + r[i]); hi[i] = Math.max(hi[i], c[i] + r[i]); }
+      }
+      list.push({ index, c, hs, yaw, tilt, lo, hi, axis: !yaw && !tilt, cy: Math.cos(yaw), sy: Math.sin(yaw), ct: Math.cos(tilt), st: Math.sin(tilt) });
+    });
+    return list;
+  }
+
+  function makeGrid(list, lo, hi) {
+    const dim = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / CELL) + 1), cells = new Map();
+    const key = (x, y, z) => (x * dim[1] + y) * dim[2] + z;
+    list.forEach((o, k) => {
+      const a = [0, 1, 2].map(i => Math.max(0, Math.floor((o.lo[i] - lo[i]) / CELL))), b = [0, 1, 2].map(i => Math.min(dim[i] - 1, Math.floor((o.hi[i] - lo[i]) / CELL)));
+      for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) {
+        const id = key(x, y, z); if (!cells.has(id)) cells.set(id, []); cells.get(id).push(k);
+      }
+    });
+    return { dim, cells, lo, key };
+  }
+
+  // nearest hit distance along (o + t d), t < maxT, or Infinity. skipPart ignores the face's own part.
+  function trace(grid, list, stamp, rayId, o, d, maxT, skipPart, result) {
+    const { dim, cells, lo, key } = grid;
+    let cx = Math.floor((o[0] - lo[0]) / CELL), cy = Math.floor((o[1] - lo[1]) / CELL), cz = Math.floor((o[2] - lo[2]) / CELL);
+    const step = d.map(v => v > 0 ? 1 : -1), tDelta = d.map(v => Math.abs(v) < 1e-9 ? Infinity : CELL / Math.abs(v));
+    const cell = [cx, cy, cz];
+    const tMax = [0, 1, 2].map(i => Math.abs(d[i]) < 1e-9 ? Infinity : ((cell[i] + (step[i] > 0 ? 1 : 0)) * CELL + lo[i] - o[i]) / d[i]);
+    let best = Infinity, closest;
+    for (let n = 0; n < 400; n++) {
+      if (cx >= 0 && cy >= 0 && cz >= 0 && cx < dim[0] && cy < dim[1] && cz < dim[2]) {
+        const bucket = cells.get(key(cx, cy, cz));
+        if (bucket) for (const k of bucket) {
+          if (stamp[k] === rayId || list[k].index === skipPart) continue;
+          stamp[k] = rayId;
+          const t = hitBox(list[k], o, d);
+          if (t < best) { best = t; closest = list[k]; }
+        }
+      } else if (n > 0 && ((cx < 0 && step[0] < 0) || (cy < 0 && step[1] < 0) || (cz < 0 && step[2] < 0) || (cx >= dim[0] && step[0] > 0) || (cy >= dim[1] && step[1] > 0) || (cz >= dim[2] && step[2] > 0))) break;
+      const tNext = Math.min(tMax[0], tMax[1], tMax[2]);
+      if (best <= tNext || tNext > maxT) break;
+      const ax = tMax[0] <= tMax[1] && tMax[0] <= tMax[2] ? 0 : tMax[1] <= tMax[2] ? 1 : 2;
+      cell[ax] += step[ax]; tMax[ax] += tDelta[ax]; cx = cell[0]; cy = cell[1]; cz = cell[2];
+    }
+    if (result) result.box = best < maxT ? closest : null;
+    return best < maxT ? best : Infinity;
+  }
+
+  function hitBox(b, o, d) {
+    let ox = o[0] - b.c[0], oy = o[1] - b.c[1], oz = o[2] - b.c[2], dx = d[0], dy = d[1], dz = d[2];
+    if (!b.axis) {                              // inverse of (tilt about Z, then yaw about Y)
+      let x = ox * b.cy - oz * b.sy, z = ox * b.sy + oz * b.cy; ox = x; oz = z;
+      x = dx * b.cy - dz * b.sy; z = dx * b.sy + dz * b.cy; dx = x; dz = z;
+      x = ox * b.ct + oy * b.st; let y = -ox * b.st + oy * b.ct; ox = x; oy = y;
+      x = dx * b.ct + dy * b.st; y = -dx * b.st + dy * b.ct; dx = x; dy = y;
+    }
+    let t0 = -Infinity, t1 = Infinity;
+    const O = [ox, oy, oz], D = [dx, dy, dz];
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(D[i]) < 1e-9) { if (Math.abs(O[i]) > b.hs[i]) return Infinity; continue; }
+      let a = (-b.hs[i] - O[i]) / D[i], c = (b.hs[i] - O[i]) / D[i];
+      if (a > c) [a, c] = [c, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, c);
+      if (t0 > t1) return Infinity;
+    }
+    return t0 > 1e-4 ? t0 : (t1 > 1e-4 ? t1 : Infinity);
+  }
+
+  const { dot, add, mul, sub, cross, norm } = RajSee.adv.math;
+  const pointAt = (face, u, v) => add(add(face.origin, mul(face.tangent, u)), mul(face.bitangent, v));
+  const suns = RajSee.adv.sun.times.map(hour => RajSee.adv.sun.direction(hour));
+  // Neutral reflectance keeps each finish editable without baking its RGB into the scene.
+  const reflectance = 0.58;
+  const sampleCount = 64;
+  const skyFloor = 0.018;
+
+  function run(parts, atlas) {
+    const data = new Uint8Array(atlas.size ** 2 * 4);
+    const interior = new Uint8Array(atlas.faces.length);
+    data[0] = 255;
+    const list = occluders(parts);
+    const limits = values => [0, 1, 2].map(i => values(i));
+    const lo = limits(i => Math.min(...list.map(b => b.lo[i]), -1) - 1);
+    const hi = limits(i => Math.max(...list.map(b => b.hi[i]), 1) + 1);
+    const grid = makeGrid(list, lo, hi);
+    const marks = new Int32Array(list.length);
+    let rays = 0;
+    const cast = (o, d, distance, self, result) => trace(grid, list, marks, ++rays, o, d, distance, self, result);
+    const probe = {};
+    for (const [id, face] of atlas.faces.entries()) {
+      const { normal: n, w, h, x, y } = face;
+      const part = parts[face.part];
+      const uAxis = norm(face.tangent);
+      const vAxis = norm(cross(n, uAxis));
+      const offset = mul(n, 0.008);
+      const samples = Array.from({ length: sampleCount }, (_, i) => {
+        const r2 = (i + 0.5) / sampleCount;
+        const phi = i * 2.399963229728653 + 0.3;
+        return add(add(mul(uAxis, Math.sqrt(r2) * Math.cos(phi)), mul(vAxis, Math.sqrt(r2) * Math.sin(phi))), mul(n, Math.sqrt(1 - r2)));
+      });
+      const ambientOpen = samples.reduce((sum, ray) => sum + (ray[1] >= 0 ? 1 : 0.35), 0);
+      let skySum = 0;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const origin = add(pointAt(face, (i + 0.5) / w, (j + 0.5) / h), offset);
+        let ambient = 0;
+        const bounce = [0, 0, 0];
+        for (const dir of samples) {
+          const t = cast(origin, dir, 44, face.part, probe);
+          if (!probe.box) {
+            ambient += dir[1] >= 0 ? 1 : 0.35;
+            continue;
+          }
+          if (t > 14) continue;
+          const hit = add(origin, mul(dir, t));
+          const box = probe.box;
+          const receiver = atlas.byPart[box.index].reduce((best, candidate) =>
+            dot(candidate.normal, sub(hit, candidate.origin)) > dot(best.normal, sub(hit, best.origin)) ? candidate : best);
+          // Ignore backs of overlapping solids. They are not visible reflecting surfaces.
+          if (dot(receiver.normal, dir) > -0.025) continue;
+          const start = add(hit, mul(receiver.normal, 0.014));
+          const sky = cast(start, [0, 1, 0], 44, box.index) === Infinity;
+          if (sky) ambient += reflectance * (0.31 + 0.20 * Math.max(0, receiver.normal[1]));
+          for (const [slot, sun] of suns.entries()) {
+            const facing = dot(receiver.normal, sun);
+            if (facing > 0 && cast(start, sun, 44, box.index) === Infinity) bounce[slot] += reflectance * facing;
+          }
+        }
+        const sky = Math.max(skyFloor, Math.min(1, ambient / ambientOpen));
+        skySum += sky;
+        const pixel = 4 * ((y + j) * atlas.size + x + i);
+        data[pixel] = Math.round(255 * sky);
+        // Square-root encoding gives dark interior bounces more precision.
+        bounce.forEach((energy, slot) => { data[pixel + 1 + slot] = Math.round(255 * Math.sqrt(energy / sampleCount)); });
+      }
+      // Smooth sampling noise within a face, keeping its atlas gutters independent.
+      if (w > 2 || h > 2) {
+        const smooth = new Uint8Array(w * h * 4);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+          for (let channel = 0; channel < 4; channel++) {
+            let sum = 0, weight = 0;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              if (i+dx < 0 || i+dx >= w || j+dy < 0 || j+dy >= h) continue;
+              const k = (2-Math.abs(dx)) * (2-Math.abs(dy));
+              sum += data[4*((y+j+dy)*atlas.size + x+i+dx) + channel] * k;
+              weight += k;
+            }
+            smooth[4*(j*w+i)+channel] = Math.round(sum / weight);
+          }
+        }
+        for (let j = 0; j < h; j++) data.set(smooth.subarray(4*j*w,4*(j+1)*w),4*((y+j)*atlas.size+x));
+      }
+      for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
+        if (i >= 0 && i < w && j >= 0 && j < h) continue;
+        const sx = Math.min(w - 1, Math.max(0, i)), sy = Math.min(h - 1, Math.max(0, j));
+        const from = 4 * ((y + sy) * atlas.size + x + sx);
+        data.copyWithin(4 * ((y + j) * atlas.size + x + i), from, from + 4);
+      }
+      if (part.material !== "wall" || !["ground", "first"].includes(part.level) || Math.abs(n[1]) > 0.15) continue;
+      const point = add(pointAt(face, 0.5, 0.5), mul(n, 0.07));
+      const below = cast(point, [0, -1, 0], 3.3, face.part, probe);
+      const above = cast(point, [0, 1, 0], 3.3, face.part);
+      const onRoomFloor = below < 3.3 && parts[probe.box.index].material === "floor";
+      interior[id] = Number(onRoomFloor && (above < 3.3 || skySum / (w * h) < 0.33));
+    }
+    return { data, interior, rays };
+  }
+  return { run };
+})();

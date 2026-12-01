@@ -124,6 +124,10 @@ RajSee.createRenderer = canvas => {
     gl.drawArrays(gl.TRIANGLES,0,mesh.length / stride);
     return {
       scale,
+      ray(x,y) {
+        const u = (x-width/2)/scale, v = (height/2-y)/scale;
+        return [target.map((t,i) => t + right[i]*u + up[i]*v + eye[i]*80), eye.map(k => -k)];
+      },
       project(p) { return [width/2 + (dot(p,right)-cx)*scale, height/2 - (dot(p,up)-cy)*scale]; }
     };
   }
