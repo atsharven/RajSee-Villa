@@ -17,7 +17,8 @@ The plan and site photos inform the layout. Floor heights, stairs, wall thicknes
 | Footprints, slabs, stairs and model assembly | [src/model/villa.js](src/model/villa.js) |
 | Levels and room labels | [src/model/data.js](src/model/data.js) |
 | Colour and finish studies | [src/model/finishes.js](src/model/finishes.js) |
-| Controls, floor cuts and WebGL drawing | [src/viewer/](src/viewer/) |
+| Display cuts for both renderers | [src/model/sections.js](src/model/sections.js) |
+| Controls and WebGL drawing | [src/viewer/](src/viewer/) |
 | Realistic cameras, materials and lighting | [src/advanced/](src/advanced/) |
 
 Coordinates are in metres. X runs from the side road toward the neighbour, Y is height, and Z runs from the front toward the rear. Use the wall, deck and repeat helpers in [src/model/build.js](src/model/build.js). A wall opening specifies the start, end, sill and head along the wall.

@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const { exportModel } = require("../tools/export-model.cjs");
-require("../src/viewer/sections.js");
+require("../src/model/sections.js");
 const { model, solids, finishes, viewParts } = RajSee;
 const { parts, levels, labels } = model;
 const { shapes } = solids;

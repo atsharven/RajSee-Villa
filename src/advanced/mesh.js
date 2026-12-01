@@ -46,7 +46,7 @@ RajSee.adv.mesh = (() => {
     for (const [partIndex, original] of parts.entries()) {
       const faces = atlas.byPart[partIndex], firstFace = faceId;
       faceId += faces.length;
-      const [part] = RajSee.viewParts([original], view, boundary);
+      const part = RajSee.viewPart(original, view, boundary);
       if (!part) continue;
       const paints = [];
       const base = vertices.length / stride;

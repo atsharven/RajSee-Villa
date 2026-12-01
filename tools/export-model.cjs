@@ -39,8 +39,7 @@ function exportModel(villa) {
   const colors = Object.keys(palette);
   const round = values => values.map(value => Number(value.toFixed(7)));
   const materials = colors.map(name => {
-    const linear = finishes.rgb(palette[name])
-      .map(v => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
+    const linear = finishes.linearRgb(palette[name]);
     return { name, pbrMetallicRoughness: { baseColorFactor: [...round(linear),1], metallicFactor: 0, roughnessFactor: 0.92 } };
   });
   const roots = new Map(), meshIndex = new Map();

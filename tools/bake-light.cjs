@@ -4,7 +4,7 @@ const { readFileSync, writeFileSync } = require("node:fs");
 const { gzipSync } = require("node:zlib");
 const path = require("node:path");
 require("./export-model.cjs");
-require("../src/viewer/sections.js");
+require("../src/model/sections.js");
 
 const dir = path.join(__dirname, "../src/advanced");
 const inputs = ["math", "sun", "scene", "mesh", "bake"];

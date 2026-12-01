@@ -9,9 +9,9 @@ RajSee.adv.scene = (() => {
     court: { label: "Courtyard", photo: "Iphone Wide Side Porch.jpeg", eye: [-1.55, 1.64, 8.08], target: [4.5, 2.75, 8.08], inside: true, fov: 1.16 },
     terrace: { label: "Terrace 02", photo: "IMG20261103115018.jpg", eye: [4.42, 4.75, 12.93], target: [0.16, 4.45, 10.85], inside: true, fov: 1.12, exposure: 1.38 },
     rear: { label: "Rear service", photo: "Iphone Wide Back left.jpeg", eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
-    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true },
-    lounge: { label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, exposure: 2.55 },
-    kitchen: { label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, exposure: 3.08 },
+    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true, floorMirror: true },
+    lounge: { label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, floorMirror: true, exposure: 2.55 },
+    kitchen: { label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, floorMirror: true, exposure: 3.08 },
     roof: { label: "Above the villa", eye: [-9.5, 19.6, 14.8], target: [5.2, 4.2, 9.1] },
   };
   const sectionAngles = {
@@ -44,7 +44,6 @@ RajSee.adv.scene = (() => {
       return distance;
     }
     return { eye, target, fov, fitDistance };
-
   }
   function parts() {
     const part = (name, material, p, s) => ({ name, material, p, s, noBake: true });

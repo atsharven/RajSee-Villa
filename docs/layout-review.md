@@ -78,7 +78,7 @@ The owner asked for the terrace beside the courtyard and grills to be represente
 
 ## Photo-to-model comparison
 
-The project page's **Compare with a photo** controls select approximate views of the same model alongside reference photographs. Any other photo can be selected locally. Camera perspective is not calibrated, and repeated photos of the same feature do not provide independent measurements.
+In Realistic view, choose a camera and open **Reference photo** to see the corresponding site photograph where available. Camera perspective is not calibrated, and repeated photos of the same feature do not provide independent measurements.
 
 | Reference views | What was checked or revised |
 | --- | --- |

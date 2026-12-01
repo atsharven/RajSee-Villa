@@ -1,10 +1,11 @@
 (() => {
-  const { model, data, finishes, createRenderer, viewParts } = RajSee;
+  const { model, finishes, createRenderer, viewParts, controls } = RajSee;
   const get = id => document.getElementById(id);
   const canvas = get("model");
   const angle = get("angle");
   const finish = get("finish");
-  const { boundary, labels, floors } = RajSee.controls;
+  const { boundary, labels, floors } = controls;
+  const scaleLine = get("scale-line");
   const roomLabels = RajSee.roomLabels(get("room-labels"));
   const fallback = get("fallback");
   const webglControls = document.querySelectorAll("[data-webgl]");
@@ -18,7 +19,7 @@
     rear: [Math.PI, 0.14],
     neighbour: [-Math.PI / 2, 0.14]
   };
-  let view = "villa";
+  let sceneDirty = true;
   let yaw, pitch, fitAngle, zoom, renderer;
   let frame = 0, projection, pick;
   const clearHint = RajSee.bindInspect(canvas, (x,y) => projection && pick?.(...projection.ray(x,y)));
@@ -29,25 +30,31 @@
 
   function draw() {
     frame = 0;
-    projection = renderer?.draw(yaw, pitch, zoom, fitAngle);
+    if (!renderer || !canvas.clientWidth || !canvas.clientHeight) return;
+    if (sceneDirty) {
+      const parts = viewParts(model.parts, controls.view, boundary.checked);
+      renderer.setParts(parts);
+      pick = RajSee.makePicker(parts.map(part => ({ part })));
+      sceneDirty = false;
+    }
+    projection = renderer.draw(yaw, pitch, zoom, fitAngle);
     if (!projection) return;
     const width = canvas.clientWidth, height = canvas.clientHeight;
-    get("scale-line").style.width = 2 * projection.scale + "px";
+    scaleLine.style.width = 2 * projection.scale + "px";
     roomLabels.draw(projection.project,width,height);
   }
 
   function updateLabels() {
-    roomLabels.update(view);
+    roomLabels.update(controls.view);
     redraw();
   }
 
   function updateScene() {
-    if (renderer) {
-      const parts = viewParts(model.parts, view, boundary.checked);
-      renderer.setParts(parts);
-      pick = RajSee.makePicker(parts.map(part => ({part})));
-      clearHint();
-    } else {
+    sceneDirty = true;
+    projection = null;
+    clearHint();
+    if (!renderer) {
+      const { view } = controls;
       const image = fallback.querySelector("img");
       image.src = view === "villa" ? "assets/existing-floor-cutaways.png" : "assets/plan-" + view + ".png";
       image.alt = view === "villa" ? "Ground and first floor cutaways" : "Original " + view + " drawing";
@@ -58,6 +65,7 @@
   }
 
   function preset(name, reset = false) {
+    const { view } = controls;
     const floorCut = view === "ground" || view === "first";
     fitAngle = name === "axon" && floorCut
       ? (canvas.clientWidth < 560 ? [0.22, 1.13] : [1.11, 0.99])
@@ -72,8 +80,8 @@
     redraw();
   }
 
-  function selectView(next) {
-    view = next;
+  function selectView() {
+    const { view } = controls;
     const whole = view === "villa";
     const { ground, first, roof } = model.levels;
     const value = model.levels[view];
@@ -81,8 +89,6 @@
     get("datum").textContent = whole
       ? [ground, first.toFixed(2), roof.toFixed(2)].join(" / ") + " m"
       : (value > 0 ? "+" : "") + value.toFixed(2) + " m";
-    get("boundary-option").hidden = !whole;
-    get("labels-option").hidden = whole;
     preset("axon", true);
     updateLabels();
     updateScene();
@@ -107,7 +113,7 @@
 
   RajSee.bindOrbit(canvas, { orbit, magnify, reset: () => preset("axon", true) });
 
-  floors.addEventListener("change", () => selectView(RajSee.controls.view));
+  floors.addEventListener("change", selectView);
   get("in").onclick = () => magnify(1.2);
   get("out").onclick = () => magnify(1 / 1.2);
   get("reset").onclick = () => preset("axon", true);
@@ -122,7 +128,7 @@
     fallback.hidden = Boolean(renderer);
     for (const control of webglControls) control.hidden = !renderer;
     updateFinish();
-    if (!fitAngle) selectView(view);
+    if (!fitAngle) selectView();
     else {
       updateLabels();
       updateScene();

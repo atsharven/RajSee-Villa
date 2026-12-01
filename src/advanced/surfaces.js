@@ -4,34 +4,33 @@ RajSee.adv.surfaces = (() => {
     "wall":        { rough: 0.86, pattern: 1, scale: 1.0 },
     "interior":    { rough: 0.82, pattern: 1, scale: 0.6 },
     "floor":       { rough: 0.33, pattern: 3, scale: 0.6 },
-    "cream":       { rough: 0.74, pattern: 6, scale: 0.55, bevel: 1 },
+    "cream":       { rough: 0.74, pattern: 6, scale: 0.55 },
     "red":         { rough: 0.62, pattern: 1, scale: 0.8 },
-    "frame":       { rough: 0.45, pattern: 0, bevel: 1 },
+    "frame":       { rough: 0.45, pattern: 0 },
     "glass":       { rough: 0.12, pattern: 0 },
-    "door":        { rough: 0.55, pattern: 5, bevel: 1 },
-    "front-door":  { rough: 0.5,  pattern: 5, bevel: 1 },
-    "metal":       { rough: 0.42, metal: 0.8, pattern: 8, bevel: 1 },
+    "door":        { rough: 0.55, pattern: 5 },
+    "front-door":  { rough: 0.5,  pattern: 5 },
+    "metal":       { rough: 0.42, metal: 0.8, pattern: 8 },
     "terrace":     { rough: 0.78, pattern: 3, scale: 0.4 },
     "roof":        { rough: 0.92, pattern: 7, scale: 1.0 },
     "paving":      { rough: 0.84, pattern: 10, scale: 0.55 },
     "earth":       { rough: 0.97, pattern: 7, scale: 2.0 },
-    "stair":       { rough: 0.7,  pattern: 2, scale: 0.8, bevel: 1 },
+    "stair":       { rough: 0.7,  pattern: 2, scale: 0.8 },
     "boundary":    { rough: 0.9,  pattern: 1, scale: 1.2 },
     "brick":       { rough: 0.9,  pattern: 4 },
     "tank":        { rough: 0.5,  pattern: 0 },
     "parapet":     { rough: 0.86, pattern: 1, scale: 1.0 },
     "court":       { rough: 0.8,  pattern: 6, scale: 0.4 },
-    "cabinet":     { rough: 0.55, pattern: 5, bevel: 1 },
-    "counter":     { rough: 0.22, pattern: 2, scale: 0.6, bevel: 1 },
+    "cabinet":     { rough: 0.55, pattern: 5 },
+    "counter":     { rough: 0.22, pattern: 2, scale: 0.6 },
     "bamboo":      { rough: 0.7,  pattern: 5 },
-    "rail":        { rough: 0.5,  pattern: 8, bevel: 1 },
+    "rail":        { rough: 0.5,  pattern: 8 },
     "shaft-dark":  { rough: 0.9,  pattern: 7 },
-    "stone":       { rough: 0.76, pattern: 2, scale: 0.9, bevel: 1 },
+    "stone":       { rough: 0.76, pattern: 2, scale: 0.9 },
     "ceiling":     { rough: 0.92, pattern: 1, scale: 0.6 },
-    "steel":       { rough: 0.35, metal: 0.9, pattern: 8, bevel: 1 },
-    "trim":        { rough: 0.7,  pattern: 2, scale: 0.9, bevel: 1 }
-  };
-  const extras = {
+    "steel":       { rough: 0.35, metal: 0.9, pattern: 8 },
+    "trim":        { rough: 0.7,  pattern: 2, scale: 0.9 },
+    // Additional materials used only in Realistic view.
     "context-wall": { color: "#b2a28c", rough: .9, pattern: 1, scale: 1.2 },
     "context-shadow": { color: "#655e52", rough: .55, pattern: 0 },
     "kitchen-accent": { color: "#924849", rough: .79, pattern: 1, scale: .7 },
@@ -57,20 +56,23 @@ RajSee.adv.surfaces = (() => {
     parapet: "Parapets", terrace: "Terrace floors", paving: "Outdoor paving",
     "kitchen-accent": "Kitchen accent", boundary: "Boundary walls", roof: "Roof finish", ceiling: "Ceilings", rail: "Railings",
   };
-  const keys = [...Object.keys(RajSee.finishes.palette()), ...Object.keys(extras)];
+  const keys = [...new Set([...Object.keys(RajSee.finishes.palette()), ...Object.keys(defaults)])];
   // Layers in texture-data.js. Geometry, colours and microsurface detail are independent.
   const layers = { 1: 1, 2: 2, 5: 3, 6: 2, 7: 5, 10: 2 };
-  const layer = key => ["ground", "earth"].includes(key) ? 4 : layers[defaults[key]?.pattern ?? extras[key]?.pattern] || 0;
-  const srgbToLinear = x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  const layer = key => ["ground", "earth"].includes(key) ? 4 : layers[defaults[key]?.pattern] || 0;
+  function resolve(key, palette, overrides) {
+    return { color: palette[key], rough: 0.8, metal: 0, pattern: 0, scale: 1, ...defaults[key], ...overrides[key] };
+  }
+
   function pack(palette, overrides) {
     const A = new Float32Array(keys.length * 4), B = new Float32Array(keys.length * 4);
     keys.forEach((key, i) => {
-      const s = { rough: 0.8, metal: 0, pattern: 0, scale: 1, ...defaults[key], ...extras[key], ...overrides[key] };
-      const rgb = RajSee.finishes.rgb(s.color ?? palette[key]).map(srgbToLinear);
+      const s = resolve(key, palette, overrides);
+      const rgb = RajSee.finishes.linearRgb(s.color);
       A.set([...rgb, s.rough], i * 4);
       B.set([s.metal, s.pattern, s.scale, layer(key)], i * 4);
     });
     return { A, B };
   }
-  return { keys, names, accentMin, accentMax, pickMaterial, defaults: { ...defaults, ...extras }, pack };
+  return { keys, names, accentMin, accentMax, pickMaterial, resolve, pack };
 })();

@@ -9,7 +9,7 @@
   const { finishes } = RajSee;
   const scripts = ["math", "sun", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
   const storageKey = "rajsee.finish-studies.v1";
-  const overrides = new Map();
+  const overrides = Object.fromEntries(Object.keys(finishes.choices).map(id => [id, {}]));
   const { floors, labels, boundary } = RajSee.controls;
   const roomLabels = RajSee.roomLabels(get("real-labels"));
   let projection;
@@ -24,8 +24,7 @@
   function restoreStudies() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      for (const preset of Object.keys(finishes.choices)) {
-        const edits = {};
+      for (const [preset, edits] of Object.entries(overrides)) {
         for (const key of Object.keys(RajSee.adv.surfaces.names)) {
           const value = saved?.[preset]?.[key];
           if (!value || typeof value !== "object") continue;
@@ -35,7 +34,6 @@
           if (typeof rough === "number" && rough >= .12 && rough <= 1) valid.rough = rough;
           if (Object.keys(valid).length) edits[key] = valid;
         }
-        overrides.set(preset, edits);
       }
     } catch {
       // Some browsers disable storage for local files. Edits remain available until reload.
@@ -44,14 +42,14 @@
 
   function saveStudies() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(overrides)));
+      localStorage.setItem(storageKey, JSON.stringify(overrides));
       get("real-save").hidden = false;
     } catch {
       get("real-save").hidden = true;
     }
   }
   let loading, renderer, assets, frame = 0, appearance;
-  let camera, yaw, pitch, zoom;
+  let camera, cameraDistance, yaw, pitch, zoom;
 
   function load(name) {
     return new Promise((resolve, reject) => {
@@ -88,36 +86,44 @@
 
   function fail(error) {
     renderer = null;
+    projection = null;
+    clearHint();
     if (!section.hidden) get("view-options").hidden = true;
     console.warn("Realistic viewer:", error.message);
     status.textContent = "Realistic view is unavailable here. Return to the Planning view to explore the model.";
     status.hidden = false;
   }
+  function cameraPose(aspect) {
+    const { eye, target, inside, exposure } = camera;
+    const cp = Math.cos(pitch);
+    const arm = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
+    const origin = inside ? eye : target;
+    const radius = (camera.fitDistance?.(aspect) ?? cameraDistance) / (inside ? 1 : zoom);
+    const point = origin.map((value, axis) => value + arm[axis] * radius);
+    let fov = camera.fov;
+    if (!camera.fitDistance) {
+      const minField = 2 * Math.atan((inside ? .61 : .43) / aspect);
+      fov = Math.max(fov ?? (inside ? .98 : .73), minField) / (inside ? zoom : 1);
+    }
+    return { eye: inside ? eye : point, target: inside ? point : target, inside, exposure, fov: Math.min(1.56, fov) };
+  }
+
   function redraw() {
     if (section.hidden || !renderer || frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (section.hidden || !renderer) return;
-      const cp = Math.cos(pitch);
-      const arm = [Math.sin(yaw)*cp, Math.sin(pitch), Math.cos(yaw)*cp];
-      const { eye, target, inside } = camera;
-      const distance = Math.hypot(...target.map((x,i) => x-eye[i]));
-      const origin = inside ? eye : target;
-
-      const aspect = canvas.clientWidth / Math.max(1,canvas.clientHeight);
-      // Keep the entire floor in frame on narrow screens at its reset zoom.
-      const radius = camera.fitDistance?.(aspect) ?? distance;
-      const point = origin.map((x,i) => x + arm[i]*radius/(inside ? 1 : zoom));
-      const field = camera.fitDistance ? camera.fov : Math.max(camera.fov ?? (inside ? 0.98 : 0.73), 2*Math.atan((inside ? .61 : .43)/aspect)) / (inside ? zoom : 1);
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      if (!width || !height) return;
       try {
         projection = renderer.draw({
           view: RajSee.controls.view, boundary: boundary.checked,
-          camera: { eye: inside ? eye : point, target: inside ? point : target, inside, exposure: camera.exposure, fov: Math.min(1.56,field) },
+          camera: cameraPose(width / height),
           slot: Number(timeSelect.value), quality: qualitySelect.value, appearance,
           details: details.checked,
-          floorMirror: ["hall","lounge","kitchen"].includes(cameraSelect.value),
+          floorMirror: camera.floorMirror === true,
         });
-        if (projection) roomLabels.draw(projection.project,canvas.clientWidth,canvas.clientHeight);
+        if (projection) roomLabels.draw(projection.project, width, height);
       } catch (error) { fail(error); }
     });
   }
@@ -129,6 +135,7 @@
     const from = camera.inside ? camera.eye : camera.target;
     const to = camera.inside ? camera.target : camera.eye;
     const [x,y,z] = to.map((v,i) => v-from[i]);
+    cameraDistance = Math.hypot(x, y, z);
     yaw = Math.atan2(x,z);
     pitch = Math.atan2(y,Math.hypot(x,z));
     zoom = 1;
@@ -149,23 +156,20 @@
     redraw();
   }
 
-  function currentOverrides() {
-    if (!overrides.has(paletteSelect.value)) overrides.set(paletteSelect.value, {});
-    return overrides.get(paletteSelect.value);
-  }
   function updateAppearance() {
-    const colors = finishes.palette(paletteSelect.value), edits = currentOverrides(), key = surfaceSelect.value;
-    const value = edits[key] ?? {};
-    color.value = value.color ?? colors[key] ?? RajSee.adv.surfaces.defaults[key].color;
+    const colors = finishes.palette(paletteSelect.value);
+    const edits = overrides[paletteSelect.value], key = surfaceSelect.value;
+    const activeEdits = compare.checked ? {} : edits;
+    const value = RajSee.adv.surfaces.resolve(key, colors, activeEdits);
+    color.value = value.color;
     get("real-hex").textContent = color.value.toUpperCase();
-    rough.value = value.rough ?? RajSee.adv.surfaces.defaults[key].rough;
-    const preview = compare.checked;
-    color.disabled = rough.disabled = get("real-clear").disabled = preview;
-    appearance = { colors, overrides: preview ? {} : edits };
+    rough.value = value.rough;
+    color.disabled = rough.disabled = get("real-clear").disabled = compare.checked;
+    appearance = { colors, overrides: activeEdits };
     redraw();
   }
   function edit(change) {
-    const key = surfaceSelect.value, edits = currentOverrides();
+    const key = surfaceSelect.value, edits = overrides[paletteSelect.value];
     edits[key] = { ...edits[key], ...change };
     saveStudies();
     updateAppearance();
@@ -201,7 +205,7 @@
     color.oninput = () => edit({ color: color.value });
     rough.oninput = () => edit({ rough: Number(rough.value) });
     get("real-clear").onclick = () => {
-      delete currentOverrides()[surfaceSelect.value];
+      delete overrides[paletteSelect.value][surfaceSelect.value];
       saveStudies();
       updateAppearance();
     };
@@ -219,6 +223,8 @@
 
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
+    projection = null;
+    clearHint();
     renderer = null;
     status.textContent = "Restoring graphics…";
     status.hidden = false;
