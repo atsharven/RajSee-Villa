@@ -117,7 +117,6 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("Rear upper wall return", "wall", "z", 4.875, [18.77, 19], fullHeight, 0.16);
   first.wall("Rear courtyard corner return", "wall", "x", 10.375, [4.75,4.875], fullHeight, 0.16);
 
-
   function addTerrace02(terrace, overhead, base) {
     const front = 10.125, frontPierEnd = 10.36, rearPierStart = 11.54, rearPierEnd = 11.78;
     const roadEdge = -0.08, insidePier = 0.27, backFace = 0.08, rearEdge = 14.795, guard = 0.98;

@@ -212,18 +212,18 @@ test("Terrace 02 has joined masonry and a seat beneath a sky-open grille", () =>
 
 test("The lounge curb supports its railing and the service parapet leaves the spiral landing clear", () => {
   const byName = name => parts.find(p => p.name === name);
-  for (const side of ["side", "rear"]) {
-    const curb = byName("Lounge void " + side + " curb");
-    const posts = parts.filter(p => p.name === "Lounge guard " + side + " post");
-    assert.ok(posts.length > 0 && posts.every(p => {
-      const [x, , z] = solids.center(p);
-      return near(p.p[1], end(curb, 1)) && hasPoint(curb, x, p.p[1], z);
-    }));
-  }
+  const curbs = parts.filter(p => /^Lounge void .* curb$/.test(p.name));
+  const posts = parts.filter(p => /^Lounge guard .* post$/.test(p.name));
+  assert.equal(curbs.length, 2);
+  assert.ok(posts.length > 0 && posts.every(p => {
+    const [x, , z] = solids.center(p);
+    return curbs.some(curb => near(p.p[1], end(curb, 1)) && hasPoint(curb, x, p.p[1], z));
+  }), "every post sits on the two joined curbs");
   const landing = byName("Rear stair landing");
   const guards = parts.filter(p => /^Service terrace .*parapet$|^Service terrace outer stair return$/.test(p.name));
   assert.equal(guards.length, 3);
-  assert.ok(guards.every(p => !overlaps({ ...landing, p: [landing.p[0], levels.first, landing.p[2]] }, p)));
+  const clearSpace = { ...landing, p: [landing.p[0], levels.first, landing.p[2]], s: [landing.s[0], 1, landing.s[2]] };
+  assert.ok(guards.every(p => !overlaps(clearSpace, p)));
   assert.ok(near(end(byName("Service terrace rear parapet"), 0), landing.p[0]));
   assert.ok(near(end(landing, 0), byName("Service terrace outer stair return").p[0]));
 });

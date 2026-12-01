@@ -199,7 +199,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
     const { eye, target, fov, inside } = settings.camera;
     const wantBloom = hdr && settings.slot >= 0 && settings.quality === "detail";
-    resize(settings.quality, inside && settings.slot >= 0, wantBloom);
+    const showFloorMirror = inside && eye[1] < RajSee.data.levels.first && settings.slot >= 0;
+    resize(settings.quality, showFloorMirror, wantBloom);
     updateLight(settings.slot);
     if (settings.appearance !== paletteRevision) {
       paletteRevision = settings.appearance;
