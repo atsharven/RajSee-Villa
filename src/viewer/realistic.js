@@ -10,12 +10,16 @@
   const scripts = ["math", "sun", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
   const storageKey = "rajsee.finish-studies.v1";
   const overrides = new Map();
-  const references = {
-    front: "IMG20261103114234.jpg", court: "Iphone Wide Side Porch.jpeg",
-    terrace: "IMG20261103115018.jpg",
-    hall: "IMG20261026164257.jpg", kitchen: "IMG-20260226-WA0079.jpg",
-    rear: "Iphone Wide Back left.jpeg",
-  };
+  const { floors, labels, boundary } = RajSee.controls;
+  const roomLabels = RajSee.roomLabels(get("real-labels"));
+  let projection;
+  const clearHint = RajSee.bindInspect(canvas, (x,y) => projection?.pick(x,y), hit => {
+    const { pickMaterial, names } = RajSee.adv.surfaces;
+    const material = pickMaterial(hit);
+    if (!Object.hasOwn(names,material)) return;
+    surfaceSelect.value = material;
+    updateAppearance();
+  });
 
   function restoreStudies() {
     try {
@@ -84,6 +88,7 @@
 
   function fail(error) {
     renderer = null;
+    if (!section.hidden) get("view-options").hidden = true;
     console.warn("Realistic viewer:", error.message);
     status.textContent = "Realistic view is unavailable here. Return to the Planning view to explore the model.";
     status.hidden = false;
@@ -98,20 +103,29 @@
       const { eye, target, inside } = camera;
       const distance = Math.hypot(...target.map((x,i) => x-eye[i]));
       const origin = inside ? eye : target;
-      const point = origin.map((x,i) => x + arm[i]*distance/(inside ? 1 : zoom));
+
       const aspect = canvas.clientWidth / Math.max(1,canvas.clientHeight);
-      const field = Math.max(camera.fov ?? (inside ? 0.98 : 0.73), 2*Math.atan((inside ? .61 : .43)/aspect)) / (inside ? zoom : 1);
+      // Keep the entire floor in frame on narrow screens at its reset zoom.
+      const radius = camera.fitDistance?.(aspect) ?? distance;
+      const point = origin.map((x,i) => x + arm[i]*radius/(inside ? 1 : zoom));
+      const field = camera.fitDistance ? camera.fov : Math.max(camera.fov ?? (inside ? 0.98 : 0.73), 2*Math.atan((inside ? .61 : .43)/aspect)) / (inside ? zoom : 1);
       try {
-        renderer.draw({
+        projection = renderer.draw({
+          view: RajSee.controls.view, boundary: boundary.checked,
           camera: { eye: inside ? eye : point, target: inside ? point : target, inside, exposure: camera.exposure, fov: Math.min(1.56,field) },
           slot: Number(timeSelect.value), quality: qualitySelect.value, appearance,
           details: details.checked,
+          floorMirror: ["hall","lounge","kitchen"].includes(cameraSelect.value),
         });
+        if (projection) roomLabels.draw(projection.project,canvas.clientWidth,canvas.clientHeight);
       } catch (error) { fail(error); }
     });
   }
   function resetCamera() {
-    camera = RajSee.adv.scene.cameras[cameraSelect.value];
+    clearHint();
+    const whole = RajSee.controls.view === "villa";
+    const { cameras, sectionCamera } = RajSee.adv.scene;
+    camera = whole ? cameras[cameraSelect.value] : sectionCamera(cameraSelect.value,RajSee.controls.view);
     const from = camera.inside ? camera.eye : camera.target;
     const to = camera.inside ? camera.target : camera.eye;
     const [x,y,z] = to.map((v,i) => v-from[i]);
@@ -119,18 +133,19 @@
     pitch = Math.atan2(y,Math.hypot(x,z));
     zoom = 1;
     get("real-caption").textContent = camera.inside ? "Drag to look around" : "Drag to orbit";
-    const reference = get("real-reference"), name = references[cameraSelect.value];
+    const reference = get("real-reference"), name = camera.photo;
     reference.hidden = !name;
     if (name) reference.href = "assets/Photos%20Ansal%20A%2060/" + encodeURIComponent(name);
     redraw();
   }
   function orbit(dx,dy) {
-    yaw += camera.inside ? dx : -dx;
-    pitch = Math.max(camera.inside ? -1.10 : .03, Math.min(1.45, pitch+dy));
+    // The displayed projection has +X on the right looking in from the street.
+    yaw += camera.inside ? -dx : dx;
+    pitch = Math.max(camera.inside ? -1.10 : -.32, Math.min(Math.PI/2-.0001, pitch+dy));
     redraw();
   }
   function magnify(value) {
-    zoom = Math.max(.60, Math.min(camera.inside ? 1.7 : 1.65, zoom*value));
+    zoom = Math.max(.60, Math.min(camera.inside ? 1.7 : 4, zoom*value));
     redraw();
   }
 
@@ -156,6 +171,15 @@
     updateAppearance();
   }
 
+  function setFloor() {
+    const view = RajSee.controls.view;
+    const { cameras, sectionAngles } = RajSee.adv.scene;
+    const catalog = view === "villa" ? cameras : sectionAngles;
+    cameraSelect.replaceChildren(...Object.entries(catalog).map(([key,{label}]) => new Option(label,key)));
+    roomLabels.update(view);
+    resetCamera();
+  }
+
   function setup() {
     for (const [id, choice] of Object.entries(finishes.choices)) paletteSelect.add(new Option(choice.name, id));
     for (const [id, label] of Object.entries(RajSee.adv.surfaces.names)) surfaceSelect.add(new Option(label, id));
@@ -163,7 +187,10 @@
     paletteSelect.value = "photo";
     qualitySelect.value = matchMedia("(min-width: 900px) and (pointer: fine)").matches ? "detail" : "balanced";
     updateAppearance();
-    resetCamera();
+    setFloor();
+    floors.addEventListener("change",setFloor);
+    boundary.addEventListener("change", () => { clearHint(); redraw(); });
+    labels.addEventListener("change", () => { roomLabels.update(RajSee.controls.view); redraw(); });
     RajSee.bindOrbit(canvas, { orbit, magnify, reset: resetCamera });
     get("real-out").onclick = () => magnify(1/1.18);
     get("real-in").onclick = () => magnify(1.18);
@@ -185,6 +212,7 @@
     try {
       renderer = RajSee.adv.createRenderer(canvas, assets);
       status.hidden = true;
+      if (!section.hidden) get("view-options").hidden = false;
       redraw();
     } catch (error) { fail(error); }
   }
@@ -204,6 +232,8 @@
     button.firstChild.data = opened ? "Planning view " : "Realistic view ";
     button.querySelector("span").textContent = opened ? "↙" : "↗";
     button.setAttribute("aria-expanded", String(opened));
+    get("view-options").hidden = opened ? !renderer : get("model").hidden;
+    clearHint();
     if (!opened) return;
     if (!loading) {
       loading = prepare().then(result => { assets = result; setup(); initialize(); }).catch(fail);

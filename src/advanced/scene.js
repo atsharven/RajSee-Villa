@@ -1,15 +1,51 @@
 // Perspective compositions use the same model coordinates as the cutaways.
 RajSee.adv.scene = (() => {
   const cameras = {
-    front: { eye: [-6.85, 3.7, -15.1], target: [5.7, 2.8, 1.5] },
-    court: { eye: [-1.55, 1.64, 8.08], target: [4.5, 2.75, 8.08], inside: true, fov: 1.16 },
-    terrace: { eye: [4.42, 4.75, 12.93], target: [0.16, 4.45, 10.85], inside: true, fov: 1.12, exposure: 1.38 },
-    rear: { eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
-    hall: { eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true },
-    lounge: { eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, exposure: 2.55 },
-    kitchen: { eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, exposure: 3.08 },
-    roof: { eye: [-9.5, 19.6, 14.8], target: [5.2, 4.2, 9.1] },
+    front: { label: "Front approach", photo: "IMG20261103114234.jpg", eye: [-5.4, 2.20, -14.9], target: [5.7, 2.8, 1.5] },
+    street: { label: "From the street", photo: "Iphone Wide Front.jpeg", eye: [4.4, 1.6, -15.8], target: [5.9, 3.0, .85] },
+    garden: { label: "From the front garden", photo: "Iphone Wide Front Close.jpeg", eye: [-.15, 1.54, -4.7], target: [5.75, 3.79, 1.0], inside: true, fov: 1.17, exposure: .96 },
+    side: { label: "Court-side elevation", photo: "Iphone Side.jpeg", eye: [-14, 1.75, 5.9], target: [2.7, 3.1, 9.2] },
+    landing: { label: "First-floor lounge landing", photo: "IMG20261103115125.jpg", eye: [7.66, 4.88, 7.55], target: [5.46, 2.02, 9.77], inside: true, exposure: 1.65 },
+    court: { label: "Courtyard", photo: "Iphone Wide Side Porch.jpeg", eye: [-1.55, 1.64, 8.08], target: [4.5, 2.75, 8.08], inside: true, fov: 1.16 },
+    terrace: { label: "Terrace 02", photo: "IMG20261103115018.jpg", eye: [4.42, 4.75, 12.93], target: [0.16, 4.45, 10.85], inside: true, fov: 1.12, exposure: 1.38 },
+    rear: { label: "Rear service", photo: "Iphone Wide Back left.jpeg", eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
+    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true },
+    lounge: { label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, exposure: 2.55 },
+    kitchen: { label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, exposure: 3.08 },
+    roof: { label: "Above the villa", eye: [-9.5, 19.6, 14.8], target: [5.2, 4.2, 9.1] },
   };
+  const sectionAngles = {
+    axon: { label: "Cutaway overview", offset: [-17,25,-13] },
+    plan: { label: "Overhead", offset: [0,32,-.005] },
+    front: { label: "From front", offset: [0,19,-27] },
+    rear: { label: "From rear", offset: [0,19,27] },
+  };
+  function sectionCamera(key, level) {
+    const target = [5.95, RajSee.data.levels[level] + .78, 9.5];
+    const { offset } = sectionAngles[key];
+    const eye = target.map((v, i) => v + offset[i]);
+    const { math } = RajSee.adv;
+    const back = math.norm(offset), right = math.norm(math.cross([0,1,0],back)), up = math.cross(back,right);
+    const projected = [];
+    for (const part of RajSee.viewParts(RajSee.model.parts,level)) {
+      const center = RajSee.solids.center(part);
+      for (const x of [-.5,.5]) for (const y of [-.5,.5]) for (const z of [-.5,.5]) {
+        const corner = RajSee.solids.rotate(x*part.s[0], y*part.s[1], z*part.s[2], part.yaw || 0, part.tilt || 0);
+        const d = math.sub(math.add(center,corner),target);
+        projected.push([Math.abs(math.dot(d,right)),Math.abs(math.dot(d,up)),math.dot(d,back)]);
+      }
+    }
+    const fov = .72, tan = Math.tan(fov/2);
+    let lastAspect, distance;
+    function fitDistance(aspect) {
+      if (aspect === lastAspect) return distance;
+      lastAspect = aspect;
+      distance = projected.reduce((max,[x,y,z]) => Math.max(max,z + 1.11 * Math.max(x/aspect,y)/tan), 0);
+      return distance;
+    }
+    return { eye, target, fov, fitDistance };
+
+  }
   function parts() {
     const part = (name, material, p, s) => ({ name, material, p, s, noBake: true });
     // Upper cabinetry and the immediate street context are schematic render details.
@@ -25,21 +61,26 @@ RajSee.adv.scene = (() => {
     });
     return [
       ...RajSee.model.parts,
-      ...cupboards,
+      ...cupboards.map(p => ({ ...p, level: "ground" })),
       part("Neighbour volume", "context-wall", [12.32,-0.48,1.75], [8.3,7.73,13.5]),
       part("Neighbour front lintel", "cream", [12.3,5.4,1.45], [8.62,.29,.54]),
       part("Neighbour roof coping", "cream", [12.23,7.23,1.59], [8.55,.14,13.82]),
       part("Neighbour recessed window", "context-shadow", [15.24,4.12,1.732], [2.06,1.19,.024]),
       part("Neighbour recessed window", "context-shadow", [18.4,4.12,1.732], [1.17,1.19,.024]),
+      // The next house shows a deep shaded opening and a pale balcony from the garden.
+      part("Neighbour balcony slab", "context-wall", [13.05,3.42,.42], [6.8,.20,1.34]),
+      ...[13.08,19.56].map(x => part("Neighbour balcony column", "context-wall", [x,3.62,.51], [.27,1.79,.28])),
+      ...Array.from({ length: 17 }, (_, i) => part("Neighbour baluster", "context-wall", [13.33+i*.38,3.62,.48], [.10,.71,.13])),
+      part("Neighbour balcony rail", "context-wall", [13.08,4.33,.44], [6.75,.11,.20]),
       part("Distant street volume", "context-wall", [-16,-.48,34.2], [14,4.6,10.5]),
       part("Distant roof edge", "cream", [-16.12,4.08,34.10], [14.22,.18,10.7]),
       part("Distant street volume", "context-wall", [22,-.48,27.5], [10,5.5,10.5]),
       part("Distant parapet", "cream", [21.9,4.95,27.4], [10.2,.25,10.7]),
       part("Surrounding terrain", "ground", [-108,-0.71,-110], [224,0.19,242]),
-      part("Front road", "road", [-100,-0.52,-29.15], [214,0.045,24]),
-      part("Side road", "road", [-20.33,-0.52,-5.15], [18,0.045,38.2]),
-      part("Rear road", "road", [-20.33,-0.52,21.05], [132,0.045,12]),
+      part("Front road", "road", [-100,-0.52,-17.6], [214,0.045,7.4]),
+      part("Side road", "road", [-15.4,-0.52,-10.2], [6.4,0.045,36.6]),
+      part("Rear road", "road", [-15.4,-0.52,26.4], [130,0.045,6.8]),
     ];
   }
-  return { cameras, parts };
+  return { cameras, sectionAngles, sectionCamera, parts };
 })();

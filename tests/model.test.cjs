@@ -20,7 +20,7 @@ test("The offline page loads the same model as the exporter", () => {
   const browser = vm.createContext();
   for (const [, src] of html.matchAll(/<script src="([^"]+)" defer>/g)) {
     const file = fs.readFileSync(path.join(root, src), "utf8");
-    if (!["src/viewer/app.js", "src/viewer/realistic.js"].includes(src)) vm.runInContext(file, browser, { filename: src });
+    if (src.startsWith("src/model/")) vm.runInContext(file, browser, { filename: src });
   }
   assert.equal(JSON.stringify(browser.RajSee.model), JSON.stringify(model));
   assert.equal(JSON.stringify(browser.RajSee.finishes.palette()), JSON.stringify(colors));
@@ -243,4 +243,13 @@ test("Finish studies override known surfaces and leave the base palette and geom
   photo.wall = "#ffffff";
   assert.deepEqual(finishes.palette(), colors);
   assert.ok(!Object.hasOwn(model, "colors"));
+});
+
+test("Missing front tiles leave a continuous lintel and front boundary", () => {
+  assert.ok(!parts.some(p => /relief|unfinished brickwork/i.test(p.name)));
+  const front = parts.filter(p => p.name === "Front compound wall");
+  assert.equal(front.length,1);
+  for (const y of [0,.45,1.18]) assert.ok(hasPoint(front[0],8,y,-5.04));
+  assert.ok(parts.some(p => p.name === "Front stone surround top" && hasPoint(p,6.55,6.1,.75)));
+  assert.ok(!parts.some(p => hasPoint(p,6.55,6.1,.64)), "Face ahead of the lintel must be clear");
 });

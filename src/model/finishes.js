@@ -37,8 +37,13 @@ RajSee.finishes = (() => {
     photo: {
       name: "Photo colours",
       colors: {
-        wall: "#8ea0b6",
-        parapet: "#98a8bb",
+        wall: "#879eae",
+        cream: "#cdb295",
+        earth: "#967e62",
+        paving: "#aea99d",
+        boundary: "#aea99f",
+        metal: "#464346",
+        parapet: "#91a6b3",
         red: "#7a4a4a",
         "front-door": "#e9e2d2",
       }

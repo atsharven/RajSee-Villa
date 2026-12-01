@@ -18,6 +18,8 @@
   <script src="src/viewer/sections.js" defer></script>
   <script src="src/viewer/renderer.js" defer></script>
   <script src="src/viewer/orbit.js" defer></script>
+  <script src="src/viewer/controls.js" defer></script>
+  <script src="src/viewer/inspect.js" defer></script>
   <script src="src/viewer/app.js" defer></script>
   <script src="src/viewer/realistic.js" defer></script>
 </head>
@@ -34,14 +36,14 @@
   </header>
 
   <main>
+    <div class="views" id="floor-views" role="group" aria-label="Model view">
+      <button type="button" data-view="villa" aria-pressed="true">Whole villa</button>
+      <button type="button" data-view="ground" aria-pressed="false">Ground floor</button>
+      <button type="button" data-view="first" aria-pressed="false">First floor</button>
+      <button type="button" data-view="roof" aria-pressed="false">Roof</button>
+    </div>
     <section id="planning" aria-label="Villa model viewer">
       <div class="toolbar">
-        <div class="views" role="group" aria-label="Model view">
-          <button type="button" data-view="villa" aria-pressed="true">Whole villa</button>
-          <button type="button" data-view="ground" aria-pressed="false">Ground floor</button>
-          <button type="button" data-view="first" aria-pressed="false">First floor</button>
-          <button type="button" data-view="roof" aria-pressed="false">Roof</button>
-        </div>
         <div class="settings" data-webgl hidden>
           <label><span>Angle</span>
             <select id="angle">
@@ -78,28 +80,15 @@
         </div>
       </div>
 
-      <div class="view-options" data-webgl hidden>
-        <span>Drag to orbit · Scroll or pinch to zoom</span>
-        <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
-        <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
-      </div>
     </section>
     <section id="realistic" aria-label="Realistic villa viewer" hidden>
       <div class="realistic-toolbar">
-        <label>View <select id="real-camera">
-          <option value="front">Front approach</option>
-          <option value="court">Courtyard</option>
-          <option value="terrace">Terrace 02</option>
-          <option value="rear">Rear service</option>
-          <option value="hall">Drawing / dining</option>
-          <option value="lounge">Lounge</option>
-          <option value="kitchen">Kitchen</option>
-          <option value="roof">Above the villa</option>
+        <label>Camera <select id="real-camera">
         </select></label>
         <label>Light <select id="real-light">
           <option value="0">Morning · 09:00</option>
-          <option value="1">Midday · 12:30</option>
-          <option value="2" selected>Late afternoon · 16:30</option>
+          <option value="1" selected>Midday · 12:30</option>
+          <option value="2">Late afternoon · 16:30</option>
           <option value="-1">Neutral colour check</option>
         </select></label>
         <label>Quality <select id="real-quality">
@@ -111,6 +100,7 @@
         <div class="stage realistic-stage">
           <div class="viewport">
             <canvas id="real-canvas" tabindex="0" aria-label="Realistic villa. Drag or use arrow keys to look around. Use plus and minus to zoom, or Home to reset."></canvas>
+            <div id="real-labels" aria-hidden="true"></div>
             <p id="real-status" role="status">Loading realistic view…</p>
           </div>
           <div class="stage-footer">
@@ -124,6 +114,7 @@
         </div>
         <aside class="finish-panel" aria-labelledby="finish-heading">
           <h2 id="finish-heading">Finish study</h2>
+          <p>Click a villa surface to edit its finish.</p>
           <label>Palette <select id="real-palette"></select></label>
           <label>Surface <select id="real-surface"></select></label>
           <label class="swatch-row">Colour
@@ -141,6 +132,11 @@
         </aside>
       </div>
     </section>
+      <div class="view-options" id="view-options" hidden>
+        <span>Drag to rotate · Scroll or pinch to zoom</span>
+        <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
+        <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
+      </div>
   </main>
 
   <footer class="footer">

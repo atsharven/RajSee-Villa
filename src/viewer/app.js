@@ -4,11 +4,9 @@
   const canvas = get("model");
   const angle = get("angle");
   const finish = get("finish");
-  const boundary = get("boundary");
-  const labels = get("labels");
-  const roomLayer = get("room-labels");
+  const { boundary, labels, floors } = RajSee.controls;
+  const roomLabels = RajSee.roomLabels(get("room-labels"));
   const fallback = get("fallback");
-  const viewButtons = [...document.querySelectorAll("[data-view]")];
   const webglControls = document.querySelectorAll("[data-webgl]");
   for (const [id, choice] of Object.entries(finishes.choices)) finish.add(new Option(choice.name, id));
 
@@ -22,7 +20,8 @@
   };
   let view = "villa";
   let yaw, pitch, fitAngle, zoom, renderer;
-  let frame = 0, roomLabels = [];
+  let frame = 0, projection, pick;
+  const clearHint = RajSee.bindInspect(canvas, (x,y) => projection && pick?.(...projection.ray(x,y)));
 
   function redraw() {
     if (!frame && renderer) frame = requestAnimationFrame(draw);
@@ -30,38 +29,24 @@
 
   function draw() {
     frame = 0;
-    const projection = renderer?.draw(yaw, pitch, zoom, fitAngle);
+    projection = renderer?.draw(yaw, pitch, zoom, fitAngle);
     if (!projection) return;
     const width = canvas.clientWidth, height = canvas.clientHeight;
-    const sizes = roomLabels.map(({ element }) => [element.offsetWidth / 2, element.offsetHeight / 2]);
     get("scale-line").style.width = 2 * projection.scale + "px";
-    const placed = [];
-    for (const [i, { element, point }] of roomLabels.entries()) {
-      const [x, y] = projection.project(point);
-      const [w, h] = sizes[i];
-      const fits = x-w >= 0 && x+w < width && y-h >= 0 && y+h < height;
-      const clear = placed.every(box => Math.abs(x-box.x) > w+box.w+2 || Math.abs(y-box.y) > h+box.h+2);
-      element.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-50%)";
-      element.style.visibility = fits && clear ? "visible" : "hidden";
-      if (fits && clear) placed.push({ x, y, w, h });
-    }
+    roomLabels.draw(projection.project,width,height);
   }
 
   function updateLabels() {
-    const locations = renderer && labels.checked ? (model.labels[view] ?? []) : [];
-    roomLabels = locations.map(([name, x, z]) => {
-      const element = document.createElement("span");
-      element.className = "room";
-      element.textContent = name;
-      return { element, point: [x, data.labelHeights[view], z] };
-    });
-    roomLayer.replaceChildren(...roomLabels.map(label => label.element));
+    roomLabels.update(view);
     redraw();
   }
 
   function updateScene() {
     if (renderer) {
-      renderer.setParts(viewParts(model.parts, view, boundary.checked));
+      const parts = viewParts(model.parts, view, boundary.checked);
+      renderer.setParts(parts);
+      pick = RajSee.makePicker(parts.map(part => ({part})));
+      clearHint();
     } else {
       const image = fallback.querySelector("img");
       image.src = view === "villa" ? "assets/existing-floor-cutaways.png" : "assets/plan-" + view + ".png";
@@ -82,7 +67,7 @@
     if (reset) zoom = 1;
     if (view === "villa" && name === "neighbour" && boundary.checked) {
       boundary.checked = false;
-      updateScene();
+      boundary.dispatchEvent(new Event("change"));
     }
     redraw();
   }
@@ -90,7 +75,6 @@
   function selectView(next) {
     view = next;
     const whole = view === "villa";
-    for (const button of viewButtons) button.setAttribute("aria-pressed", String(button.dataset.view === view));
     const { ground, first, roof } = model.levels;
     const value = model.levels[view];
     get("datum-label").textContent = whole ? "Floor levels" : "Model level";
@@ -123,17 +107,18 @@
 
   RajSee.bindOrbit(canvas, { orbit, magnify, reset: () => preset("axon", true) });
 
-  for (const button of viewButtons) button.onclick = () => selectView(button.dataset.view);
+  floors.addEventListener("change", () => selectView(RajSee.controls.view));
   get("in").onclick = () => magnify(1.2);
   get("out").onclick = () => magnify(1 / 1.2);
   get("reset").onclick = () => preset("axon", true);
   angle.onchange = () => preset(angle.value);
   finish.onchange = updateFinish;
-  boundary.onchange = updateScene;
-  labels.onchange = updateLabels;
+  boundary.addEventListener("change", updateScene);
+  labels.addEventListener("change", updateLabels);
 
   function syncRenderer() {
     canvas.hidden = !renderer;
+    if (!get("planning").hidden) get("view-options").hidden = !renderer;
     fallback.hidden = Boolean(renderer);
     for (const control of webglControls) control.hidden = !renderer;
     updateFinish();

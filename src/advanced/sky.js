@@ -8,8 +8,8 @@ RajSee.adv.sky = (() => {
     { alt: -8, zen: [0.004, 0.008, 0.03], hor: [0.03, 0.025, 0.04],  sun: [0, 0, 0],       irr: 0 },
     { alt: 0,  zen: [0.04, 0.09, 0.28],   hor: [1.10, 0.50, 0.28],   sun: [1.0, 0.42, 0.16], irr: 0.9 },
     { alt: 8,  zen: [0.11, 0.19, 0.40],   hor: [1.00, 0.68, 0.46],   sun: [1.0, 0.62, 0.34], irr: 2.4 },
-    { alt: 25, zen: [0.17, 0.29, 0.55],   hor: [0.88, 0.80, 0.68],   sun: [1.0, 0.82, 0.62], irr: 3.8 },
-    { alt: 60, zen: [0.19, 0.33, 0.64],   hor: [0.78, 0.78, 0.78],   sun: [1.0, 0.92, 0.80], irr: 4.6 }   // dusty sky: paler zenith than a clean-air blue
+    { alt: 25, zen: [0.13, 0.32, 0.66],   hor: [0.78, 0.82, 0.84],   sun: [1.0, 0.82, 0.62], irr: 3.8 },
+    { alt: 60, zen: [0.14, 0.35, 0.70],   hor: [0.68, 0.78, 0.88],   sun: [1.0, 0.92, 0.80], irr: 4.6 }   // dusty sky: paler zenith than a clean-air blue
   ];
   function params(altitudeRad, { studio = false } = {}) {
     const alt = altitudeRad * 180 / Math.PI;

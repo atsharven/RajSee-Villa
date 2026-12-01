@@ -3,7 +3,7 @@
 
 Open [index.html](index.html) in a browser to explore the existing villa, floor cutaways and roof. The viewer runs offline. Drag to orbit, scroll or pinch to zoom, and choose **Top plan** for a straight-down view. **Neighbour side** hides the boundary walls for a clear elevation. The **Boundary walls** checkbox brings them back.
 
-Choose **Realistic view** for perspective room cameras, daylight studies, editable paint and material roughness. It loads on demand and runs offline. [Realistic view and research](docs/realistic-view.md)
+The floor buttons, boundary and room names carry across to **Realistic view**. Hover to identify a model part. In Realistic, click a villa surface to select its finish, then adjust colour or roughness. Choose a whole-villa camera to see the street, garden or rooms, or select a floor for an overhead or angled cutaway. Realistic loads on demand and runs offline. [Realistic view and research](docs/realistic-view.md)
 
 The plan and site photos inform the layout. Floor heights, stairs, wall thicknesses and the plot enclosure are approximate. [Model notes and evidence](docs/existing-condition-review.md) · [Original plan](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
 

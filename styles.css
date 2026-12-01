@@ -93,7 +93,7 @@ select { padding: 5px 8px; min-height: 38px; font-size: 13px; }
   overflow: hidden;
 }
 .viewport { position: relative; flex: 1; min-height: 0; }
-#model, #room-labels, #fallback {
+#model, #room-labels, #real-labels, #fallback {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -102,7 +102,7 @@ select { padding: 5px 8px; min-height: 38px; font-size: 13px; }
 #model { display: block; cursor: grab; touch-action: none; }
 #model:active { cursor: grabbing; }
 #model:focus-visible { outline-offset: -3px; }
-#room-labels { pointer-events: none; overflow: hidden; }
+#room-labels, #real-labels { pointer-events: none; overflow: hidden; }
 .room {
   position: absolute;
   inset: 0 auto auto 0;
@@ -262,3 +262,15 @@ input[type=checkbox] { accent-color: var(--accent); }
 
 .real-caption { display: flex; flex-wrap: wrap; gap: 3px 14px; }
 .real-caption a { color: var(--accent); }
+
+#floor-views { padding-top: 10px; }
+.part-hint {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: #25332bed;
+  color: white;
+  font-size: 12px;
+}

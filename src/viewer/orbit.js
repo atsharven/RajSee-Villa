@@ -25,7 +25,7 @@ RajSee.bindOrbit = (canvas, { orbit, magnify, reset }) => {
   }, { passive: false });
   const keys = {
     ArrowLeft: () => orbit(-0.12, 0), ArrowRight: () => orbit(0.12, 0),
-    ArrowUp: () => orbit(0, 0.09), ArrowDown: () => orbit(0, -0.09),
+    ArrowUp: () => orbit(0, -0.09), ArrowDown: () => orbit(0, 0.09),
     "+": () => magnify(1.2), "=": () => magnify(1.2), "-": () => magnify(1 / 1.2),
     Home: reset
   };

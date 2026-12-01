@@ -39,20 +39,31 @@ RajSee.adv.mesh = (() => {
     throw Error("Villa lightmap exceeds the atlas limit");
   }
 
-  function build(parts, materials, atlas, interior) {
+  function build(parts, materials, atlas, interior, view = "villa", boundary = true) {
     const vertices = [], opaque = [], panes = [];
     let faceId = 0;
-    for (const [partIndex, part] of parts.entries()) {
+    const displayed = [];
+    for (const [partIndex, original] of parts.entries()) {
+      const faces = atlas.byPart[partIndex], firstFace = faceId;
+      faceId += faces.length;
+      const [part] = RajSee.viewParts([original], view, boundary);
+      if (!part) continue;
+      const paints = [];
       const base = vertices.length / stride;
       const shape = shapes[part.shape || "box"];
       const mid = center(part);
       for (let i = 0; i < shape.positions.length; i += 3) {
         const unit = shape.positions.slice(i, i + 3);
         const faceIndex = i / 12 | 0;
-        const face = atlas.byPart[partIndex][faceIndex];
+        const face = faces[faceIndex];
         const underside = part.deck && face?.normal[1] < -.99;
-        const paint = underside ? "ceiling" : face && interior[faceId + faceIndex] ? "interior" : part.material;
-        const uv = face ? [
+        let paint = part.material;
+        if (underside) paint = "ceiling";
+        else if (part.deck && ["floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
+        else if (face && interior[firstFace + faceIndex]) paint = "interior";
+        if (i % 12 === 0) paints.push(paint);
+        // An open section receives sky light where the original bake saw a ceiling.
+        const uv = face && view === "villa" ? [
           (face.x + (unit[face.u] + 0.5) * face.w) / atlas.size,
           (face.y + (unit[face.v] + 0.5) * face.h) / atlas.size,
         ] : [0.5 / atlas.size, 0.5 / atlas.size];
@@ -61,9 +72,9 @@ RajSee.adv.mesh = (() => {
       const indices = shape.indices.map(index => base + index);
       if (part.material === "glass") panes.push({ mid, indices });
       else opaque.push(...indices);
-      faceId += atlas.byPart[partIndex].length;
+      displayed.push({ part, paints });
     }
-    return { vertices: new Float32Array(vertices), opaque: new Uint32Array(opaque), panes };
+    return { vertices: new Float32Array(vertices), opaque: new Uint32Array(opaque), panes, displayed };
   }
 
   return { layout, build, stride };

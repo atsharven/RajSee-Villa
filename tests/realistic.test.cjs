@@ -63,10 +63,37 @@ test("Realistic meshes share the model and finish edits pack by material", () =>
   const interior = surfaces.keys.indexOf("interior") * 4;
   assert.ok(Math.abs(after.A[exterior+3] - .30) < 1e-6);
   assert.deepEqual(after.A.slice(interior,interior+4), before.A.slice(interior,interior+4));
-  assert.match(palette.wall,/^#8ea0b6$/);
+  assert.deepEqual(after.A.slice(exterior,exterior+3), new Float32Array([1,1,1]));
+  assert.notEqual(palette.wall,RajSee.finishes.palette().wall);
 });
 
 test("The planning page does not eagerly load realistic assets", () => {
   const html = readFileSync(path.join(__dirname, "../index.html"),"utf8");
   assert.doesNotMatch(html, /<script[^>]+src=["'][^"']*advanced\//);
+});
+
+test("Realistic cutaways use the planning solids and omit scenery", () => {
+  for (const view of ["ground","first","roof"]) {
+    const { displayed, vertices } = mesh.build(parts,surfaces.keys,atlas,flags,view);
+    assert.deepEqual(displayed.map(({part}) => part), RajSee.viewParts(parts,view));
+    assert.ok(displayed.every(({part}) => part.level && part.level !== "boundary"));
+    for (let i=0; i<vertices.length; i+=mesh.stride) assert.ok(vertices[i+6] >= 0);
+  }
+  const wallHidden = mesh.build(parts,surfaces.keys,atlas,flags,"villa",false);
+  assert.ok(!wallHidden.displayed.some(({part}) => part.level === "boundary"));
+});
+
+test("A pointer ray selects the nearest visible part and the finish of the hit face", () => {
+  require("../src/viewer/inspect.js");
+  const box = (name,x,z,shape) => ({ name, p:[x,0,z], s:[1,1,1], material:"wall", shape });
+  const pick = RajSee.makePicker([
+    {part:box("Far",0,4)}, {part:box("Near",0,1), paints:["wall","interior"]},
+    {part:box("Tank",3,1,"cylinder")}, {part:{...box("Trim",5,1),yaw:.65,tilt:.3}},
+  ]);
+  assert.equal(pick([.5,.5,-3],[0,0,1]).name,"Near");
+  assert.equal(pick([-2,.5,1.5],[1,0,0]).material,"interior");
+  assert.equal(pick([3.5,.5,-3],[0,0,1]).name,"Tank");
+  assert.equal(pick([3.01,2,1.01],[0,-1,0]),undefined);
+  assert.equal(pick([5.5,.5,-3],[0,0,1]).name,"Trim");
+  assert.equal(surfaces.pickMaterial({point:[11.675,2,13],face:1,material:"wall"}),"kitchen-accent");
 });

@@ -61,7 +61,7 @@ void main(){
     float sunSide=pow(max(mu,0.),3.);
     vec3 cc=(uZen*.9+uHor*.7)+uSunCol*uSunOn*(.35+1.6*sunSide);
     cc*=mix(.62,1.,smoothstep(.5,.85,fbm(vec3(cp*2.2,5.))));
-    c=mix(c,cc,dens*fade*.90);
+    c=mix(c,cc,dens*fade*.32);
   }
   c+=uSunCol*uSunOn*20.*smoothstep(.99994,.999975,mu)*step(-.02,d.y);
   o=vec4(c,1.);
@@ -89,7 +89,8 @@ vec3 shIrradiance(vec3 n){
 uniform vec4 uMatA[${count}], uMatB[${count}];
 uniform mat4 uSunVP;
 uniform vec3 uCam, uSunE;
-uniform float uShadowTexel, uStudio, uClipFloor, uDetails;
+uniform float uShadowTexel, uStudio, uDetails;
+uniform vec4 uClip;
 uniform int uLightSlot;
 uniform vec2 uReflectionPixel, uSceneSize;
 uniform sampler2DShadow uShadow;
@@ -124,10 +125,11 @@ float joint(vec2 uv, float width) {
 }
 
 void main() {
-  if (uClipFloor > 0. && vW.y < .012) discard;
+  if (dot(vec4(vW,1.),uClip) < 0.) discard;
   vec4 a = uMatA[vMaterial], b = uMatB[vMaterial];
-  bool kitchenAccent = vNormal.x < -.99 && abs(vW.x - 11.675) < .013
-    && vW.z > 10.5 && vW.z < 15.3 && vW.y > 1.45 && vW.y < 3.14;
+  bool kitchenAccent = vNormal.x < -.99
+    && all(greaterThan(vW, vec3(${RajSee.adv.surfaces.accentMin})))
+    && all(lessThan(vW, vec3(${RajSee.adv.surfaces.accentMax})));
   if (kitchenAccent) { a = uMatA[${accent}]; b = uMatB[${accent}]; }
   float rough = a.a, metal = b.x;
   int pattern = int(b.y);
@@ -141,7 +143,7 @@ void main() {
     base *= .96 + .09*mottling;
     if (pattern == 1 && abs(n.y) < .25 && vMaterial != ${interior} && !kitchenAccent) {
       float wear = smoothstep(.67,.82,vnoise(vW*13.)*.65 + vnoise(vW*2.)*.35);
-      base = mix(base, vec3(.34,.29,.21), wear * .30);
+      base = mix(base, vec3(.34,.29,.21), wear * .07);
     }
     if (b.w > 0.) {
       float layer = (b.w - 1.) * 2.;
@@ -156,6 +158,22 @@ void main() {
       normal = normalize(n + inverseSign * strength *
         (normalize(tangent + vec3(1e-8)) * (detail.r * 2. - 1.) + normalize(bitangent + vec3(1e-8)) * (1. - detail.g * 2.)));
     }
+    if (pattern == 10 && abs(n.y) > .9) {
+      // Pale irregular stone chips in the grey approach paving, seen in the garden photos.
+      vec2 p = vW.xz * 10., cell = floor(p), local = fract(p);
+      float first = 5., second = 5., stone = 0.;
+      for (int y=-1; y<=1; y++) for (int x=-1; x<=1; x++) {
+        vec2 offset = vec2(x,y), id = cell + offset;
+        vec2 delta = offset + .12 + .76*vec2(h21(id),h21(id+39.7)) - local;
+        float dist = dot(delta,delta);
+        if (dist < first) { second = first; first = dist; stone = h21(id+5.2); }
+        else second = min(second,dist);
+      }
+      float footprint = max(fwidth(p.x),fwidth(p.y));
+      float mortar = 1.-smoothstep(.016,.07+footprint*.24,second-first);
+      float mosaic = mix(.91 + .30*stone,.48,mortar);
+      base *= mix(mosaic,.94,smoothstep(.12,.80,footprint));
+    }
     if (pattern == 3 || pattern == 4 || pattern == 6) {
       vec2 tile = uv;
       if (pattern == 4) { tile = surfaceUV(vW,n) / vec2(.23,.075); tile.x += mod(floor(tile.y),2.)*.5; }
@@ -165,6 +183,15 @@ void main() {
       seam *= 1. - smoothstep(.025,.24,max(length(du),length(dv)));
       base *= (.94 + .12*h21(floor(tile))) * mix(1.,pattern == 4 ? 1.55 : .80,seam);
       rough = mix(rough,.90,seam);
+    }
+    // Dry soil has broad warm and cool patches between finer aggregate.
+    if (pattern == 7 && b.w == 4.) {
+      float soil = fbm(vW*.72);
+      base *= mix(vec3(.62,.59,.54), vec3(1.32,1.23,1.13), smoothstep(.25,.72,soil));
+      if (vW.y < -.50) {
+        float grass = smoothstep(.46,.63,soil + .16*(vnoise(vW*14.)-.5));
+        base *= mix(vec3(1.), vec3(.48,.68,.41),grass*.86);
+      }
     }
     if (leaf) base *= .66 + .68*vnoise(vW*9.);
   }
@@ -199,7 +226,7 @@ void main() {
   }
   vec3 light = direct + ambient + sheen;
   float distance = length(vW - uCam);
-  light = mix(light, sky(normalize(vec3(-view.x,.02,-view.z))), 1.-exp(-distance*.0026));
+  light = mix(light, sky(normalize(vec3(-view.x,.02,-view.z))), 1.-exp(-distance*.0012));
   // Neutral comparisons use the selected swatch and a soft visibility cue.
   o = vec4(mix(light, base * (.60 + .40*sqrt(baked.r)), uStudio), 1.);
 }`;
@@ -207,7 +234,9 @@ void main() {
   const glassFS = count => header + skyCommon + `
 uniform vec4 uMatA[${count}];
 uniform vec3 uCam;
-uniform float uStudio;
+uniform float uStudio, uFrontMirror;
+uniform vec2 uSceneSize;
+uniform sampler2D uReflection;
 in vec3 vW, vNormal;
 flat in int vMaterial;
 out vec4 o;
@@ -216,7 +245,13 @@ void main() {
   float fresnel = .04 + .96 * pow(1.-max(dot(n,view),0.),5.);
   float alpha = mix(.10 + .80*fresnel, .17, uStudio);
   vec3 tint = uMatA[vMaterial].rgb;
-  vec3 reflectance = sky(reflect(-view,n)) * fresnel * .65;
+  vec3 environment = sky(reflect(-view,n));
+  if (uFrontMirror > .5 && n.z < -.99 && abs(vW.z - 1.115) < .09)
+    environment = texture(uReflection,gl_FragCoord.xy/uSceneSize).rgb;
+  float rough = uMatA[vMaterial].a;
+  environment = mix(environment, sky(n), smoothstep(.12,1.,rough));
+  alpha = min(.98, alpha + .38*smoothstep(.12,1.,rough));
+  vec3 reflectance = environment * fresnel;
   o = vec4(mix(reflectance, vec3(.045), uStudio) + tint * alpha * .5, alpha);
 }`;
   const downFS = header + `
