@@ -30,7 +30,7 @@ RajSee.bindOrbit = (canvas, { orbit, magnify, reset }) => {
     Home: reset
   };
   canvas.addEventListener("keydown", event => {
-    if (!Object.hasOwn(keys, event.key)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || !Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
     keys[event.key]();
   });

@@ -3,6 +3,7 @@ RajSee.finishPanel = onChange => {
   const get = id => document.getElementById(id);
   const paletteSelect = get("real-palette"), surfaceSelect = get("real-surface"), color = get("real-colour");
   const rough = get("real-rough"), compare = get("real-compare"), saveNote = get("real-save");
+  const reset = get("real-clear");
   const { finishes } = RajSee;
   const storageKey = "rajsee.finish-studies.v1";
   const overrides = Object.fromEntries(Object.keys(finishes.choices).map(id => [id, {}]));
@@ -64,21 +65,27 @@ RajSee.finishPanel = onChange => {
   }
   window.addEventListener("pagehide", saveStudies);
 
-  function updateAppearance() {
-    const colors = finishes.palette(paletteSelect.value);
-    const edits = overrides[paletteSelect.value], key = surfaceSelect.value;
-    const activeEdits = compare.checked ? {} : edits;
-    const value = RajSee.adv.surfaces.resolve(key, colors, activeEdits);
+  let appearance;
+  function showSurface() {
+    const key = surfaceSelect.value;
+    const value = RajSee.adv.surfaces.resolve(key, appearance.colors, appearance.overrides);
     color.value = value.color;
     get("real-hex").textContent = color.value.toUpperCase();
     rough.value = value.rough;
     get("rough-value").textContent = Number(rough.value).toFixed(2);
-    color.disabled = rough.disabled = get("real-clear").disabled = compare.checked;
-    onChange({ colors, overrides: activeEdits });
+    color.disabled = rough.disabled = compare.checked;
+    reset.disabled = compare.checked || !Object.hasOwn(appearance.overrides, key);
+  }
+  function updateAppearance() {
+    const preset = paletteSelect.value;
+    appearance = { colors: finishes.palette(preset), overrides: compare.checked ? {} : overrides[preset] };
+    showSurface();
+    onChange(appearance);
   }
   function edit(change) {
     const key = surfaceSelect.value, edits = overrides[paletteSelect.value];
-    edits[key] = { ...edits[key], ...change };
+    if (change) edits[key] = { ...edits[key], ...change };
+    else delete edits[key];
     scheduleSave();
     updateAppearance();
   }
@@ -87,18 +94,15 @@ RajSee.finishPanel = onChange => {
   for (const [id, label] of Object.entries(RajSee.adv.surfaces.names)) surfaceSelect.add(new Option(label, id));
   restoreStudies();
   paletteSelect.value = "photo";
-  paletteSelect.onchange = surfaceSelect.onchange = compare.onchange = updateAppearance;
+  paletteSelect.onchange = compare.onchange = updateAppearance;
+  surfaceSelect.onchange = showSurface;
   color.oninput = () => edit({ color: color.value });
   rough.oninput = () => edit({ rough: Number(rough.value) });
-  get("real-clear").onclick = () => {
-    delete overrides[paletteSelect.value][surfaceSelect.value];
-    scheduleSave();
-    updateAppearance();
-  };
+  reset.onclick = () => edit(null);
   updateAppearance();
   return material => {
     if (!Object.hasOwn(RajSee.adv.surfaces.names,material)) return;
     surfaceSelect.value = material;
-    updateAppearance();
+    showSurface();
   };
 };

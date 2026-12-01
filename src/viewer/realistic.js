@@ -15,8 +15,11 @@
     selectSurface(RajSee.adv.surfaces.pickMaterial(hit));
   });
 
-  let loading, renderer, assets, frame = 0, appearance;
+  let loading, renderer, assets, appearance;
   let camera, cameraDistance, yaw, pitch, zoom;
+  let cameraCatalog;
+  const lastCamera = new Map();
+  const redraw = RajSee.bindViewport(canvas, draw);
 
   const loadedScripts = new Set();
   function load(name) {
@@ -91,30 +94,21 @@
     return { eye: inside ? eye : point, target: inside ? point : target, inside, exposure, fov: Math.min(1.56, fov) };
   }
 
-  function redraw() {
-    if (section.hidden || !renderer || frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      if (section.hidden || !renderer) return;
-      const width = canvas.clientWidth, height = canvas.clientHeight;
-      if (!width || !height) return;
-      try {
-        projection = renderer.draw({
-          view: RajSee.controls.view, boundary: boundary.checked,
-          camera: cameraPose(width / height),
-          slot: Number(timeSelect.value), quality: qualitySelect.value, appearance,
-          details: details.checked,
-          floorMirror: camera.floorMirror === true,
-        });
-        if (projection) roomLabels.draw(projection.project, width, height);
-      } catch (error) { fail(error); }
-    });
+  function draw(width, height) {
+    if (!renderer) return;
+    try {
+      projection = renderer.draw({
+        view: RajSee.controls.view, boundary: boundary.checked,
+        camera: cameraPose(width / height),
+        slot: Number(timeSelect.value), quality: qualitySelect.value, appearance,
+        details: details.checked,
+        floorMirror: camera.floorMirror === true,
+      });
+      if (projection) roomLabels.draw(projection.project, width, height);
+    } catch (error) { fail(error); }
   }
   function resetCamera() {
     clearHint();
-    const whole = RajSee.controls.view === "villa";
-    const { cameras, sectionCamera } = RajSee.adv.scene;
-    camera = whole ? cameras[cameraSelect.value] : sectionCamera(cameraSelect.value,RajSee.controls.view);
     const from = camera.inside ? camera.eye : camera.target;
     const to = camera.inside ? camera.target : camera.eye;
     const [x,y,z] = to.map((v,i) => v-from[i]);
@@ -122,18 +116,26 @@
     yaw = Math.atan2(x,z);
     pitch = Math.atan2(y,Math.hypot(x,z));
     zoom = 1;
+    redraw();
+  }
+  function selectCamera() {
+    const view = RajSee.controls.view, key = cameraSelect.value;
+    const { cameras, sectionCamera } = RajSee.adv.scene;
+    camera = view === "villa" ? cameras[key] : sectionCamera(key, view);
     get("real-caption").textContent = camera.inside ? "Drag to look around" : "Drag to orbit";
     const reference = get("real-reference"), name = camera.photo;
     reference.hidden = !name;
     comparison.hidden = !name;
     if (name) reference.href = "assets/Photos%20Ansal%20A%2060/" + encodeURIComponent(name);
+    else reference.removeAttribute("href");
     syncPhoto();
-    redraw();
+    resetCamera();
   }
   function syncPhoto() {
     if (!comparison.open || comparison.hidden) { photo.removeAttribute("src"); return; }
     photo.alt = camera.label + " at Ansal A-60";
-    photo.src = get("real-reference").href;
+    const url = get("real-reference").href;
+    if (photo.src !== url) photo.src = url;
   }
   comparison.ontoggle = syncPhoto;
   function orbit(dx,dy) {
@@ -151,9 +153,14 @@
     const view = RajSee.controls.view;
     const { cameras, sectionAngles } = RajSee.adv.scene;
     const catalog = view === "villa" ? cameras : sectionAngles;
-    cameraSelect.replaceChildren(...Object.entries(catalog).map(([key,{label}]) => new Option(label,key)));
+    if (catalog !== cameraCatalog) {
+      if (cameraCatalog) lastCamera.set(cameraCatalog, cameraSelect.value);
+      cameraCatalog = catalog;
+      cameraSelect.replaceChildren(...Object.entries(catalog).map(([key,{label}]) => new Option(label,key)));
+      if (lastCamera.has(catalog)) cameraSelect.value = lastCamera.get(catalog);
+    }
     roomLabels.update(view);
-    resetCamera();
+    selectCamera();
   }
 
   function setup() {
@@ -167,9 +174,8 @@
     get("real-out").onclick = () => magnify(1/1.18);
     get("real-in").onclick = () => magnify(1.18);
     get("real-reset").onclick = resetCamera;
-    cameraSelect.onchange = resetCamera;
+    cameraSelect.onchange = selectCamera;
     timeSelect.onchange = qualitySelect.onchange = details.onchange = redraw;
-    new ResizeObserver(redraw).observe(canvas);
   }
 
   function initialize() {
