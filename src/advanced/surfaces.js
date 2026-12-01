@@ -3,6 +3,7 @@ RajSee.adv.surfaces = (() => {
   const defaults = {
     "wall":        { rough: 0.86, pattern: 1, scale: 1.0 },
     "interior":    { rough: 0.82, pattern: 1, scale: 0.6 },
+    "master-floor": { rough: 0.53, pattern: 5, scale: 1.6 },
     "floor":       { rough: 0.33, pattern: 3, scale: 0.6 },
     "cream":       { rough: 0.74, pattern: 6, scale: 0.55 },
     "red":         { rough: 0.62, pattern: 1, scale: 0.8 },
@@ -47,11 +48,11 @@ RajSee.adv.surfaces = (() => {
     return accent ? "kitchen-accent" : hit.material;
   }
   const names = {
-    wall: "Exterior walls", interior: "Interior walls", floor: "Indoor floors",
+    wall: "Exterior walls", interior: "Interior walls", floor: "Other indoor floors", "master-floor": "Master bedroom floor",
     cream: "Facade stone", red: "Accent trim", frame: "Window frames",
     earth: "Garden soil", metal: "Metalwork", stone: "Stone details", glass: "Glazing", trim: "Edging and curbs",
     stair: "Stair treads", court: "Court paving", tank: "Water tank", bamboo: "Bamboo screens",
-    brick: "Brick piers", "shaft-dark": "Shaft recess", steel: "Cabinet hardware",
+    brick: "Brick piers", "shaft-dark": "Shaft recess", steel: "Exposed steel",
     "front-door": "Front doors", door: "Other doors", cabinet: "Cabinets", counter: "Worktops",
     parapet: "Parapets", terrace: "Terrace floors", paving: "Outdoor paving",
     "kitchen-accent": "Kitchen accent", boundary: "Boundary walls", roof: "Roof finish", ceiling: "Ceilings", rail: "Railings",

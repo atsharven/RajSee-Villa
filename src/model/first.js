@@ -24,9 +24,9 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("Master dressing partition", "interior", "z", 8.5, [1.125, 5.375], fullHeight, 0.11, [[4, 5, floorY, 5.45]]);
   first.wall("Dressing bathroom partition", "interior", "x", 3.25, [8.5, 11.75], fullHeight, 0.11, [[9.625, 10.55, floorY, 5.45]]);
   first.wall("First bathroom inner partition", "interior", "z", 4.875, [14.955, 18.69], fullHeight, 0.11, [[15.25, 16.075, floorY, 5.45], [17.3, 18.125, floorY, 5.45]]);
-  first.wall("Upper courtyard back wall", "wall", "z", 4.75, [5.375, 10.375], fullHeight, 0.16, [[6.125, 6.875, 4.42, 5.95], [7.75, 9.875, 4.1, 5.95]]);
+  first.wall("Upper courtyard back wall", "wall", "z", 4.75, [5.375, 10.375], fullHeight, 0.16, [[6.00, 6.88, 4.70, 5.95], [7.75, 9.875, 4.1, 5.95]]);
   casement(first, "Upper courtyard large window", "z", 4.75, 7.75, 9.875, 4.1, 5.95, [0,0.25,0.75,1], [4.1,4.655,5.55,5.95]);
-  casement(first, "Upper courtyard small window", "z", 4.75, 6.125, 6.875, 4.42, 5.95, [0,0.25,0.75,1], [4.42,4.879,5.55,5.95]);
+  casement(first, "Upper courtyard small window", "z", 4.75, 6.00, 6.88, 4.70, 5.95, [0,0.64,1], [4.70,5.50,5.95]);
   first.wall("Rear bathroom stacked outer wall", "wall", "x", 14.875, [2.025, 4.875], fullHeight, 0.16);
 
   // Access to the service terrace.
@@ -61,25 +61,18 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("First floor neighbour wall", "wall", "z", 11.75, [0, 13.575], fullHeight, 0.15);
   first.wall("First floor front master wall", "wall", "x", 1.125, [1.25, 8.5], fullHeight, 0.15, [[4.65, 5.78, 3.35, 5.74], [6.04, 8.07, floorY, 5.74]]);
   first.box("Master front window group glazing", "glass", [4.65, 3.35, 1.103], [1.13, 2.39, 0.044]);
-  first.copies("Master front window group jamb or mullion", "frame", [[4.624, 3.35, 1.0735], [5.204, 3.35, 1.0735], [5.754, 3.35, 1.0735]], [0.052, 2.39, 0.103]);
+  first.copies("Master front window group jamb or mullion", "frame", [[4.624, 3.35, 1.0735], [5.754, 3.35, 1.0735]], [0.052, 2.39, 0.103]);
   first.copies("Master front window group crossbar", "frame", [[4.65, 3.351, 1.0735], [4.65, 3.878, 1.0735], [4.65, 5.198, 1.0735], [4.65, 5.695, 1.0735]], [1.13, 0.044, 0.103]);
   first.box("Master balcony access glazing", "glass", [6.04, floorY, 1.103], [1.14, 2.44, 0.044]);
   first.box("Master balcony access door", "door", [7.18, floorY, 1.1], [0.89, 1.92, 0.05]);
   first.box("Master balcony access transom", "glass", [7.18, 5.22, 1.103], [0.89, 0.52, 0.044]);
-  first.copies("Master balcony access jamb or mullion", "frame", [[6.014, floorY, 1.0735], [6.574, floorY, 1.0735], [7.154, floorY, 1.0735], [8.044, floorY, 1.0735]], [0.052, 2.44, 0.103]);
+  first.copies("Master balcony access jamb or mullion", "frame", [[6.014, floorY, 1.0735], [7.154, floorY, 1.0735], [8.044, floorY, 1.0735]], [0.052, 2.44, 0.103]);
   first.copies("Master balcony access crossbar", "frame", [[6.04, 3.301, 1.0735], [6.04, 5.198, 1.0735], [6.04, 5.695, 1.0735]], [2.03, 0.044, 0.103]);
   first.box("Master balcony access crossbar", "frame", [6.04, 3.878, 1.0735], [1.14, 0.044, 0.103]);
-  first.wall("First floor master side wall", "wall", "z", 1.25, [1.125, 5.375], fullHeight, 0.15, [[1.34, 1.72, 3.36, 5.81], [2.76, 4.84, 4, 5.68]]);
-  first.box("Master side corner light glazing", "glass", [1.228, 3.36, 1.34], [0.044, 2.45, 0.38]);
-  first.copies("Master side corner light jamb or mullion", "frame", [[1.1985, 3.36, 1.314], [1.1985, 3.36, 1.694]], [0.103, 2.45, 0.052]);
-  first.copies("Master side corner light crossbar", "frame", [[1.1985, 3.361, 1.34], [1.1985, 5.238, 1.34], [1.1985, 5.765, 1.34]], [0.103, 0.044, 0.38]);
-  first.box("Master side ribbon window glazing", "glass", [1.228, 4, 2.76], [0.044, 1.68, 2.08]);
-  first.copies("Master side ribbon window jamb or mullion", "frame", [[1.1985, 4, 2.734], [1.1985, 4, 4.814]], [0.103, 1.68, 0.052]);
-  first.copies("Master side ribbon window crossbar", "frame", [[1.1985, 4.001, 2.76], [1.1985, 4.418, 2.76], [1.1985, 4.888, 2.76], [1.1985, 5.278, 2.76], [1.1985, 5.635, 2.76]], [0.103, 0.044, 2.08]);
-  first.box("Master staggered casement bars", "frame", [1.1975, 4, 3.917], [0.105, 0.45, 0.066]);
-  first.box("Master staggered casement bars", "frame", [1.1975, 4.45, 3.327], [0.105, 0.46, 0.066]);
-  first.box("Master staggered casement bars", "frame", [1.1975, 4.91, 4.077], [0.105, 0.39, 0.066]);
-  first.box("Master staggered casement bars", "frame", [1.1975, 5.3, 3.527], [0.105, 0.38, 0.066]);
+  // Each balcony sidelight has paired central casements between single upper and lower lights.
+  first.copies("Master balcony casement divider", "frame",
+    [[5.19, 3.922, 1.0735], [6.58, 3.922, 1.0735]], [0.05, 1.276, 0.103]);
+  addMasterSideWindow();
   first.wall("Master wall toward court", "wall", "x", 5.375, [1.25, 4.75], fullHeight, 0.16);
   first.wall("Master bedroom inner wall", "interior", "x", 5.375, [4.75, 8.5], fullHeight, 0.15, [[7.22, 8.14, floorY, 5.46]]);
 
@@ -109,6 +102,54 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("Rear upper bedroom face", "wall", "x", 18.77, [4.875, 8.5], fullHeight, 0.16);
   first.wall("Rear upper wall return", "wall", "z", 4.875, [18.77, 19], fullHeight, 0.16);
   first.wall("Rear courtyard corner return", "wall", "x", 10.375, [4.75,4.875], fullHeight, 0.16);
+
+  function addMasterSideWindow() {
+    // Viewed from the bedroom, Z increases to the right, towards the courtyard.
+    const front = 3.02, rear = 5.295, sill = 3.78, head = 5.34;
+    const outside = 0.855, frame = 0.07, wallFace = 1.175, sillBase = sill - 0.075;
+    first.wall("First floor master side wall", "wall", "z", 1.25, [1.125, 5.375], fullHeight, 0.15,
+      [[1.34, 1.72, 3.36, 5.81], [front, rear, sillBase, head]]);
+    casement(first, "Master side corner light", "z", 1.25, 1.34, 1.72, 3.36, 5.81, [0,1], [3.36,5.81]);
+
+    const centre = outside + frame / 2, width = rear - front, depth = wallFace - outside;
+    first.box("Master bay lower apron", "wall", [outside, 3.49, front], [depth, sillBase - 3.49, width]);
+    first.box("Master bay interior sill", "wall", [outside, sillBase, front], [1.45 - outside, sill - sillBase, width]);
+    first.box("Master bay head", "wall", [outside, head, front], [depth, 5.55 - head, width]);
+    first.box("Master bay front reveal", "wall", [wallFace, sill, front], [0.15, head - sill, frame]);
+    first.box("Master bay rear cheek", "wall", [outside, 3.49, rear], [depth, 5.55 - 3.49, 0.16]);
+    const surroundFront = front - 0.16, surroundDepth = wallFace - 0.64, surroundWidth = rear + 0.16 - surroundFront;
+    facade.box("Master side red window sill", "red", [0.64, 3.33, surroundFront], [surroundDepth, 0.16, surroundWidth]);
+    facade.box("Master side red window canopy", "red", [0.64, 5.55, surroundFront], [surroundDepth, 0.18, surroundWidth]);
+    facade.box("Master side red window return", "red", [0.64, 3.49, rear], [outside - 0.64, 5.55 - 3.49, 0.16]);
+
+    const name = "Master side ribbon window";
+    const face = (label, material, z0, z1, y0, y1, thick) =>
+      first.wall(name + " " + label, material, "z", centre, [z0, z1], [y0, y1], thick);
+    for (const z of [front, rear - frame]) face("jamb", "frame", z, z + frame, sill, head, frame);
+    const start = front + frame, end = rear - frame, rail = 0.035;
+    const rails = [sill, 4.30, 4.82, head - rail];
+    for (const y of rails) {
+      face("rail", "frame", start, end, y, y + rail, frame);
+      first.wall("Master bay return rail", "frame", "x", front + frame / 2,
+        [outside + frame, wallFace], [y, y + rail], frame);
+    }
+    first.box("Master bay return jamb", "frame", [wallFace - rail, sill, front], [rail, head - sill, frame]);
+    for (const [row, divisions] of [[0,[0,.45,1]], [1,[0,.18,.72,1]], [2,[0,.45,1]]]) {
+      const bottom = rails[row] + rail, top = rails[row + 1];
+      first.wall("Master bay return glass", "glass", "x", front + frame / 2,
+        [outside + frame, wallFace - rail], [bottom, top], 0.032);
+      // The second light in each row has a thicker inset sash; its neighbours are fixed glass.
+      for (let i = 0; i < divisions.length - 1; i++) {
+        const left = start + divisions[i] * (end - start), right = start + divisions[i + 1] * (end - start);
+        const inset = i === 1 ? 0.055 : 0;
+        if (inset) {
+          for (const z of [left, right - inset]) face("sash stile", "frame", z, z + inset, bottom, top, 0.06);
+          for (const y of [bottom, top - inset]) face("sash rail", "frame", left + inset, right - inset, y, y + inset, 0.06);
+        }
+        face("glass", "glass", left + inset, right - inset, bottom + inset, top - inset, 0.032);
+      }
+    }
+  }
 
   function addFrontBathroomWindow() {
     const left = 9.25, right = 11, sill = 4.08, head = 5.55;

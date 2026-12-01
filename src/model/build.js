@@ -73,5 +73,5 @@ RajSee.builder = (() => {
     };
   }
 
-  return { createBuilder, casement, deckBuilder };
+  return { createBuilder, casement, subtract, deckBuilder };
 })();

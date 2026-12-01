@@ -81,12 +81,26 @@ RajSee.addGround = ground => {
 
   // Kitchen worktops and rear service access.
   ground.box("Kitchen serving sill", "counter", [8.24, 0.8, 11.79], [0.27, 0.06, 0.9]);
-  ground.box("Kitchen base cabinets", "cabinet", [11.13, 0, 10.55], [0.52, 0.785, 4.72]);
   ground.box("Kitchen base cabinets", "cabinet", [8.46, 0, 12.8], [0.49, 0.785, 2.47]);
-  ground.box("Kitchen worktop", "counter", [11.105, 0.785, 10.55], [0.57, 0.065, 4.72]);
   ground.box("Kitchen worktop", "counter", [8.435, 0.785, 12.8], [0.54, 0.065, 2.47]);
-  ground.box("Kitchen sink rim", "steel", [11.15, 0.85, 14.23], [0.44, 0.018, 0.75]);
-  ground.box("Kitchen sink bowl", "counter", [11.19, 0.868, 14.3], [0.36, 0.01, 0.61]);
+  // The sink by the rear door has one recessed bowl and a drainer toward the kitchen entrance.
+  const bowl = [11.22, 14.55, 11.54, 14.94], basinFloor = 0.675;
+  function aroundBowl(name, material, footprint, bottom, top) {
+    for (const [x,z,right,rear] of RajSee.builder.subtract(footprint, bowl)) {
+      ground.box(name, material, [x,bottom,z], [right-x,top-bottom,rear-z]);
+    }
+  }
+  ground.box("Kitchen base cabinets", "cabinet", [11.13, 0, 10.55], [0.52, basinFloor, 4.72]);
+  aroundBowl("Kitchen base cabinets", "cabinet", [11.13,10.55,11.65,15.27], basinFloor, 0.785);
+  aroundBowl("Kitchen worktop", "counter", [11.105,10.55,11.675,15.27], 0.785, 0.85);
+  aroundBowl("Kitchen sink drainer and rim", "steel", [11.16,14.06,11.60,14.99], 0.85, 0.865);
+  ground.box("Kitchen sink bowl bottom", "steel", [bowl[0],basinFloor,bowl[1]], [bowl[2]-bowl[0],0.012,bowl[3]-bowl[1]]);
+  const inside = [bowl[0]+0.012,bowl[1]+0.012,bowl[2]-0.012,bowl[3]-0.012];
+  for (const [x,z,right,rear] of RajSee.builder.subtract(bowl, inside)) {
+    ground.box("Kitchen sink bowl wall", "steel", [x,basinFloor+0.012,z], [right-x,0.865-basinFloor-0.012,rear-z]);
+  }
+  ground.box("Kitchen tap stem", "steel", [11.57,0.865,14.69], [0.023,0.19,0.023]);
+  ground.box("Kitchen tap spout", "steel", [11.43,1.032,14.69], [0.14,0.023,0.023]);
   ground.wall("Kitchen rear access", "interior", "x", 15.375, [8.375, 11.75], fullHeight, 0.15, [[8.9, 9.52, 0.78, 2.4], [9.54, 10.46, 0, 2.4], [10.47, 11.15, 0.78, 2.4]]);
   ground.box("Kitchen rear light left glazing", "glass", [8.9, 0.78, 15.353], [0.62, 1.62, 0.044]);
   ground.copies("Kitchen rear light left jamb or mullion", "frame", [[8.874, 0.78, 15.3235], [9.494, 0.78, 15.3235]], [0.052, 1.62, 0.103]);

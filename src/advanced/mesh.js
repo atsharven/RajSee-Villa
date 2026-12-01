@@ -75,7 +75,7 @@ RajSee.adv.mesh = (() => {
         const runs = face && paintRuns[id];
         let paint = part.material;
         if (part.deck && face?.normal[1] < -.99) paint = "ceiling";
-        else if (part.deck && ["floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
+        else if (part.deck && ["floor","master-floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
         else if (face && interior[id]) paint = "interior";
 
         function quad(material, axis, low, high) {

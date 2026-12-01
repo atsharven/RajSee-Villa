@@ -31,6 +31,7 @@ RajSee.model = (() => {
   groundDeck("Court dining-side walkway", "paving", [[1.18,5.5,3.81,6.69]], 0.33);
   groundDeck("Court bedroom threshold", "paving", [[1.12,10.29,3.81,10.375]], 0.33);
   const upperDeck = deckBuilder(first, levels.first, [...stairWell, loungeVoid]);
+  upperDeck("Master bedroom floor", "master-floor", [[1.325, 1.20, 8.445, 5.295]]);
   upperDeck("First floor slab", "floor", upperPlan);
   upperDeck("Terrace 02", "terrace", [[-0.08,10.125,4.875,14.955]]);
   upperDeck("Service terrace", "terrace", [[8.5,13.575,11.825,16.95]]);
