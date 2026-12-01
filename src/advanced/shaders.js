@@ -48,14 +48,30 @@ float vnoise(vec3 p){
 }
 float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+7.1; a*=.5; } return s; }`;
 
-  const skyFS = header + skyCommon + noise + `
-uniform vec3 uCamFwd, uCamRight, uCamUp; uniform vec2 uTan; uniform float uTime;
+  const toneMapping = `
+vec3 toneMap(vec3 c) {
+  // Luminance compression follows Khronos PBR Neutral's highlight shoulder.
+  float peak = max(c.r, max(c.g, c.b));
+  if (peak <= .76) return c;
+  float compressed = 1. - .0576 / (peak - .52);
+  return mix(c * (compressed / peak), vec3(compressed), 1. - 1. / (1. + .15 * (peak - compressed)));
+}
+`;
+  // The 8-bit target stores display-range linear colour in an sRGB attachment.
+  const sceneOutput = toneMapping + `
+uniform float uOutputExposure, uStudio;
+vec3 outputLight(vec3 light) {
+  if (uOutputExposure == 0.) return light;
+  return mix(toneMap(light * uOutputExposure), clamp(light,0.,1.), uStudio);
+}`;
+  const skyFS = header + skyCommon + noise + sceneOutput + `
+uniform vec3 uCamFwd, uCamRight, uCamUp; uniform vec2 uTan;
 in vec2 vUV; out vec4 o;
 void main(){
   vec2 q=vUV*2.-1.; vec3 d=normalize(uCamFwd+uCamRight*q.x*uTan.x+uCamUp*q.y*uTan.y);
   vec3 c=sky(d); float mu=dot(d,uSunDir);
   if(d.y>.015){                                  // one flat cloud layer, lit from the sun side
-    vec2 cp=d.xz/(d.y+.12)*.55+vec2(uTime,0.);
+    vec2 cp=d.xz/(d.y+.12)*.55+vec2(.76,0.);
     float dens=smoothstep(.46,.72,fbm(vec3(cp*1.3,3.))*.75+fbm(vec3(cp*4.,9.))*.25);
     float fade=smoothstep(.015,.22,d.y);
     float sunSide=pow(max(mu,0.),3.);
@@ -64,7 +80,7 @@ void main(){
     c=mix(c,cc,dens*fade*.32);
   }
   c+=uSunCol*uSunOn*20.*smoothstep(.99994,.999975,mu)*step(-.02,d.y);
-  o=vec4(c,1.);
+  o=vec4(outputLight(c),1.);
 }`;
 
   const pbr = `
@@ -85,11 +101,11 @@ vec3 shIrradiance(vec3 n){
 }`;
 
 
-  const meshFS = (count, floor, leaf, accent, interior, samples) => header + skyCommon + noise + pbr + `
+  const meshFS = (count, floor, leaf, accent, interior, clip) => header + skyCommon + noise + pbr + sceneOutput + `
 uniform vec4 uMatA[${count}], uMatB[${count}];
 uniform mat4 uSunVP;
 uniform vec3 uCam, uSunE;
-uniform float uShadowTexel, uStudio, uDetails;
+uniform float uShadowTexel, uDetails;
 uniform vec4 uClip;
 uniform int uLightSlot;
 uniform vec2 uReflectionPixel, uSceneSize;
@@ -105,10 +121,10 @@ float shadow(vec3 wp, vec3 normal, float facing) {
   vec3 sc = (uSunVP * vec4(wp + normal * (.009 + .025 * (1. - facing)), 1.)).xyz * .5 + .5;
   if (any(lessThan(sc, vec3(0.))) || any(greaterThan(sc, vec3(1.)))) return 1.;
   float visibility = 0.;
-  for (int y = -${samples}; y <= ${samples}; y++) for (int x = -${samples}; x <= ${samples}; x++) {
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
     visibility += texture(uShadow, vec3(sc.xy + vec2(x, y) * uShadowTexel, sc.z - .00023));
   }
-  return visibility / ${(samples*2+1)**2}.;
+  return visibility / 9.;
 }
 
 vec2 surfaceUV(vec3 p, vec3 n) {
@@ -125,7 +141,7 @@ float joint(vec2 uv, float width) {
 }
 
 void main() {
-  if (dot(vec4(vW,1.),uClip) < 0.) discard;
+  ${clip ? "if (dot(vec4(vW,1.),uClip) < 0.) discard;" : ""}
   vec4 a = uMatA[vMaterial], b = uMatB[vMaterial];
   bool kitchenAccent = vNormal.x < -.99
     && all(greaterThan(vW, vec3(${RajSee.adv.surfaces.accentMin})))
@@ -210,7 +226,7 @@ void main() {
   if (leaf) direct = diffuse*uSunE*max(0.,(.38+dot(n,uSunDir))/1.38)*visible;
 
   float transfer = baked[uLightSlot + 1];
-  vec3 ambient = diffuse * (max(shIrradiance(n), 0.) * baked.r + transfer*transfer*uSunE + vec3(.053,.054,.057));
+  vec3 ambient = diffuse * (max(shIrradiance(normalize(mix(n,normal,.4))), 0.) * baked.r + transfer*transfer*uSunE + vec3(.058,.054,.048) + (1.-baked.r)*vec3(.105,.084,.058));
   vec3 reflected = reflect(-view, normal);
   vec3 env = sky(normalize(mix(reflected, normal, micro * .86)));
   vec3 sheen = env * envBRDF(f0, rough, nv) * baked.r;
@@ -228,13 +244,13 @@ void main() {
   float distance = length(vW - uCam);
   light = mix(light, sky(normalize(vec3(-view.x,.02,-view.z))), 1.-exp(-distance*.0012));
   // Neutral comparisons use the selected swatch and a soft visibility cue.
-  o = vec4(mix(light, base * (.60 + .40*sqrt(baked.r)), uStudio), 1.);
+  o = vec4(outputLight(mix(light, base * (.60 + .40*sqrt(baked.r)), uStudio)), 1.);
 }`;
 
-  const glassFS = count => header + skyCommon + `
+  const glassFS = count => header + skyCommon + sceneOutput + `
 uniform vec4 uMatA[${count}];
 uniform vec3 uCam;
-uniform float uStudio, uFrontMirror;
+uniform float uFrontMirror;
 uniform vec2 uSceneSize;
 uniform sampler2D uReflection;
 in vec3 vW, vNormal;
@@ -252,7 +268,8 @@ void main() {
   environment = mix(environment, sky(n), smoothstep(.12,1.,rough));
   alpha = min(.98, alpha + .38*smoothstep(.12,1.,rough));
   vec3 reflectance = environment * fresnel;
-  o = vec4(mix(reflectance, vec3(.045), uStudio) + tint * alpha * .5, alpha);
+  vec3 radiance = mix(reflectance, vec3(.045), uStudio) / alpha + tint * .5;
+  o = vec4(outputLight(radiance) * alpha, alpha);
 }`;
   const downFS = header + `
 uniform sampler2D uTex; uniform vec2 uPx; uniform float uFirst, uThr, uKnee; in vec2 vUV; out vec4 o;
@@ -281,24 +298,16 @@ void main(){
 }`;
 
 
-  const postFS = header + `
+  const postFS = header + toneMapping + `
 uniform sampler2D uScene, uBloom;
 uniform float uExposure, uBloomK, uStudio;
 uniform vec2 uPixel;
 in vec2 vUV;
 out vec4 o;
 
-vec3 toneMap(vec3 c) {
-  // Luminance compression follows Khronos PBR Neutral's highlight shoulder.
-  float peak = max(c.r, max(c.g, c.b));
-  if (peak <= .76) return c;
-  float compressed = 1. - .0576 / (peak - .52);
-  return mix(c * (compressed / peak), vec3(compressed), 1. - 1. / (1. + .15 * (peak - compressed)));
-}
 float luminance(vec3 color) { return sqrt(max(0.,dot(color,vec3(.299,.587,.114)))); }
 vec3 sampleScene(vec2 uv) {
   vec3 middle = texture(uScene,uv).rgb;
-  if (uPixel.x <= 0.) return middle;
   float nw = luminance(texture(uScene,uv+uPixel*vec2(-1., 1.)).rgb);
   float ne = luminance(texture(uScene,uv+uPixel*vec2( 1., 1.)).rgb);
   float sw = luminance(texture(uScene,uv+uPixel*vec2(-1.,-1.)).rgb);

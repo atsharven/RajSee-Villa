@@ -68,7 +68,7 @@
     const { view } = controls;
     const floorCut = view === "ground" || view === "first";
     fitAngle = name === "axon" && floorCut
-      ? (canvas.clientWidth < 560 ? [0.22, 1.13] : [1.11, 0.99])
+      ? (matchMedia("(max-width: 600px)").matches ? [0.22, 1.13] : [1.11, 0.99])
       : angles[name];
     [yaw, pitch] = fitAngle;
     angle.value = name;

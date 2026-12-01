@@ -63,7 +63,7 @@ The owner asked for the terrace beside the courtyard and grills to be represente
 
 - Most of the outlined roof is labelled `OPEN TERRACE`. The `COURT BELOW` opening and slatted treatment remain on the side-road side.
 - A `MACHINE ROOM 3200 × 1600` is shown next to the main stair, with stair directions, a shaft, rainwater pipe and railing also marked. The label does not establish the machine room's equipment or present construction.
-- The PDF does **not** label a water tank. The owner confirmed that the tank sits on top of the stair-head room. The owner clarified that the stair-head extends over the larger stair/core area and the tank occupies only part of its top. The model represents this larger footprint as an estimate; the plan’s 3,200 × 1,600 machine-room label does not establish the whole footprint. See the [model assumptions](../index.html#assumptions).
+- The PDF does **not** label a water tank. The owner confirmed that the tank sits on top of the stair-head room. The owner clarified that the stair-head extends over the larger stair/core area and the tank occupies only part of its top. The model represents this larger footprint as an estimate; the plan’s 3,200 × 1,600 machine-room label does not establish the whole footprint. See the [model assumptions](existing-condition-review.md#dimensions-to-confirm-on-site).
 
 ## What the photographs and owner have established
 

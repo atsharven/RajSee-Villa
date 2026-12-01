@@ -37,10 +37,9 @@ RajSee.makePicker = entries => {
       solid = s; surface = face;
     }
     if (!solid) return;
-    return {
-      name: solid.part.name, material: solid.paints?.[surface] ?? solid.part.material,
-      point: origin.map((x,i) => x + closest*direction[i]), face: surface,
-    };
+    const point = origin.map((x,i) => x + closest*direction[i]);
+    const paint = solid.paints?.[surface] ?? solid.part.material;
+    return { name: solid.part.name, point, face: surface, material: typeof paint === "function" ? paint(point) : paint };
   };
 };
 

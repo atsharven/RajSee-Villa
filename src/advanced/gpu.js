@@ -54,7 +54,7 @@ RajSee.adv.gpu = (() => {
 
   function target(gl, w, h, hdr, depth = false, shadow = false) {
     const tex = shadow ? texture(gl,w,h,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT)
-      : texture(gl,w,h,hdr ? gl.RGBA16F : gl.RGBA8,gl.RGBA,hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE);
+      : texture(gl,w,h,hdr ? gl.RGBA16F : gl.SRGB8_ALPHA8,gl.RGBA,hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE);
     const fbo = gl.createFramebuffer();
     const rb = depth ? gl.createRenderbuffer() : null;
     if (shadow) {
@@ -87,9 +87,10 @@ RajSee.adv.gpu = (() => {
   function textureArray(gl, images) {
     const tex = gl.createTexture();
     const target = gl.TEXTURE_2D_ARRAY;
-    const side = images?.[0].width ?? 1;
+    const side = images?.[0]?.width ?? 1;
     bind(gl, 0, tex, target);
-    gl.texStorage3D(target, 1 + Math.log2(side), gl.RGB8, side, side, images?.length ?? 2);
+    gl.texStorage3D(target, 1 + Math.log2(side), gl.RGB8, side, side, images?.length || 2);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     for (const [i, img] of (images ?? []).entries()) {
       gl.texSubImage3D(target, 0, 0, 0, i, side, side, 1, gl.RGB, gl.UNSIGNED_BYTE, img);
     }

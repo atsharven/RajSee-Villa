@@ -30,7 +30,7 @@ The hall opening faces west according to the family. The approximate ₹3 lakh p
 
 ## Model assumptions to check
 
-The current model assumptions and provisional measurements are maintained together under [Assumptions & measurements to check](../index.html#assumptions) on the project page.
+The current model assumptions and provisional measurements are maintained together under [Dimensions to confirm on site](existing-condition-review.md#dimensions-to-confirm-on-site).
 
 ## Other renovation directions
 
