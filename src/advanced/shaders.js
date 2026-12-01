@@ -132,11 +132,9 @@ vec2 surfaceUV(vec3 p, vec3 n) {
   if (a.y >= max(a.x, a.z)) return p.xz;
   return a.x >= a.z ? p.zy : p.xy;
 }
-float joint(vec2 uv, float width) {
-  // Expand the transition with screen-space derivatives to keep thin grout from shimmering.
+float joint(vec2 uv, vec2 pixel, float width) {
   vec2 seam = abs(fract(uv - .5) - .5);
-  vec2 pixel = max(fwidth(uv), vec2(.0001));
-  vec2 coverage = clamp((width - seam) / pixel + .5, 0., 1.);
+  vec2 coverage = clamp((width - seam) / max(pixel, vec2(.0001)) + .5, 0., 1.);
   return max(coverage.x, coverage.y);
 }
 
@@ -185,19 +183,21 @@ void main() {
         if (dist < first) { second = first; first = dist; stone = h21(id+5.2); }
         else second = min(second,dist);
       }
-      float footprint = max(fwidth(p.x),fwidth(p.y));
+      vec2 pixel = 10. * (abs(px.xz) + abs(py.xz));
+      float footprint = max(pixel.x, pixel.y);
       float mortar = 1.-smoothstep(.016,.07+footprint*.24,second-first);
       float mosaic = mix(.91 + .30*stone,.48,mortar);
       base *= mix(mosaic,.94,smoothstep(.12,.80,footprint));
     }
     if (pattern == 3 || pattern == 4 || pattern == 6) {
-      vec2 tile = uv;
-      if (pattern == 4) { tile = surfaceUV(vW,n) / vec2(.23,.075); tile.x += mod(floor(tile.y),2.)*.5; }
-      if (pattern == 6) { tile /= vec2(1.4,1.); tile.x += mod(floor(tile.y),2.)*.5; }
-      float seam = joint(tile, pattern == 4 ? .038 : .013);
-      // Running-bond offsets are discontinuous across rows.
-      seam *= 1. - smoothstep(.025,.24,max(length(du),length(dv)));
-      base *= (.94 + .12*h21(floor(tile))) * mix(1.,pattern == 4 ? 1.55 : .80,seam);
+      vec2 units = pattern == 4 ? vec2(.23,.075)/b.z : pattern == 6 ? vec2(1.4,1.) : vec2(1.);
+      vec2 tile = uv / units, pixel = (abs(du) + abs(dv)) / units;
+      if (pattern != 3) tile.x += mod(floor(tile.y),2.)*.5;
+      float seam = joint(tile, pixel, pattern == 4 ? .038 : .013);
+      // Measure the footprint before the discontinuous running-bond offset.
+      float detail = 1. - smoothstep(.08,.60,max(pixel.x,pixel.y));
+      seam *= detail;
+      base *= mix(1., .94 + .12*h21(floor(tile)), detail) * mix(1.,pattern == 4 ? 1.55 : .80,seam);
       rough = mix(rough,.90,seam);
     }
     // Dry soil has broad warm and cool patches between finer aggregate.
@@ -221,6 +221,9 @@ void main() {
   vec3 fresnel = F_Schlick(f0, max(dot(uSunDir, halfway), 0.));
   vec3 diffuse = base * (1. - metal) / PI;
   float micro = max(rough * rough, .035);
+  // Broaden undersampled sun highlights where the shading normal varies across a pixel.
+  vec3 nx = dFdx(normal), ny = dFdy(normal);
+  micro = sqrt(min(1., micro*micro + min(.5 * (dot(nx,nx) + dot(ny,ny)), .18)));
   vec3 specular = fresnel * D_GGX(max(dot(normal,halfway),0.), micro) * V_Smith(nv,nl,micro);
   vec3 direct = (diffuse*(1.-fresnel)+specular)*uSunE*nl*visible;
   if (leaf) direct = diffuse*uSunE*max(0.,(.38+dot(n,uSunDir))/1.38)*visible;

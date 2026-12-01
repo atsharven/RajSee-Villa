@@ -223,6 +223,41 @@ test("Finish studies override known surfaces and leave the base palette and geom
   assert.ok(!Object.hasOwn(model, "colors"));
 });
 
+test("Glazing clears the villa's walls, decks, doors and projecting trim", () => {
+  const panes = parts.filter(p => p.material === "glass");
+  const solidBoxes = parts.filter(p => !p.yaw && !p.tilt && !p.shape && p.material !== "frame");
+  for (const pane of panes) for (const solid of solidBoxes) {
+    if (pane !== solid) assert.ok(!overlaps(pane, solid), pane.name + " intersects " + solid.name);
+  }
+  const trim = parts.filter(p => /canopy|window sill|window return|surround|accent (sill|frame)|drip hood/i.test(p.name));
+  for (const frame of parts.filter(p => p.material === "frame")) for (const edge of trim) {
+    assert.ok(!overlaps(frame, edge), frame.name + " intersects " + edge.name);
+  }
+});
+
+test("Exterior window heads fit below their hoods, including when the hood is in front of the pane", () => {
+  const byName = name => parts.find(p => p.name === name);
+  const rearHoods = parts.filter(p => p.name === "Rear side window canopy").sort((a,b) => a.p[1]-b.p[1]);
+  for (const [pattern, hood, horizontal] of [
+    [/^Upper front right window/, byName("Upper front accent canopy"), 0],
+    [/^Master side ribbon window/, byName("Master side red window canopy"), 2],
+    [/^Rear bathroom light/, rearHoods[0], 2],
+    [/^Upper rear bathroom light/, rearHoods[1], 2],
+    [/^Servant terrace window/, byName("Upper rear window drip hood"), 2],
+  ]) {
+    const opening = parts.filter(p => pattern.test(p.name));
+    assert.ok(hood && opening.length);
+    for (const p of opening) {
+      assert.ok(end(p,1) <= hood.p[1] + 1e-5, p.name + " rises above the hood underside");
+      assert.ok(p.p[horizontal] >= hood.p[horizontal] && end(p,horizontal) <= end(hood,horizontal), p.name + " exceeds hood span");
+    }
+  }
+  const sill = byName("Upper front accent sill"), jamb = byName("Upper front accent frame left");
+  assert.ok(near(end(sill,1), jamb.p[1]) && near(end(jamb,1), byName("Upper front accent canopy").p[1]));
+  assert.ok(!parts.some(p => hasPoint(p, end(sill,0)-.04, 4.8, -.30)), "photographed surround is open on the right");
+  assert.ok(parts.filter(p => /^Upper front right window/.test(p.name)).every(p => p.p[1] >= end(sill,1)-1e-5));
+});
+
 test("Missing front tiles leave a continuous lintel and front boundary", () => {
   assert.ok(!parts.some(p => /relief|unfinished brickwork/i.test(p.name)));
   const front = parts.filter(p => p.name === "Front compound wall");

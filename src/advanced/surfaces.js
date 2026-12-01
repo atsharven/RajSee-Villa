@@ -59,9 +59,11 @@ RajSee.adv.surfaces = (() => {
   const keys = [...new Set([...Object.keys(RajSee.finishes.palette()), ...Object.keys(defaults)])];
   // Layers in texture-data.js. Geometry, colours and microsurface detail are independent.
   const layers = { 1: 1, 2: 2, 5: 3, 6: 2, 7: 5, 10: 2 };
-  const layer = key => ["ground", "earth"].includes(key) ? 4 : layers[defaults[key]?.pattern] || 0;
+  const soilLayer = 4;
   function resolve(key, palette, overrides) {
-    return { color: palette[key], rough: 0.8, metal: 0, pattern: 0, scale: 1, ...defaults[key], ...overrides[key] };
+    const edit = overrides[key];
+    const sample = RajSee.finishes.samples[edit?.sample];
+    return { color: palette[key], rough: 0.8, metal: 0, pattern: 0, scale: 1, ...defaults[key], ...sample, ...edit };
   }
 
   function pack(palette, overrides) {
@@ -70,10 +72,11 @@ RajSee.adv.surfaces = (() => {
       const s = resolve(key, palette, overrides);
       const rgb = RajSee.finishes.linearRgb(s.color);
       A.set([...rgb, s.rough], i * 4);
-      B.set([s.metal, s.pattern, s.scale, layer(key)], i * 4);
+      const soil = s.pattern === 7 && (key === "ground" || key === "earth");
+      B.set([s.metal, s.pattern, s.scale, soil ? soilLayer : layers[s.pattern] || 0], i * 4);
     });
     return { A, B };
   }
-  const scanCount = Math.max(...keys.map(layer));
+  const scanCount = Math.max(soilLayer, ...Object.values(layers));
   return { keys, names, scanCount, accentMin, accentMax, pickMaterial, resolve, pack };
 })();

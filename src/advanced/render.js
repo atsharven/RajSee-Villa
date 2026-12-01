@@ -5,7 +5,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   const { gpu, mesh, surfaces, shaders: s, math: m, sun, sky, scene, foliage } = RajSee.adv;
   const { keys } = surfaces;
   const parts = scene.parts(), atlas = mesh.layout(parts);
-  if (atlas.checksum !== assets.layout || atlas.size !== assets.size || atlas.faces.length !== assets.interior.length) throw Error("Villa lightmap needs rebuilding");
+  if (atlas.checksum !== assets.layout || atlas.width !== assets.width || atlas.height !== assets.height || atlas.faces.length !== assets.interior.length) throw Error("Villa lightmap needs rebuilding");
   let model, pick, solidCount, leafCount, glassOrder, glassOffset, currentView, currentBoundary;
   const plants = foliage.build(keys);
   let hdr = Boolean(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
@@ -65,7 +65,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     offset += width * 4;
   });
 
-  const lightmap = gpu.texture(gl, atlas.size, atlas.size, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, assets.light);
+  const lightmap = gpu.texture(gl, atlas.width, atlas.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, assets.light);
   const detail = gpu.textureArray(gl, assets.images);
   const renderbufferMax = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
   const emptyColor = gpu.texture(gl, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));

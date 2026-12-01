@@ -4,7 +4,10 @@ RajSee.addGround = ground => {
   const fullHeight = [floorY, ceilingY];
   const { casement } = RajSee.builder;
 
-  ground.wall("Front hall wall", "wall", "x", 1.25, [1.25, 6.325], fullHeight, 0.16, [[1.475, 5.5898, 0, 2.5908]]);
+  // Keep the full 13 ft 6 in entrance beside the stone upright. The centre pane is undivided.
+  const entryLeft = 1.79, entryRight = entryLeft + 4.1148, entryHead = 2.5908;
+  const doorLeft = entryRight - 1.0922, doorHead = 2.1336, sideEnd = entryLeft + 1.07;
+  ground.wall("Front hall wall", "wall", "x", 1.25, [1.25, 6.325], fullHeight, 0.16, [[entryLeft, entryRight, 0, entryHead]]);
   ground.wall("Front drawing wall", "wall", "x", 0, [6.325, 11.75], fullHeight, 0.16, [[9.3, 11.05, 0, 2.35]]);
   ground.wall("Front step in wall", "wall", "z", 6.325, [0, 1.25], fullHeight, 0.16);
   ground.wall("Bedroom garden wall", "wall", "z", 0.61, [10.375, 14.875], fullHeight, 0.16, [[12.875, 14.25, 0.75, 2.35]]);
@@ -15,11 +18,17 @@ RajSee.addGround = ground => {
   casement(ground, "Rear bathroom light 2", "z", 2.025, 15.8, 16.55, 1.5, 2.25, [0,0.5,1], [1.5,1.85,2.25]);
 
   // Front doors, sidelights and transoms.
-  ground.box("Existing front glazing", "glass", [1.475, 0, 1.115], [3.0226, 2.1336, 0.06]);
-  ground.box("Existing front door", "front-door", [4.4976, 0, 1.115], [1.0922, 2.1336, 0.06]);
-  ground.box("Existing front transom", "glass", [1.475, 2.1336, 1.115], [4.1148, 0.4572, 0.06]);
-  ground.copies("Existing front upright", "frame", [[1.45875, 0, 1.1], [2.38375, 0, 1.1], [3.55875, 0, 1.1], [4.48135, 0, 1.1], [5.57355, 0, 1.1]], [0.0325, 2.5908, 0.09]);
-  ground.copies("Existing front rail", "frame", [[1.475, -0.025, 1.1], [1.475, 0.745, 1.1], [1.475, 2.1086, 1.1], [1.475, 2.5658, 1.1]], [4.1148, 0.05, 0.09]);
+  ground.box("Existing front glazing", "glass", [entryLeft, 0, 1.115], [doorLeft - entryLeft, doorHead, 0.06]);
+  ground.box("Existing front door", "front-door", [doorLeft, 0, 1.115], [entryRight - doorLeft, doorHead, 0.06]);
+  ground.box("Existing front transom", "glass", [entryLeft, doorHead, 1.115], [entryRight - entryLeft, entryHead - doorHead, 0.06]);
+  for (const x of [entryLeft, sideEnd - 0.02, doorLeft - 0.02, entryRight - 0.04]) {
+    ground.box("Existing front upright", "frame", [x, 0, 1.1], [0.04, entryHead, 0.09]);
+  }
+  for (const y of [0, doorHead - 0.025, entryHead - 0.05]) {
+    ground.box("Existing front rail", "frame", [entryLeft, y, 1.1], [entryRight - entryLeft, 0.05, 0.09]);
+  }
+  ground.box("Entrance sidelight crossbar", "frame", [entryLeft, 0.745, 1.1], [sideEnd - entryLeft, 0.05, 0.09]);
+  ground.box("Entrance sidelight divider", "frame", [entryLeft + 0.51, 0.795, 1.1], [0.05, doorHead - 0.795, 0.09]);
   ground.box("Existing right door", "front-door", [10, 0, -0.135], [1.05, 1.95, 0.06]);
   ground.box("Existing right sidelight", "glass", [9.3, 0, -0.135], [0.7, 1.95, 0.06]);
   ground.box("Existing right transom", "glass", [9.3, 1.95, -0.135], [1.75, 0.4, 0.06]);

@@ -14,3 +14,5 @@ jobs:
         with:
           node-version: 22
       - run: node --test
+      - if: github.event_name == 'workflow_dispatch'
+        run: node tools/bake-light.cjs --check

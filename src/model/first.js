@@ -4,7 +4,7 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   const fullHeight = [floorY, ceilingY];
   const { casement } = RajSee.builder;
 
-  first.wall("First floor front bathroom wall", "wall", "x", 0, [8.5, 11.75], fullHeight, 0.16, [[9.25, 11, 4.15, 5.65]]);
+  addFrontBathroomWindow();
   first.wall("First floor front step wall", "wall", "z", 8.5, [0, 1.125], fullHeight, 0.16);
   first.wall("First floor rear bathroom wall", "wall", "z", 2.025, [14.875, 19], fullHeight, 0.16, [[15.75, 16.5, 4.8, 5.6], [17.75, 18.5, 4.8, 5.6]]);
   // The front rail turns along the exposed balcony edge and meets the wall on the right.
@@ -17,15 +17,8 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
     first.box("Front balcony right return rail", "metal", [8.46, floorY + offset, -0.23], [0.04, height, 0.15]);
   }
   first.box("Front balcony fascia", "red", [4.625, 3.08, -0.33], [3.875, 0.22, 0.13]);
-  first.box("Upper front right window glass", "glass", [9.25, 4.15, -0.035], [1.75, 1.5, 0.07]);
-  first.row("Upper front right window frame", "frame", [9.225, 4.15, -0.055], [0.05, 1.5, 0.11], [0.875, 0, 0], 3);
-  first.copies("Upper front right window horizontal frame", "frame", [[9.25, 4.128, -0.055], [9.25, 5.628, -0.055], [9.25, 5.178, -0.055]], [1.75, 0.044, 0.11]);
   casement(first, "Upper rear bathroom light 1", "z", 2.025, 17.75, 18.5, 4.8, 5.6, [0,0.5,1], [4.8,5.2,5.6]);
   casement(first, "Upper rear bathroom light 2", "z", 2.025, 15.75, 16.5, 4.8, 5.6, [0,0.5,1], [4.8,5.2,5.6]);
-  first.box("Upper front accent frame left", "red", [9, 3.78, -0.43], [0.2, 1.57, 0.57]);
-  first.box("Upper front accent frame right", "red", [10.95, 3.78, -0.43], [0.2, 1.57, 0.57]);
-  first.box("Upper front accent sill", "red", [9, 3.55, -0.43], [2.15, 0.23, 0.57]);
-  first.box("Upper front accent canopy", "red", [9, 5.35, -0.43], [2.15, 0.2, 0.57]);
 
   // Partitions and the courtyard-facing windows.
   first.wall("Master dressing partition", "interior", "z", 8.5, [1.125, 5.375], fullHeight, 0.11, [[4, 5, floorY, 5.45]]);
@@ -116,6 +109,40 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("Rear upper bedroom face", "wall", "x", 18.77, [4.875, 8.5], fullHeight, 0.16);
   first.wall("Rear upper wall return", "wall", "z", 4.875, [18.77, 19], fullHeight, 0.16);
   first.wall("Rear courtyard corner return", "wall", "x", 10.375, [4.75,4.875], fullHeight, 0.16);
+
+  function addFrontBathroomWindow() {
+    const left = 9.25, right = 11, sill = 4.08, head = 5.55;
+    first.wall("First floor front bathroom wall", "wall", "x", 0, [8.5, 11.75], fullHeight, 0.16, [[left, right, sill, head]]);
+    const bar = 0.05, divider = 10.47, transom = 5.04;
+    function panel(name, material, x0, x1, y0, y1, depth) {
+      first.box(name, material, [x0, y0, -depth / 2], [x1 - x0, y1 - y0, depth]);
+    }
+    for (const x of [left, divider, right - bar]) {
+      panel("Upper front right window frame", "frame", x, x + bar, sill, head, 0.11);
+    }
+    // The broad left light has horizontal divisions. The narrow right light has a vent above it.
+    for (const [x0, x1, rails] of [
+      [left + bar, divider, [sill, 4.40, 4.72, transom, head - bar]],
+      [divider + bar, right - bar, [sill, transom, head - bar]]
+    ]) {
+      for (const [i, y] of rails.entries()) {
+        panel("Upper front right window horizontal frame", "frame", x0, x1, y, y + bar, 0.11);
+        if (i === rails.length - 1) continue;
+        const isVent = x0 > divider && y === transom;
+        panel(isVent ? "Upper front vent panel" : "Upper front right window glass",
+          isVent ? "frame" : "glass", x0, x1, y + bar, rails[i + 1], isVent ? 0.06 : 0.044);
+      }
+    }
+    const ventWidth = right - bar - (divider + bar);
+    first.row("Upper front vent louvre", "metal", [divider + bar + 0.04, transom + 0.13, -0.05],
+      [ventWidth - 0.08, 0.03, 0.02], [0, 0.065, 0], 5);
+
+    // The street photo shows a C-shaped surround, fixed to the exterior face of the wall.
+    const trim = 0.20, canopy = head + 0.08, width = right - left + trim + 0.14;
+    first.box("Upper front accent sill", "red", [left - trim, sill - trim, -0.43], [width, trim, 0.35]);
+    first.box("Upper front accent frame left", "red", [left - trim, sill, -0.43], [trim, canopy - sill, 0.35]);
+    first.box("Upper front accent canopy", "red", [left - trim, canopy, -0.43], [width, trim, 0.35]);
+  }
 
   function addTerrace02(terrace, overhead, base) {
     const front = 10.125, frontPierEnd = 10.36, rearPierStart = 11.54, rearPierEnd = 11.78;
