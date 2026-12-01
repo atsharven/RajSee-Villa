@@ -3,6 +3,7 @@ RajSee.adv.scene = (() => {
   const cameras = {
     front: { eye: [-6.85, 3.7, -15.1], target: [5.7, 2.8, 1.5] },
     court: { eye: [-1.55, 1.64, 8.08], target: [4.5, 2.75, 8.08], inside: true, fov: 1.16 },
+    terrace: { eye: [4.42, 4.75, 12.93], target: [0.16, 4.45, 10.85], inside: true, fov: 1.12 },
     rear: { eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
     hall: { eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true },
     lounge: { eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, exposure: 2.55 },

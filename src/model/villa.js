@@ -85,7 +85,7 @@ RajSee.model = (() => {
   rearSpiral();
 
   RajSee.addGround(ground);
-  RajSee.addFirst(first);
+  RajSee.addFirst(first, facade, loungeVoid);
   RajSee.addExterior({ roofHead, facade, site, boundary }, groundPlan);
 
   return { parts, levels, labels };

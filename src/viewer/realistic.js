@@ -12,6 +12,7 @@
   const overrides = new Map();
   const references = {
     front: "IMG20261103114234.jpg", court: "Iphone Wide Side Porch.jpeg",
+    terrace: "IMG20261103115018.jpg",
     hall: "IMG20261026164257.jpg", kitchen: "IMG-20260226-WA0079.jpg",
     rear: "Iphone Wide Back left.jpeg",
   };

@@ -1,5 +1,5 @@
 // Upper rooms, landing and terraces.
-RajSee.addFirst = first => {
+RajSee.addFirst = (first, facade, loungeVoid) => {
   const { first: floorY, firstCeiling: ceilingY } = RajSee.data.levels;
   const fullHeight = [floorY, ceilingY];
   const { casement } = RajSee.builder;
@@ -7,9 +7,15 @@ RajSee.addFirst = first => {
   first.wall("First floor front bathroom wall", "wall", "x", 0, [8.5, 11.75], fullHeight, 0.16, [[9.25, 11, 4.15, 5.65]]);
   first.wall("First floor front step wall", "wall", "z", 8.5, [0, 1.125], fullHeight, 0.16);
   first.wall("First floor rear bathroom wall", "wall", "z", 2.025, [14.875, 19], fullHeight, 0.16, [[15.75, 16.5, 4.8, 5.6], [17.75, 18.5, 4.8, 5.6]]);
-  first.row("Front balcony railing post", "metal", [4.707, floorY, -0.27], [0.036, 0.92, 0.04], [0.625, 0, 0], 7);
-  first.copies("Front balcony railing", "metal", [[4.625, 3.332, -0.27], [4.625, 3.632, -0.27], [4.625, 3.932, -0.27], [4.625, 4.202, -0.27]], [3.875, 0.036, 0.04]);
-  first.copies("Balcony side railing", "metal", [[4.605, 3.332, -0.25], [4.605, 3.632, -0.25], [4.605, 3.932, -0.25], [4.605, 4.202, -0.25]], [0.04, 0.036, 1.375]);
+  // The front rail turns along the exposed balcony edge and meets the wall on the right.
+  first.row("Front balcony railing post", "metal", [4.625, floorY, -0.27], [0.04, 0.92, 0.04], [0.64, 0, 0], 7);
+  first.row("Front balcony side post", "metal", [4.625, floorY, 0.16], [0.04, 0.92, 0.04], [0, 0, 0.41], 3);
+  for (const offset of [0.14, 0.29, 0.44, 0.59, 0.74, 0.90]) {
+    const height = offset === 0.90 ? 0.04 : 0.018;
+    first.box("Front balcony railing", "metal", [4.62, floorY + offset, -0.27], [3.88, height, 0.04]);
+    first.box("Front balcony left return rail", "metal", [4.62, floorY + offset, -0.23], [0.04, height, 1.28]);
+    first.box("Front balcony right return rail", "metal", [8.46, floorY + offset, -0.23], [0.04, height, 0.15]);
+  }
   first.box("Front balcony fascia", "red", [4.625, 3.08, -0.33], [3.875, 0.22, 0.13]);
   first.box("Upper front right window glass", "glass", [9.25, 4.15, -0.035], [1.75, 1.5, 0.07]);
   first.row("Upper front right window frame", "frame", [9.225, 4.15, -0.055], [0.05, 1.5, 0.11], [0.875, 0, 0], 3);
@@ -29,7 +35,6 @@ RajSee.addFirst = first => {
   casement(first, "Upper courtyard large window", "z", 4.75, 7.75, 9.875, 4.1, 5.95, [0,0.25,0.75,1], [4.1,4.655,5.55,5.95]);
   casement(first, "Upper courtyard small window", "z", 4.75, 6.125, 6.875, 4.42, 5.95, [0,0.25,0.75,1], [4.42,4.879,5.55,5.95]);
   first.wall("Rear bathroom stacked outer wall", "wall", "x", 14.875, [2.025, 4.875], fullHeight, 0.16);
-  first.wall("Small terrace end parapet", "wall", "x", 14.875, [0, 2.025], [floorY, 4.2], 0.16);
 
   // Access to the service terrace.
   first.wall("Study wall with terrace door", "wall", "x", 13.575, [8.5, 11.75], fullHeight, 0.16, [[9.675, 10.575, floorY, 5.45]]);
@@ -39,15 +44,25 @@ RajSee.addFirst = first => {
   first.wall("Servant room terrace wall", "wall", "z", 8.5, [15.875, 18.77], fullHeight, 0.16, [[16, 16.875, floorY, 5.45], [17.15, 18.45, 4.1, 5.75]]);
   first.box("Servant room door to terrace", "door", [8.445, floorY, 16], [0.11, 2.15, 0.875]);
   first.wall("Servant room south wall", "interior", "x", 15.875, [4.875, 8.5], fullHeight, 0.16);
-  first.copies("Lounge railing along opening (approximate)", "rail", [[6.36, 3.61, 7.24], [6.36, 3.91, 7.24], [6.36, 4.2, 7.24]], [0.05, 0.04, 3.135]);
-  first.copies("Lounge railing return (approximate)", "rail", [[4.83, 3.61, 10.35], [4.83, 3.91, 10.35], [4.83, 4.2, 10.35]], [1.555, 0.04, 0.05]);
-  first.copies("Lounge railing post (approximate)", "rail", [[6.35, floorY, 7.24], [6.35, floorY, 8.02], [6.35, floorY, 8.8], [6.35, floorY, 9.58], [6.35, floorY, 10.335]], [0.07, 0.94, 0.07]);
-  first.copies("Lounge railing return post (approximate)", "rail", [[4.875, floorY, 10.34], [5.625, floorY, 10.34]], [0.07, 0.94, 0.07]);
+  // The pale curb in the landing photos follows both open sides of the lounge below.
+  const [courtWall, frontEdge, landingEdge, rearEdge] = loungeVoid;
+  const curbWidth = 0.19, curbHeight = 0.12;
+  first.box("Lounge void side curb", "trim", [landingEdge, floorY, frontEdge], [curbWidth, curbHeight, rearEdge - frontEdge]);
+  first.box("Lounge void rear curb", "trim", [courtWall, floorY, rearEdge], [landingEdge + curbWidth - courtWall, curbHeight, curbWidth]);
+  const railBase = floorY + curbHeight, railX = landingEdge + curbWidth / 2, railZ = rearEdge + curbWidth / 2;
+  first.row("Lounge guard side post", "rail", [railX - 0.028, railBase, frontEdge + 0.03], [0.056, 0.9, 0.056],
+    [0, 0, (railZ - frontEdge - 0.058) / 4], 5);
+  first.row("Lounge guard rear post", "rail", [courtWall + 0.04, railBase, railZ - 0.028], [0.056, 0.9, 0.056],
+    [0.67, 0, 0], 3);
+  for (const offset of [0.14, 0.29, 0.44, 0.59, 0.74, 0.88]) {
+    const section = offset === 0.88 ? 0.048 : 0.021;
+    first.box("Lounge guard side rail", "rail", [railX - section / 2, railBase + offset, frontEdge], [section, section, railZ - section / 2 - frontEdge]);
+    first.box("Lounge guard rear rail", "rail", [courtWall, railBase + offset, railZ - section / 2], [railX - courtWall + section / 2, section, section]);
+  }
   first.wall("Rear solid exterior wall", "wall", "x", 19, [2.025, 4.875], fullHeight, 0.16);
   first.box("Servant terrace window", "glass", [8.465, 4.1, 17.15], [0.07, 1.65, 1.3]);
   first.row("Servant terrace window upright", "frame", [8.44, 4.1, 17.13], [0.11, 1.65, 0.045], [0, 0, 0.65], 3);
   first.copies("Servant terrace window rail", "frame", [[8.44, 4.08, 17.15], [8.44, 5.73, 17.15]], [0.11, 0.045, 1.3]);
-  first.box("First terrace projecting planter", "cream", [-0.4, 3.86, 10.125], [0.32, 0.38, 1.66]);
 
   // Master suite, balcony and side window.
   first.wall("First floor neighbour wall", "wall", "z", 11.75, [0, 13.575], fullHeight, 0.15);
@@ -89,15 +104,67 @@ RajSee.addFirst = first => {
   first.wall("Bedroom 3 service terrace return", "wall", "z", 9.12, [13.575, 15.875], fullHeight, 0.15);
   first.wall("Recess return at service room", "wall", "x", 15.875, [8.5, 9.12], fullHeight, 0.16);
   first.wall("First bathroom dividing wall", "interior", "x", 17.125, [2.025, 4.875], fullHeight, 0.15);
-  first.wall("Service terrace rear parapet", "wall", "x", 16.96, [8.5, 10.79], [floorY, 4.27], 0.14);
-  first.wall("Puja reveal beside lounge opening", "interior", "x", 7.24, [4.82, 6.37], fullHeight, 0.13);
-  first.wall("Terrace parapet", "wall", "z", 0, [10.125, 14.875], [floorY, 4.3], 0.16);
-  first.row("Terrace grille upright", "rail", [1.17, 3.32, 10.1005], [0.037, 1.02, 0.049], [0.45, 0, 0], 9);
-  first.copies("Terrace grille horizontal", "rail", [[1.16, 3.53, 10.1005], [1.16, 3.73, 10.1005], [1.16, 3.93, 10.1005], [1.16, 4.13, 10.1005], [1.16, 4.31, 10.1005]], [3.68, 0.027, 0.049]);
+  first.box("Service terrace rear parapet", "wall", [8.58, floorY, 16.81], [2.21, 0.97, 0.14]);
+  first.wall("Puja reveal beside lounge opening", "interior", "x", 7.24, [4.82, 6.48], fullHeight, 0.13);
+  addTerrace02(first, facade, floorY);
+  // The narrow strip beside the neighbour is guarded up to the clear spiral landing.
+  first.box("Service terrace side parapet", "wall", [11.675, floorY, 13.575], [0.15, 0.97, 3.375]);
+  first.box("Service terrace outer stair return", "wall", [11.325, floorY, 16.80], [0.35, 0.97, 0.15]);
   first.wall("Upper stair enclosure by flight", "interior", "x", 9.15, [8.46, 10.52], fullHeight, 0.15);
   first.box("Upper rear window drip hood", "wall", [8.47, 5.8, 16.02], [0.5, 0.17, 2.61]);
   first.wall("Upper bathroom and dressing rear wall", "interior", "x", 5.375, [8.5, 11.75], fullHeight, 0.15);
   first.wall("Rear upper bedroom face", "wall", "x", 18.77, [4.875, 8.5], fullHeight, 0.16);
   first.wall("Rear upper wall return", "wall", "z", 4.875, [18.77, 19], fullHeight, 0.16);
   first.wall("Rear courtyard corner return", "wall", "x", 10.375, [4.75,4.875], fullHeight, 0.16);
+
+
+  function addTerrace02(terrace, overhead, base) {
+    const front = 10.125, frontPierEnd = 10.36, rearPierStart = 11.54, rearPierEnd = 11.78;
+    const roadEdge = -0.08, insidePier = 0.27, backFace = 0.08, rearEdge = 14.795, guard = 0.98;
+    const beamBase = 6.18;
+    const piers = [[front, frontPierEnd], [rearPierStart, rearPierEnd]];
+    for (const [from, to] of piers) {
+      terrace.box("Terrace 02 opening pier", "wall", [roadEdge, base, from],
+        [insidePier - roadEdge, beamBase - base, to - from]);
+    }
+    // The seat projects inward from the low wall between the two road-facing piers.
+    // The masonry forms a continuous edge, with an open rectangular view over the planter.
+    const bay = rearPierStart - frontPierEnd, seatDepth = 0.47;
+    terrace.box("Terrace 02 seat back wall", "wall", [roadEdge, base, frontPierEnd], [backFace - roadEdge, guard, bay]);
+    terrace.box("Terrace 02 masonry seat", "wall", [backFace, base, frontPierEnd], [seatDepth, 0.38, bay]);
+    terrace.box("Terrace 02 seat cap", "stone", [backFace, base + 0.38, frontPierEnd], [seatDepth, 0.065, bay]);
+    terrace.box("Terrace 02 road parapet", "wall", [roadEdge, base, rearPierEnd], [backFace - roadEdge, guard, rearEdge - rearPierEnd]);
+    terrace.box("Terrace 02 rear parapet", "wall", [roadEdge, base, rearEdge], [2.025 - roadEdge, guard, 0.16]);
+
+    // The projecting cream tray is closed underneath and open at its top.
+    const planter = -0.40, trayDepth = roadEdge - planter, trayHeight = 0.38, rim = 0.06;
+    const trayBase = base + 0.56, trayWidth = rearPierEnd - front;
+    terrace.box("Terrace 02 planter base", "cream", [planter, trayBase, front], [trayDepth, rim, trayWidth]);
+    terrace.box("Terrace 02 planter front", "cream", [planter, trayBase + rim, front], [rim, trayHeight - rim, trayWidth]);
+    terrace.copies("Terrace 02 planter end", "cream",
+      [[planter + rim, trayBase + rim, front], [planter + rim, trayBase + rim, rearPierEnd - rim]],
+      [trayDepth - rim, trayHeight - rim, rim]);
+
+    const courtPostStart = 1.275, courtPostEnd = 1.475, railEnd = 4.67, railDepth = 0.05;
+    const railZ = front + 0.055;
+    terrace.box("Terrace 02 court end wall", "wall", [insidePier, base, front], [courtPostStart - insidePier, guard, 0.16]);
+    terrace.box("Terrace 02 inner guard return", "wall", [railEnd, base, front], [0.16, guard, 10.295 - front]);
+    terrace.row("Terrace 02 guard post", "rail", [courtPostEnd + 0.13, base, railZ], [0.045, guard, railDepth], [0.42, 0, 0], 7);
+    for (const offset of [0.19, 0.38, 0.57, 0.76, 0.96]) {
+      terrace.box("Terrace 02 guard rail", "rail", [courtPostEnd, base + offset, railZ], [railEnd - courtPostEnd, 0.032, railDepth]);
+    }
+
+    // The smaller pergola covers the planter bay. Its bars seat into both beams.
+    const beamWidth = 0.18, clearFront = front + beamWidth, clearRear = rearPierEnd - beamWidth;
+    const houseEdge = 4.83;
+    overhead.box("Terrace 02 planter lintel", "wall", [roadEdge, beamBase, front],
+      [insidePier - roadEdge, 0.52, rearPierEnd - front]);
+    overhead.copies("Terrace 02 pergola beam", "wall",
+      [[insidePier, beamBase, front], [insidePier, beamBase, clearRear]],
+      [houseEdge - insidePier, 0.20, beamWidth]);
+    overhead.box("Terrace 02 pergola wall beam", "wall", [houseEdge - beamWidth, beamBase, clearFront],
+      [beamWidth, 0.20, clearRear - clearFront]);
+    overhead.row("Terrace 02 pergola slat", "rail", [0.45, beamBase + 0.06, clearFront],
+      [0.065, 0.11, clearRear - clearFront], [0.55, 0, 0], 8);
+  }
 };

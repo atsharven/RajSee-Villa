@@ -175,6 +175,59 @@ test("The photographed lobby openings, rear recess and service return stay in pl
   }
 });
 
+test("Terrace 02 has joined masonry and a seat beneath a sky-open grille", () => {
+  const floor = levels.first;
+  const section = viewParts(parts, "first");
+  const at = (name, x, y, z) => parts.some(p => p.name === name && hasPoint(p, x, y, z));
+  const seat = parts.find(p => p.name === "Terrace 02 masonry seat");
+  const cap = parts.find(p => p.name === "Terrace 02 seat cap");
+  const face = parts.find(p => p.name === "Terrace 02 seat back wall");
+  const piers = parts.filter(p => p.name === "Terrace 02 opening pier");
+  assert.equal(piers.length, 2);
+  assert.ok(near(end(piers[0], 2), face.p[2]) && near(end(face, 2), piers[1].p[2]), "parapet meets both piers");
+  assert.ok(near(end(face, 0), seat.p[0]), "seat meets back wall");
+  assert.ok(near(seat.p[1], floor) && near(end(seat, 1), cap.p[1]));
+  assert.ok(section.includes(cap) && section.includes(face), "seat and back wall visible in the first-floor cut");
+  assert.ok(at("Terrace 02 planter base", -0.23, floor + 0.59, 10.94));
+  assert.ok(!parts.some(p => p.name.includes("planter") && hasPoint(p, -0.23, floor + 0.8, 10.94)),
+    "planter trough open above its base");
+  assert.ok(!parts.some(p => p.name.startsWith("Terrace 02") && hasPoint(p, 0, 5.04, 10.94)),
+    "side opening remains above the low wall");
+  assert.ok(!parts.some(p => p.deck && hasPoint(p, 1.9, levels.roof - 0.05, 10.9)),
+    "small pergola remains sky-open");
+
+  const [frontBeam, rearBeam] = parts.filter(p => p.name === "Terrace 02 pergola beam");
+  const slats = parts.filter(p => p.name === "Terrace 02 pergola slat");
+  assert.ok(slats.length > 1 && slats.every(p =>
+    near(end(frontBeam, 2), p.p[2]) && near(end(p, 2), rearBeam.p[2])), "both ends of the grille bars meet the beams");
+  assert.ok(at("Terrace 02 court end wall", 0.75, floor + 0.4, 10.19));
+  const courtPost = parts.find(p => p.name === "Court pergola support");
+  const guardRails = parts.filter(p => p.name === "Terrace 02 guard rail");
+  const returnWall = parts.find(p => p.name === "Terrace 02 inner guard return");
+  const corner = parts.find(p => p.name === "Rear courtyard corner return");
+  assert.ok(guardRails.length > 1 && guardRails.every(p =>
+    near(p.p[0], end(courtPost, 0)) && near(end(p, 0), returnWall.p[0])), "guard ends meet solid supports");
+  assert.ok(near(end(returnWall, 2), corner.p[2]), "return meets Bedroom 3 corner");
+});
+
+test("The lounge curb supports its railing and the service parapet leaves the spiral landing clear", () => {
+  const byName = name => parts.find(p => p.name === name);
+  for (const side of ["side", "rear"]) {
+    const curb = byName("Lounge void " + side + " curb");
+    const posts = parts.filter(p => p.name === "Lounge guard " + side + " post");
+    assert.ok(posts.length > 0 && posts.every(p => {
+      const [x, , z] = solids.center(p);
+      return near(p.p[1], end(curb, 1)) && hasPoint(curb, x, p.p[1], z);
+    }));
+  }
+  const landing = byName("Rear stair landing");
+  const guards = parts.filter(p => /^Service terrace .*parapet$|^Service terrace outer stair return$/.test(p.name));
+  assert.equal(guards.length, 3);
+  assert.ok(guards.every(p => !overlaps({ ...landing, p: [landing.p[0], levels.first, landing.p[2]] }, p)));
+  assert.ok(near(end(byName("Service terrace rear parapet"), 0), landing.p[0]));
+  assert.ok(near(end(landing, 0), byName("Service terrace outer stair return").p[0]));
+});
+
 test("Finish studies override known surfaces and leave the base palette and geometry alone", () => {
   for (const [id, choice] of Object.entries(finishes.choices)) {
     const study = finishes.palette(id);
