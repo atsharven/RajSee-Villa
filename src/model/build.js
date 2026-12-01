@@ -38,7 +38,7 @@ RajSee.builder = (() => {
   }
 
   // Reuse the photographed window divisions on the two storeys.
-  function casement(level, name, axis, centre, start, end, sill, head, mullions, rails) {
+  function casement(level, name, axis, centre, start, end, sill, head, mullions, rails, sashes = []) {
     function bar(label, material, lo, hi, bottom, top, depth) {
       if (axis === "x") level.box(label, material, [lo,bottom,centre-depth/2], [hi-lo,top-bottom,depth]);
       else level.box(label, material, [centre-depth/2,bottom,lo], [depth,top-bottom,hi-lo]);
@@ -49,6 +49,14 @@ RajSee.builder = (() => {
       bar(name+" mullion", "frame", x-0.023,x+0.023,sill,head,0.11);
     }
     for (const y of rails) bar(name+" rail", "frame", start,end,y-0.022,y+0.022,0.12);
+    // Operable lights carry their own sash inside the structural mullions and rails.
+    for (const [column, row] of sashes) {
+      const x0 = start + mullions[column]*(end-start) + 0.023, x1 = start + mullions[column+1]*(end-start) - 0.023;
+      const y0 = rails[row] + 0.022, y1 = rails[row+1] - 0.022, inset = 0.045;
+      for (const [lo,bottom,hi,top] of subtract([x0,y0,x1,y1], [x0+inset,y0+inset,x1-inset,y1-inset])) {
+        bar(name+" sash", "frame", lo,hi,bottom,top,0.095);
+      }
+    }
   }
 
   // Trim a deck at a stairwell, an open edge or a previously laid slab.

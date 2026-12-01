@@ -40,7 +40,7 @@ RajSee.addGround = ground => {
   ground.wall("Ground toilet 1 partition", "interior", "x", 14.875, [2.025, 4.75], fullHeight, 0.11, [[3, 3.875, 0, 2.15]]);
   ground.wall("Ground guest WC front wall", "interior", "x", 5.5, [8.375, 11.75], fullHeight, 0.11);
   ground.wall("Courtyard back wall", "wall", "z", 4.75, [5.5, 10.375], fullHeight, 0.16, [[6, 6.925, 0, 2.35], [7.675, 9.875, 0.15, 2.45]]);
-  casement(ground, "Ground courtyard large window", "z", 4.75, 7.675, 9.875, 0.15, 2.45, [0,0.25,0.75,1], [0.15,0.84,2.05,2.45]);
+  casement(ground, "Ground courtyard large window", "z", 4.75, 7.675, 9.875, 0.15, 2.45, [0,0.25,0.75,1], [0.15,0.84,2.05,2.45], [[0,1],[2,1]]);
   ground.box("Ground courtyard side door", "door", [4.69, 0, 6], [0.12, 2.1, 0.925]);
   ground.box("Courtyard door upper glass glazing", "glass", [4.715, 2.1, 6], [0.07, 0.25, 0.925]);
   ground.wall("Kitchen stair enclosure (approximate)", "interior", "x", 10.375, [8.375, 11.75], fullHeight, 0.11);
@@ -73,7 +73,20 @@ RajSee.addGround = ground => {
   ground.box("Court approach step", "trim", [0.86, -0.4, 5.5], [0.32, 0.26, 1.19]);
 
   // Lobby and rooms along the stair.
-  ground.wall("Lobby wall by WC, small room, stair and kitchen", "interior", "z", 8.375, [5.5, 15.375], fullHeight, 0.15, [[5.97, 6.83, 0, 2.12], [7.56, 8.43, 0, 2.12], [9.23, 10.21, 0, 2.7], [10.53, 11.48, 0, 2.14], [11.82, 12.66, 0.84, 2.03]]);
+  const wcDoor = [5.97, 6.83, 0, 2.12], smallRoomDoor = [7.56, 8.43, 0, 2.12], kitchenDoor = [10.53, 11.48, 0, 2.14];
+  ground.wall("Lobby wall by WC, small room, stair and kitchen", "interior", "z", 8.375, [5.5, 15.375], fullHeight, 0.15,
+    [wcDoor, smallRoomDoor, [9.23, 10.21, 0, 2.7], kitchenDoor, [11.82, 12.66, 0.84, 2.03]]);
+  // November shows the two short-room doors closed. The kitchen photo shows its door open into the room.
+  for (const [name, opening] of [["Guest WC",wcDoor], ["Small room",smallRoomDoor], ["Kitchen",kitchenDoor]]) {
+    const [front, rear, , head] = opening, jamb = 0.045, width = rear - front - 2*jamb;
+    ground.copies(name + " lobby jamb", "frame", [[8.30,0,front], [8.30,0,rear-jamb]], [0.15,head,jamb]);
+    ground.box(name + " lobby lintel", "frame", [8.30,head-jamb,front+jamb], [0.15,jamb,width]);
+    if (opening === kitchenDoor) {
+      ground.box("Open kitchen lobby door", "door", [8.42,0,front+jamb], [width,head-jamb,0.04]);
+    } else {
+      ground.box(name + " lobby door", "door", [8.355,0,front+jamb], [0.04,head-jamb,width]);
+    }
+  }
   ground.wall("Small room front wall", "interior", "x", 7.17, [8.375, 10.36], fullHeight, 0.15);
   ground.wall("WC wall and under-stair store door", "interior", "x", 7.17, [10.36, 11.75], fullHeight, 0.15, [[10.71, 11.46, 0, 1.91]]);
   ground.wall("Small room rear and inner stair enclosure", "interior", "x", 9.14, [8.375, 10.54], fullHeight, 0.15);

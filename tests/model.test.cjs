@@ -258,8 +258,43 @@ test("Exterior window heads fit below their hoods, including when the hood is in
   assert.ok(parts.filter(p => /^Upper front right window/.test(p.name)).every(p => p.p[1] >= end(sill,1)-1e-5));
 });
 
+test("The master side bay has three rows of staggered lights and a glazed corner return", () => {
+  const glass = parts.filter(p => p.name === "Master side ribbon window glass");
+  const returns = parts.filter(p => p.name === "Master bay return glass");
+  assert.equal(glass.length,7);
+  assert.equal(returns.length,3);
+  // From the bedroom the framed lights are at the rear, centre and rear respectively.
+  for (const [y,count,framedZ] of [[4.03,2,4.7],[4.56,3,4.0],[5.07,2,4.7]]) {
+    const row = glass.filter(p => p.p[1] < y && end(p,1) > y).sort((a,b) => a.p[2]-b.p[2]);
+    assert.equal(row.length,count);
+    assert.ok(framedZ > row[1].p[2] && framedZ < end(row[1],2));
+    assert.ok(row[1].p[1] > row[0].p[1], "sash around the openable light");
+    const turn = returns.find(p => p.p[1] < y && end(p,1) > y);
+    assert.ok(turn && turn.s[0] > turn.s[2] && turn.p[0] >= end(row[0],0));
+    assert.ok(row.every(p => end(p,0) < 1.175), "bay projects beyond the main wall");
+    assert.ok(!parts.some(p => p.material === "wall" && hasPoint(p,1.25,y,4)), "bay open to the room");
+  }
+  const sill = parts.find(p => p.name === "Master bay interior sill");
+  assert.ok(sill && sill.p[0] <= glass[0].p[0] && end(sill,0) > 1.325);
+});
+
+test("Photographed interior openings and the sink stay clear", () => {
+  const at = (name,x,y,z) => parts.some(p => p.name === name && hasPoint(p,x,y,z));
+  assert.equal(parts.filter(p => p.name === "Upper courtyard small window mullion").length,3);
+  assert.equal(parts.filter(p => p.name === "Upper courtyard small window rail").length,3);
+  assert.ok(at("Master balcony casement divider",5.21,4.5,1.125));
+  for (const y of [3.63,5.46]) assert.ok(!parts.some(p => p.material === "frame" && hasPoint(p,5.21,y,1.125)));
+  assert.ok(at("Master bedroom floor",4,3.26,3) && !at("Master bedroom floor",7,3.26,8));
+  assert.ok(at("Guest WC lobby door",8.375,1.4,6.4) && at("Small room lobby door",8.375,1.4,7.9));
+  assert.ok(at("Open kitchen lobby door",8.85,1.4,10.59) && !at("Open kitchen lobby door",8.40,1.4,11.0));
+  assert.ok(at("Kitchen sink bowl bottom",11.4,.68,14.7));
+  for (const y of [.72,.81,.85,.86]) assert.ok(!parts.some(p => hasPoint(p,11.4,y,14.7)), "sink filled at "+y);
+});
+
 test("Missing front tiles leave a continuous lintel and front boundary", () => {
   assert.ok(!parts.some(p => /relief|unfinished brickwork/i.test(p.name)));
+  const bedroom = {p:[1.325,levels.first,1.20], s:[7.12,3.00,4.095]};
+  assert.ok(parts.filter(p => p.name.startsWith("Front stone")).every(p => !overlaps(bedroom,p)), "front stone visible inside master bedroom");
   const front = parts.filter(p => p.name === "Front compound wall");
   assert.equal(front.length,1);
   for (const y of [0,.45,1.18]) assert.ok(hasPoint(front[0],8,y,-5.04));

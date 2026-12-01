@@ -26,7 +26,7 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("First bathroom inner partition", "interior", "z", 4.875, [14.955, 18.69], fullHeight, 0.11, [[15.25, 16.075, floorY, 5.45], [17.3, 18.125, floorY, 5.45]]);
   first.wall("Upper courtyard back wall", "wall", "z", 4.75, [5.375, 10.375], fullHeight, 0.16, [[6.00, 6.88, 4.70, 5.95], [7.75, 9.875, 4.1, 5.95]]);
   casement(first, "Upper courtyard large window", "z", 4.75, 7.75, 9.875, 4.1, 5.95, [0,0.25,0.75,1], [4.1,4.655,5.55,5.95]);
-  casement(first, "Upper courtyard small window", "z", 4.75, 6.00, 6.88, 4.70, 5.95, [0,0.64,1], [4.70,5.50,5.95]);
+  casement(first, "Upper courtyard small window", "z", 4.75, 6.00, 6.88, 4.70, 5.95, [0,0.64,1], [4.70,5.50,5.95], [[0,0]]);
   first.wall("Rear bathroom stacked outer wall", "wall", "x", 14.875, [2.025, 4.875], fullHeight, 0.16);
 
   // Access to the service terrace.
