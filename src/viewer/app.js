@@ -21,16 +21,12 @@
   };
   let sceneDirty = true;
   let yaw, pitch, fitAngle, zoom, renderer;
-  let frame = 0, projection, pick;
+  let projection, pick;
   const clearHint = RajSee.bindInspect(canvas, (x,y) => projection && pick?.(...projection.ray(x,y)));
+  const redraw = RajSee.bindViewport(canvas, draw);
 
-  function redraw() {
-    if (!frame && renderer) frame = requestAnimationFrame(draw);
-  }
-
-  function draw() {
-    frame = 0;
-    if (!renderer || !canvas.clientWidth || !canvas.clientHeight) return;
+  function draw(width, height) {
+    if (!renderer) return;
     if (sceneDirty) {
       const parts = viewParts(model.parts, controls.view, boundary.checked);
       renderer.setParts(parts);
@@ -39,7 +35,6 @@
     }
     projection = renderer.draw(yaw, pitch, zoom, fitAngle);
     if (!projection) return;
-    const width = canvas.clientWidth, height = canvas.clientHeight;
     scaleLine.style.width = 2 * projection.scale + "px";
     roomLabels.draw(projection.project,width,height);
   }
@@ -151,6 +146,5 @@
     syncRenderer();
   });
   canvas.addEventListener("webglcontextrestored", initialize);
-  new ResizeObserver(redraw).observe(canvas);
   initialize();
 })();

@@ -16,6 +16,23 @@ RajSee.controls = (() => {
   return { floors, boundary, labels, get view() { return view; } };
 })();
 
+// Coalesce input and resize events. A hidden canvas has no drawable area.
+RajSee.bindViewport = (canvas, draw) => {
+  let pending = false;
+  function redraw() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      if (width && height) draw(width, height);
+    });
+  }
+  if (typeof ResizeObserver === "function") new ResizeObserver(redraw).observe(canvas);
+  else window.addEventListener("resize", redraw);
+  return redraw;
+};
+
 RajSee.roomLabels = layer => {
   let labels = [];
   function update(view) {
