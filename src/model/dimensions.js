@@ -166,7 +166,9 @@ globalThis.RajSee = { dimensions: {
     "posts": 13
   },
   "frontTower": {
-    "rise": 2.7
+    "rise": 2.7,
+    "width": 0.675,
+    "projection": 0.65
   },
   "frontStone": {
     "bottom": 5.95,

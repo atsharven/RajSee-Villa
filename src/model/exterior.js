@@ -3,6 +3,8 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   const { levels: L } = RajSee.data;
   const { roofHead: head, roofParapet, yard: gardenDimensions, boundary: walls } = RajSee.dimensions;
   const { roofGuard, frontTower, rearRail, frontStone, neighbourWall } = RajSee.dimensions;
+  const { innerX, noseZ, rightWallX, frontWallZ } = RajSee.data.frontCorner;
+  const footprint = [innerX, noseZ, rightWallX, frontWallZ];
   const { deckBuilder } = RajSee.builder;
 
   const headTop = L.roof + head.clearHeight, platformBase = headTop + head.slabThickness;
@@ -20,7 +22,6 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   const parapetEdges = [
     ["z", 8.5, 0, 0.66, frontTop],
     ["x", 0, 8.5, 9.75, frontTop],
-    ["x", 0, 11.125, 11.15, frontTop],
     ["z", 11.75, 1.25, 13.575, parapetTop],
     ["x", 13.575, 9.12, 11.75, parapetTop],
     ["z", 9.12, 13.575, 15.875, parapetTop],
@@ -40,8 +41,9 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   for (const [axis, centre, start, end, top] of parapetEdges) {
     roofHead.wall("Roof parapet", "parapet", axis, centre, [start,end], [L.roof,top], 0.14);
   }
-  roofHead.row("Front roof guard rail", "metal", [9.75,L.roof + 0.09,-0.02], [1.375,0.035,0.04], [0,(roofGuard.height - 0.125) / (roofGuard.railCount - 1),0], roofGuard.railCount);
-  roofHead.row("Front roof guard post", "metal", [9.75,L.roof,-0.025], [0.035,roofGuard.height,0.05], [0.335,0,0], 5);
+  const guardSpan = innerX - 9.75;
+  roofHead.row("Front roof guard rail", "metal", [9.75,L.roof + 0.09,-0.02], [guardSpan,0.035,0.04], [0,(roofGuard.height - 0.125) / (roofGuard.railCount - 1),0], roofGuard.railCount);
+  roofHead.row("Front roof guard post", "metal", [9.75,L.roof,-0.025], [0.035,roofGuard.height,0.05], [(guardSpan - 0.035) / 4,0,0], 5);
 
   // Exterior projections and grilles.
   // The master wall steps forward from the ground-floor hall. Stone stops at each exterior face.
@@ -50,8 +52,12 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   facade.box("Front stone pier return", "cream", [1.125, L.groundCeiling, 1.05], [0.05, L.deckThickness, 0.12]);
   facade.box("Front stone surround top", "cream", [1.125, frontStone.bottom, 0.66], [7.375, frontStone.top - frontStone.bottom, 1.05 - 0.66]);
   facade.box("Front stone roof return", "cream", [1.125, L.roof, 1.05], [7.375, frontStone.top - L.roof, 0.25]);
-  facade.box("Front tower red accent", "red", [11.5, 0, -0.14], [0.25, L.roof + frontTower.rise, 0.06]);
-  facade.box("Front tower above roof", "wall", [11.15, L.roof, -0.08], [0.67, frontTower.rise, 1.33]);
+  // The street-facing end is red paint on the same masonry that forms the window reveal.
+  const towerBase = -0.46;
+  facade.box("Projecting right front wall", "wall", [innerX, towerBase, noseZ],
+    [frontTower.width, L.roof + frontTower.rise - towerBase, frontTower.projection], { frontPaint: "red" });
+  facade.box("Front tower above roof", "wall", [innerX, L.roof, frontWallZ],
+    [frontTower.width, frontTower.rise, 1.25 - frontWallZ]);
   facade.box("Court pergola side beam", "wall", [1.225, L.roof - 0.23, 5.455], [0.25, 0.22, 4.67]);
   facade.box("Court pergola support", "wall", [1.275, L.first, 10.075], [0.2, L.roof - 0.23 - L.first, 0.175]);
   facade.box("Courtyard canopy red fascia", "red", [1.1, L.roof - 0.26, 5.455], [0.125, 0.18, 4.67]);
@@ -71,9 +77,10 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   // Site, approaches and raised garden.
   site.box("Paved side driveway", "paving", [-2.1, -0.45, -4.9725], [2.25, 0.08, 25.7725]);
   site.box("Garden boundary path", "paving", [0.9, -0.13, -5.00437], [10.95, 0.06, 0.41437]);
-  site.box("Garden right side path", "paving", [11.35, -0.13, -4.59], [0.65, 0.06, 4.19]);
+  const sidePath = deckBuilder(site, -0.07, [footprint]);
+  sidePath("Garden right side path", "paving", [[11.35, -4.59, 12, -0.4]], 0.06);
   site.box("Garden side retaining curb", "trim", [1.13, -0.39, -4.63], [0.16, 0.36, 3.13]);
-  site.box("Front garden apron curb", "trim", [2.31, -0.37, -0.46], [9.2, 0.38, 0.13]);
+  site.box("Front garden apron curb", "trim", [2.31, -0.37, -0.46], [innerX - 2.31, 0.38, 0.13]);
   site.box("Front entrance steps", "trim", [0.25, -0.4, -0.42], [0.31, 0.13, 1.77]);
   site.box("Front entrance steps", "trim", [0.56, -0.4, -0.42], [0.31, 0.26, 1.77]);
   site.box("Front entrance steps", "trim", [0.87, -0.4, -0.42], [0.31, 0.39, 1.77]);
@@ -81,12 +88,12 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   site.box("Side road approach paving", "paving", [-0.02, -0.43, 1.35], [1.16, 0.07, 9.02]);
   site.box("Rear side paving", "paving", [0.05, -0.43, 14.9], [1.96, 0.08, 5.49]);
   site.box("Site soil", "earth", [-2.25,-0.6,-5.1], [14.5,0.14,26.1]);
-  const paving = deckBuilder(site, 0, groundPlan);
+  const paving = deckBuilder(site, 0, [...groundPlan, footprint]);
   paving("Front paved apron", "paving", [[1.18,-0.4,11.74,1.25]], 0.38);
   const yard = deckBuilder(site, -0.07, groundPlan);
   yard("Rear service paving", "paving", [[8.38,15.38,11.88,19.16]], 0.18);
   // The raised bed turns into the apron on a quarter circle.
-  const garden = deckBuilder(site, -0.09);
+  const garden = deckBuilder(site, -0.09, [footprint]);
   garden("Garden soil", "earth", [[1.29,-4.58,11.35,-1.53]] ,0.34);
   for (let i = 0; i < 13; i++) {
     const a = (i + 0.5) * Math.PI / 26;

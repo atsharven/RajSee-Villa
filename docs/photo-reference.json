@@ -111,7 +111,7 @@
     },
     "frontBathroom": {
       "basis": "model estimate",
-      "definition": "Upper front-right opening including frame. Gap runs from head to canopy underside; projection from exterior wall face.",
+      "definition": "Upper front-right opening including frame. Gap runs from head to canopy underside; projection from exterior wall face. The right window jamb, sill and canopy terminate at the inside face of the projecting tower wall, per owner confirmation.",
       "values": {
         "width": 1.75,
         "sillAboveFirst": 0.78,
@@ -122,7 +122,10 @@
       "referenceViews": [
         "Front from Road.jpg",
         "IMG-20260226-WA0050.jpg",
-        "IMG20261103114837.jpg"
+        "IMG20261103114837.jpg",
+        "IMG20261026170030.jpg",
+        "IMG20261103114234.jpg",
+        "IMG20260910161540.jpg"
       ],
       "evidenceLimit": "The red canopy clears the glazing. Exterior estimates of glass-to-surround width differ from oblique and interior readings. Measure both widths on the same elevation before resizing."
     },
@@ -547,16 +550,21 @@
     },
     "frontTower": {
       "basis": "model estimate",
-      "definition": "Roof slab to tower top. Street and garden views place the tower noticeably above the stone portal. Camera fits in findings.md give conflicting rises of about 1.4 to 2.7 m depending on scale. The higher working estimate needs a roof measurement.",
+      "definition": "Roof slab to tower top. Street and garden views place the tower noticeably above the stone portal. Camera fits in findings.md give conflicting rises of about 1.4 to 2.7 m depending on scale. The higher working estimate needs a roof measurement. Width runs across the front end of the projecting right wall. Projection runs from the bathroom facade plane towards the street to the red end face.",
       "values": {
-        "rise": 2.7
+        "rise": 2.7,
+        "width": 0.675,
+        "projection": 0.65
       },
       "referenceViews": [
         "Iphone Front.jpeg",
         "IMG-20260226-WA0089.jpg",
         "IMG20261026170030.jpg",
-        "IMG20261103114234.jpg"
-      ]
+        "IMG20261103114234.jpg",
+        "Front from Road.jpg",
+        "IMG20260910161540.jpg"
+      ],
+      "evidenceLimit": "Owner confirms that the blue wall projects past the window surround and has a red front face. Width and projection are working estimates. The photographs do not establish recess depth."
     },
     "frontStone": {
       "basis": "photo estimate",
@@ -623,7 +631,8 @@
         "hallOpening",
         "rightDoor",
         "frontStone",
-        "roofGuard"
+        "roofGuard",
+        "frontTower"
       ],
       "area": "front exterior",
       "derivedFrom": "IMG20260910161540.jpg",
@@ -631,7 +640,8 @@
         "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain.",
         "frontStone": "The upper and lower stone edges are visible at the right end. This crop shares the full September exposure. Its altered framing matters for a camera fit.",
         "rightDoor": "The leaf fills roughly three quarters of the opening height. The model retains a 1.95 m estimated leaf and allows 0.60 m for the transom.",
-        "roofGuard": "Several horizontal rails are visible to the right of the stone band. Comparison with the ground-floor opening involves different depth planes."
+        "roofGuard": "Several horizontal rails are visible to the right of the stone band. Comparison with the ground-floor opening involves different depth planes.",
+        "frontTower": "Blue wall return beside the upper bathroom opening, with red on its street-facing end. The owner confirms the sill and canopy meet this return."
       }
     },
     "Hall Back.jpg": {
@@ -2581,7 +2591,7 @@
           }
         }
       },
-      "visible": "Open side of small projecting surround and separate vented bay are visible. Low boundary foreground with railing.",
+      "visible": "The maroon window surround ends against the projecting right wall. A red street-facing edge and an inset vented window bay are visible. Low boundary with railing in the foreground.",
       "interpretedView": "Front road facing balcony and upper right window",
       "assumptionsAndLimits": "Front from Road.jpg reproduces the upper-left crop of this exposure. Treat both files as one viewpoint.",
       "dimensionRefs": [
@@ -2591,7 +2601,8 @@
         "rightDoor",
         "balcony",
         "frontStone",
-        "roofGuard"
+        "roofGuard",
+        "frontTower"
       ],
       "visibleStamp": "Ajmer | 2026.09.10 16:15",
       "area": "front exterior",
@@ -2601,7 +2612,8 @@
         "frontStone": "Full September frame shows the band and pier in the same elevation. The owner identifies the stepped patch above the balcony as missing tiles.",
         "rightDoor": "The leaf fills roughly three quarters of the opening height. The model retains a 1.95 m estimated leaf and allows 0.60 m for the transom.",
         "balcony": "In the front elevation the fascia face is roughly half the height of the guard. The left return is also visible from the garden.",
-        "roofGuard": "Several horizontal rails are visible to the right of the stone band. Comparison with the ground-floor opening involves different depth planes."
+        "roofGuard": "Several horizontal rails are visible to the right of the stone band. Comparison with the ground-floor opening involves different depth planes.",
+        "frontTower": "Blue wall return beside the upper bathroom opening, with red on its street-facing end. The owner confirms the sill and canopy meet this return."
       }
     },
     "IMG20260910161543.jpg": {
@@ -3403,13 +3415,15 @@
       "dimensionRefs": [
         "boundary",
         "neighbourWall",
-        "frontTower"
+        "frontTower",
+        "frontBathroom"
       ],
       "visibleStamp": "Ajmer | 2026.10.26 17:00",
       "area": "front boundary",
       "dimensionEvidence": {
         "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height.",
-        "neighbourWall": "The wider street elevation places the neighbouring house behind the garden wall. Its visible roofline is below the top of the villa tower."
+        "neighbourWall": "The wider street elevation places the neighbouring house behind the garden wall. Its visible roofline is below the top of the villa tower.",
+        "frontTower": "Blue wall return beside the upper bathroom opening, with red on its street-facing end. The owner confirms the sill and canopy meet this return."
       }
     },
     "IMG20261026170036.jpg": {
@@ -3806,7 +3820,8 @@
       "dimensionEvidence": {
         "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain.",
         "frontStone": "Oblique garden view shows the band underside above the master glazing and the right end below the red tower. Part of the top edge leaves the frame.",
-        "neighbourWall": "The stepped masonry beside the garden and the neighbouring structure behind it occupy different depth planes. Their separation cannot be measured here."
+        "neighbourWall": "The stepped masonry beside the garden and the neighbouring structure behind it occupy different depth planes. Their separation cannot be measured here.",
+        "frontTower": "Blue wall return beside the upper bathroom opening, with red on its street-facing end. The owner confirms the sill and canopy meet this return."
       }
     },
     "IMG20261103114247.jpg": {

@@ -10,7 +10,7 @@ RajSee.addGround = ground => {
   const entryLeft = 1.79, entryRight = entryLeft + hallOpening.width, entryHead = hallOpening.height;
   const doorLeft = entryRight - hallOpening.doorFrameWidth, doorHead = 2.1336, sideEnd = entryLeft + 1.07;
   ground.wall("Front hall wall", "wall", "x", 1.25, [1.25, 6.325], fullHeight, 0.16, [[entryLeft, entryRight, 0, entryHead]]);
-  ground.wall("Front drawing wall", "wall", "x", 0, [6.325, 11.75], fullHeight, 0.16, [[9.3, 11.05, 0, rightDoor.openingHeight]]);
+  ground.wall("Front drawing wall", "wall", "x", 0, [6.325, RajSee.data.frontCorner.rightWallX], fullHeight, 0.16, [[9.3, 11.05, 0, rightDoor.openingHeight]]);
   ground.wall("Front step in wall", "wall", "z", 6.325, [0, 1.25], fullHeight, 0.16);
   const bedroomWindowEnd = 14.875 - 0.08 - bedroomSide.cornerGap;
   const bedroomWindowStart = bedroomWindowEnd - bedroomSide.width;
@@ -57,7 +57,7 @@ RajSee.addGround = ground => {
   ground.box("Dining narrow corner light glazing", "glass", [1.228, 0, 1.34], [0.044, 2.54, 0.38]);
   ground.copies("Dining narrow corner light jamb or mullion", "frame", [[1.1985, 0, 1.314], [1.1985, 0, 1.694]], [0.103, 2.54, 0.052]);
   ground.copies("Dining narrow corner light crossbar", "frame", [[1.1985, 0.001, 1.34], [1.1985, 2.078, 1.34], [1.1985, 2.495, 1.34]], [0.103, 0.044, 0.38]);
-  ground.wall("Neighbour side wall", "wall", "z", 11.75, [0, 16.95], fullHeight, 0.15);
+  ground.wall("Neighbour side wall", "wall", "z", 11.75, [0.08, 16.95], fullHeight, 0.15);
   ground.wall("Hall to entry lobby wall", "interior", "x", 5.5, [4.75, 8.375], fullHeight, 0.15, [[4.93, 5.95, 0, 2.19], [6.77, 7.7, 0, 2.19]]);
   ground.box("Dining soffit", "ceiling", [1.325, hallCeilings.dining, 1.33], [5, ceilingY - hallCeilings.dining, 4.095], { overhead: true });
   ground.box("Drawing soffit", "ceiling", [6.405, hallCeilings.drawing, 0.08], [5.27, ceilingY - hallCeilings.drawing, 1.25], { overhead: true });

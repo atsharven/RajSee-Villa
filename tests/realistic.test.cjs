@@ -144,6 +144,23 @@ test("A baked box maps every corner to its corresponding atlas edge", () => {
   });
 });
 
+test("The right front wall has a red street face and a blue window return in both viewers", () => {
+  require("../src/viewer/inspect.js");
+  const wall = parts.find(p => p.name === "Projecting right front wall");
+  const [x,,z] = wall.p;
+  const geometry = mesh.build([wall], surfaces.keys, mesh.layout([wall]), { interior: [], paintRuns: {} });
+  const {vertices} = geometry;
+  for (let i = 0; i < vertices.length; i += mesh.stride) {
+    const material = surfaces.keys[vertices[i + 6]];
+    assert.equal(material, vertices[i + 5] === -1 ? "red" : "wall");
+  }
+  for (const display of [[{ part: wall }], geometry.displayed]) {
+    const pick = RajSee.makePicker(display);
+    assert.equal(pick([x + wall.s[0]/2, 5, z - 1], [0,0,1]).material, "red");
+    assert.equal(pick([x - 1, 5, z + wall.s[2]/2], [1,0,0]).material, "wall");
+  }
+});
+
 test("The photo-linked cameras and texture pack resolve offline", () => {
   for (const {photo} of Object.values(scene.cameras)) {
     if (photo) assert.ok(existsSync(path.join(__dirname,"../assets/Photos Ansal A 60",photo)),photo);

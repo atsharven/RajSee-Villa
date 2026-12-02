@@ -1,6 +1,6 @@
 # Findings
 
-**Implementation status, 2 December 2026.** Section 10 records the recheck and edits in the active checkout on `AAA_v6` (starting at `f186162`). Sections 1 to 9 reproduce the incoming audit and its proposed values. Use section 10 for current dispositions.
+**Implementation status, 2 December 2026.** Section 10 records the recheck and edits in the active checkout on `AAA_v6` (starting at `f186162`). Sections 1 to 9 reproduce the incoming audit and its proposed values. Use sections 10 and 11 for current dispositions.
 
 
 This file is the one findings log for the villa model, the photo reference and the realistic view. Add new findings here instead of creating new report files.
@@ -601,3 +601,9 @@ def load(value):
 - **C-05 to C-07.** The browser checks geometry placement, size, rotation and material against the lightmap. Editing a malformed saved palette starts with a clean surface map. Export writes the generated bounds to `docs/geometry-index.json` alongside the browser dimensions. It no longer rewrites the hand-edited photo register.
 - **C-08 to C-10.** Pull requests run the fast suite. Main pushes, weekly jobs and manual runs also verify a full bake. The extractor handles tuple-valued camera tags and string GPS methods. The optional texture packer accepts HTTPS sources and checks redirect schemes.
 - **Local checks.** Export produced 952 solids. All 32 Node tests passed, including the byte-for-byte GLB check. A second full bake reproduced the daylight map. Re-extracting all 167 images reproduced their registered file and EXIF fields. Chrome with software WebGL rendered the street, garden and right-front views and all three floor cuts from the offline page. A forced fifth-program startup failure released all five programs and Retry rendered successfully. A separate setup failure recovered without duplicating the palettes. Orbit, zoom, small resize and saving over a malformed finish entry were exercised in the browser. No physical phone, hardware GPU or hosted CI run was verified in this pass.
+
+## 11. Owner correction to F-05, 2 December 2026
+
+The sill and canopy of the upper front bathroom window meet the blue side of a projecting wall on their right. The street-facing end of the same wall is painted red. This owner clarification resolves the junction left open in sections 3 and 10. The original September road frame and November garden photograph support the distinction between the two faces.
+
+The shared model now uses one projecting masonry solid with a face-specific finish. The jamb, sill, canopy and roof guard meet its inner face. The front door retains its clearance. The estimated wall projection is 0.65 m from the bathroom facade, compared with 0.35 m for the canopy. Reference values are in `dimensions.frontTower` and `dimensions.frontBathroom`. The tower recess depth remains unknown.

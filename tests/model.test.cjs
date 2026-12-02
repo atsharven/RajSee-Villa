@@ -45,6 +45,11 @@ test("The whole villa and GLB contain every solid with its source transform and 
       assert.equal(node.name,p.name);
       assert.deepEqual(Object.keys(primitive.attributes),["POSITION","NORMAL"]);
       assert.equal(doc.materials[primitive.material].name,p.material);
+      const primitives = doc.meshes[node.mesh].primitives;
+      if (p.frontPaint) {
+        assert.equal(doc.materials[primitives[1].material].name, p.frontPaint);
+        assert.deepEqual(primitives.map(q => doc.accessors[q.indices].count), [30,6]);
+      } else assert.equal(primitives.length, 1);
       assert.ok(node.scale.every((v,k)=>near(v,p.s[k])));
       assert.ok(node.translation.every((v,k)=>near(v,p.p[k]+p.s[k]/2)));
       assert.ok((node.rotation || [0,0,0,1]).every((v,k)=>near(v,solids.rotation(p)[k])));
@@ -175,7 +180,7 @@ test("The photographed lobby openings, rear recess and service return stay in pl
   assert.ok(neighbour.every(p => end(p, 1) < levels.roof && p.p[0] - rightFace >= 0.4));
   const top = name => Math.max(...parts.filter(p => p.name === name).map(p => end(p, 1)));
   assert.ok(top("Roof parapet") < top("Front stone surround top"));
-  assert.ok(top("Front stone surround top") < top("Front tower red accent"));
+  assert.ok(top("Front stone surround top") < top("Projecting right front wall"));
   assert.ok(near(top("Front stone surround top"), top("Front stone roof return")));
   for (let i = 1; i < neighbour.length; i++) {
     assert.ok(near(end(neighbour[i - 1], 2), neighbour[i].p[2]), "neighbour wall segments must share an edge");
@@ -282,7 +287,17 @@ test("Exterior window heads fit below their hoods, including when the hood is in
   }
   const sill = byName("Upper front accent sill"), jamb = byName("Upper front accent frame left");
   assert.ok(near(end(sill,1), jamb.p[1]) && near(end(jamb,1), byName("Upper front accent canopy").p[1]));
-  assert.ok(!parts.some(p => hasPoint(p, end(sill,0)-.04, 4.8, -.30)), "photographed surround is open on the right");
+  const fin = byName("Projecting right front wall"), canopy = byName("Upper front accent canopy");
+  for (const trim of [sill, canopy]) {
+    assert.ok(near(end(trim,0), fin.p[0]) && near(end(trim,2), end(fin,2)));
+    assert.ok(fin.p[2] < trim.p[2], "red end face stands proud of the surround");
+  }
+  const jambs = parts.filter(p => p.name === "Upper front right window frame");
+  assert.ok(near(Math.max(...jambs.map(p => end(p,0))), fin.p[0]));
+  assert.ok(parts.filter(p => p !== fin).every(p => !overlaps(p,fin)), "no solids penetrate the projecting wall");
+  for (const view of ["ground","first","roof"]) {
+    assert.ok(viewParts(parts,view).some(p => p.name === fin.name && p.frontPaint === "red"));
+  }
   assert.ok(parts.filter(p => /^Upper front right window/.test(p.name)).every(p => p.p[1] >= end(sill,1)-1e-5));
 });
 

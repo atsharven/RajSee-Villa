@@ -66,7 +66,7 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.copies("Servant terrace window rail", "frame", [[8.44, 0.78, 17.15], [8.44, 2.43, 17.15]], [0.11, 0.045, 1.3]);
 
   // Master suite, balcony and side window.
-  first.wall("First floor neighbour wall", "wall", "z", 11.75, [0, 13.575], fullHeight, 0.15);
+  first.wall("First floor neighbour wall", "wall", "z", 11.75, [0.08, 13.575], fullHeight, 0.15);
   first.wall("First floor front master wall", "wall", "x", 1.125, [1.25, 8.5], fullHeight, 0.15, [[4.65, 5.78, 0.05, 2.44], [6.04, 8.07, 0, 2.44]]);
   first.box("Master front window group glazing", "glass", [4.65, 0.05, 1.103], [1.13, 2.39, 0.044]);
   first.copies("Master front window group jamb or mullion", "frame", [[4.624, 0.05, 1.0735], [5.754, 0.05, 1.0735]], [0.052, 2.39, 0.103]);
@@ -168,8 +168,9 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
 
   function addFrontBathroomWindow() {
     const { width, sillAboveFirst: sill, openingHeight, canopyGap, canopyProjection } = RajSee.dimensions.frontBathroom;
-    const left = 9.25, right = left + width, head = sill + openingHeight;
-    first.wall("First floor front bathroom wall", "wall", "x", 0, [8.5, 11.75], fullHeight, 0.16, [[left, right, sill, head]]);
+    const { innerX: right, frontWallZ, rightWallX } = RajSee.data.frontCorner;
+    const left = right - width, head = sill + openingHeight;
+    first.wall("First floor front bathroom wall", "wall", "x", 0, [8.5, rightWallX], fullHeight, 0.16, [[left, right, sill, head]]);
     const bar = 0.05, divider = left + width * (1.22 / 1.75), transom = sill + openingHeight * (0.96 / 1.47);
     function panel(name, material, x0, x1, y0, y1, depth) {
       first.box(name, material, [x0, y0, -depth / 2], [x1 - x0, y1 - y0, depth]);
@@ -194,11 +195,11 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
     first.row("Upper front vent louvre", "metal", [divider + bar + 0.04, transom + 0.13, -0.05],
       [ventWidth - 0.08, 0.03, 0.02], [0, 0.065, 0], 5);
 
-    // The street photo shows a C-shaped surround, fixed to the exterior face of the wall.
-    const trim = 0.20, canopy = head + canopyGap, surroundWidth = right - left + trim + 0.14;
-    first.box("Upper front accent sill", "red", [left - trim, sill - trim, -0.08 - canopyProjection], [surroundWidth, trim, canopyProjection]);
-    first.box("Upper front accent frame left", "red", [left - trim, sill, -0.08 - canopyProjection], [trim, canopy - sill, canopyProjection]);
-    first.box("Upper front accent canopy", "red", [left - trim, canopy, -0.08 - canopyProjection], [surroundWidth, trim, canopyProjection]);
+    // The projecting wall forms the right jamb. Both horizontal trims butt into its blue side.
+    const trim = 0.20, canopy = head + canopyGap, surroundWidth = right - left + trim;
+    first.box("Upper front accent sill", "red", [left - trim, sill - trim, frontWallZ - canopyProjection], [surroundWidth, trim, canopyProjection]);
+    first.box("Upper front accent frame left", "red", [left - trim, sill, frontWallZ - canopyProjection], [trim, canopy - sill, canopyProjection]);
+    first.box("Upper front accent canopy", "red", [left - trim, canopy, frontWallZ - canopyProjection], [surroundWidth, trim, canopyProjection]);
   }
 
   function addTerrace02(terrace, overhead) {
