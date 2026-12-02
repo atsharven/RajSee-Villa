@@ -39,12 +39,12 @@ RajSee.builder = (() => {
   }
 
   // Reuse the photographed window divisions on the two storeys.
-  function casement(level, name, axis, centre, start, end, sill, head, mullions, rails, sashes = []) {
+  function casement(level, name, axis, centre, start, end, sill, head, mullions, rails, sashes = [], glazing = "glass") {
     function bar(label, material, lo, hi, bottom, top, depth) {
       if (axis === "x") level.box(label, material, [lo,bottom,centre-depth/2], [hi-lo,top-bottom,depth]);
       else level.box(label, material, [centre-depth/2,bottom,lo], [depth,top-bottom,hi-lo]);
     }
-    bar(name+" glass", "glass", start,end,sill,head,0.07);
+    bar(name+" glass", glazing, start,end,sill,head,0.07);
     for (const fraction of mullions) {
       const x = start + fraction*(end-start);
       bar(name+" mullion", "frame", x-0.023,x+0.023,sill,head,0.11);
@@ -57,6 +57,19 @@ RajSee.builder = (() => {
       for (const [lo,bottom,hi,top] of subtract([x0,y0,x1,y1], [x0+inset,y0+inset,x1-inset,y1-inset])) {
         bar(name+" sash", "frame", lo,hi,bottom,top,0.095);
       }
+    }
+  }
+
+  // Both rear bathroom walls have a single lower light and a divided vent band above.
+  function rearBathroomWall(level, wallName, prefix, fullHeight) {
+    const { start, width, gap, sill, head, upperBand } = RajSee.dimensions.rearBathroom;
+    const openings = [start, start + width + gap].map(z => [z, z + width, sill, head]);
+    level.wall(wallName, "wall", "z", 2.025, [14.875, 19], fullHeight, 0.16, openings);
+    for (const [i, [front, rear]] of openings.entries()) {
+      const name = prefix + (2 - i), split = head - upperBand;
+      casement(level, name, "z", 2.025, front, rear, sill, head, [0, 1], [sill, split, head], [], "frosted");
+      level.box(name + " upper divider", "frame", [1.97, split + 0.022, front + width / 2 - 0.023],
+        [0.11, upperBand - 0.044, 0.046]);
     }
   }
 
@@ -82,5 +95,5 @@ RajSee.builder = (() => {
     };
   }
 
-  return { createBuilder, casement, subtract, deckBuilder };
+  return { createBuilder, casement, rearBathroomWall, subtract, deckBuilder };
 })();

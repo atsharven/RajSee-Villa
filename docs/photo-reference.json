@@ -5,9 +5,9 @@
     "file": "Exact supplied bytes identified by SHA-256. Pixel counts describe the encoded image; EXIF is what the file reports. A missing tag is unknown. Orientation 0 is undefined; orientation 1 means top-left. Neither is a camera bearing.",
     "capture": "dateTimeOriginal is camera clock time, with fractional seconds and UTC offset only where separately recorded. A visibleStamp is text in the pixels. Filenames, file modification times and the project location cannot supply missing capture times or devices.",
     "pose": "visible records features discernible in the image. interpretedView describes the likely camera side and viewing direction relative to the building; room names are matched against the plan and reverse views. No image provides a calibrated camera position, yaw, pitch, roll or eye height. EXIF focal length alone cannot supply object scale.",
-    "gps": "GPS fields are embedded device reports. CELLID is a cell-based position fix. The GPS time is the time of the location fix; altitude is not the height of the camera above a villa floor.",
-    "links": "Look up a filename in photos. Open it under sourceFolder and follow dimensionRefs into dimensions, or plan for the drawing. A link means the subject is visible, not that the number can be measured in that image. No reference means no defensible dimensional link. Byte-identical aliases provide only one observation.",
-    "units": "Model lengths are metres, except the explicitly named stair and tread counts. X increases from side road to neighbour, Y up from ground finished floor = 0, Z from front to rear. Room-to-room labels and face directions are building-relative.",
+    "gps": "Only tag presence, coordinate availability and positioning method are retained in this register. The original image can still contain precise EXIF location. CELLID denotes a cell-based fix.",
+    "links": "area is a building-relative search label for the principal subject. A room assignment in interpretedView can be tentative. dimensionRefs identifies relevant model groups; absent specific dimensionEvidence, the link provides visual context only. dimensionEvidence names the count, ratio, conflict or limit that the individual view supports. plan links to the drawing. Byte-identical aliases and cropped derivatives provide one observation each.",
+    "units": "Model lengths are metres. Fields ending in Share are unitless width fractions. Riser, tread, rail and post counts are whole numbers. X increases from side road to neighbour, Y up from ground finished floor = 0, Z from front to rear. Room labels and directions are building-relative.",
     "editing": "dimensions contains the editable reconstruction controls. basis applies to all values in its group. Change the value and its basis/source when measured; record a field-specific basis and source in fieldEvidence if only one value is measured. Plan inscriptions remain separate. Rebuild with node tools/export-model.cjs. Construction offsets and unmeasured detailing live in src/model.",
     "geometryIndex": "Generated world bounds of every base-model solid, grouped by level and part name. Each row is [minX,minY,minZ,maxX,maxY,maxZ] in metres after rotation. Top minus bottom is vertical extent. One row per instance, rounded to 6 decimals for reproducibility. Calculated model output, never site evidence. Regenerated from the constructors.",
     "limits": "Photos support counts, adjacency and relative placement. For a dimension, record both physical endpoints, level, unit and measurement source. A known width can constrain points on its own plane; cross-plane scale needs additional geometry and camera calibration. Materials that look alike, temporary damage, people, bricks and standard product sizes are not scale bars.",
@@ -122,7 +122,8 @@
         "Front from Road.jpg",
         "IMG-20260226-WA0050.jpg",
         "IMG20261103114837.jpg"
-      ]
+      ],
+      "evidenceLimit": "The red canopy clears the glazing. Exterior estimates of glass-to-surround width differ from oblique and interior readings. Measure both widths on the same elevation before resizing."
     },
     "terrace02": {
       "basis": "model estimate",
@@ -155,16 +156,33 @@
     },
     "bedroomSide": {
       "basis": "model estimate",
-      "definition": "Ground floor to road-side Bedroom 1 window sill/head. Distinct from bedroom's courtyard door.",
+      "definition": "Bedroom 1 road window from finished floor to frame bottom/top. Width along wall and clear gap to the finished rear return; niche plinth from floor and beam drop from ceiling. The window sits near the corner and above the court-door head. Photo fractions of the estimated ceiling height constrain sill and head; the other extents remain approximate.",
       "values": {
-        "sill": 0.75,
-        "head": 2.35
+        "sill": 0.98,
+        "head": 2.75,
+        "width": 1.25,
+        "cornerGap": 0.1,
+        "nichePlinth": 0.12,
+        "beamDrop": 0.24
       },
       "referenceViews": [
-        "IMG-20260226-WA0096.jpg",
+        "IMG-20260226-WA0075.jpg",
+        "IMG20261103114635.jpg",
         "IMG20261103114646.jpg",
-        "IMG20261103114656.jpg"
-      ]
+        "IMG-20260226-WA0096.jpg"
+      ],
+      "fieldEvidence": {
+        "sill": {
+          "basis": "photo ratio applied to estimated storey",
+          "source": "IMG20261103114635.jpg",
+          "limits": "Roughly 0.30–0.36 of the apparent room height. Finished floor to ceiling is unmeasured."
+        },
+        "head": {
+          "basis": "photo ratio applied to estimated storey",
+          "source": "IMG20261103114635.jpg",
+          "limits": "Roughly 0.90–0.92 of the apparent room height. Finished floor to ceiling is unmeasured."
+        }
+      }
     },
     "stairs": {
       "basis": "model estimate",
@@ -177,7 +195,15 @@
         "IMG-20260226-WA0029.jpg",
         "IMG-20260226-WA0047.jpg",
         "IMG-20260226-WA0092.jpg"
-      ]
+      ],
+      "evidenceLimit": "Nine risers are visible up to the turn in WA0092. The complete rise and the storey of the small landing window are unverified.",
+      "fieldEvidence": {
+        "firstRunRisers": {
+          "basis": "photo count",
+          "source": "IMG-20260226-WA0092.jpg",
+          "limits": "Nine are visible up to the turn. Repeating the same arrangement on the upper storey is inferred."
+        }
+      }
     },
     "spiral": {
       "basis": "model estimate",
@@ -202,7 +228,8 @@
         "tankDiameter": 1.2,
         "lidThickness": 0.07
       },
-      "source": "docs/layout-review.md (Roof), owner account and machine-room plan. No calibrated tank view."
+      "source": "docs/layout-review.md (Roof), owner account and machine-room plan. No calibrated tank view.",
+      "evidenceLimit": "No identified photograph establishes these rooftop dimensions. Keep as reconstruction estimates."
     },
     "landing": {
       "basis": "model estimate",
@@ -230,7 +257,8 @@
         "IMG20261026170021.jpg",
         "IMG20261103114247.jpg",
         "IMG20261108113109.jpg"
-      ]
+      ],
+      "evidenceLimit": "September views show a lower wall with separate rails. October and November show raised brickwork. The outline follows the later photographed state. Ownership and endpoints of the rear railing remain unresolved. Two piers are visible near the gate. WA0033 shows a flat-capped long side run."
     },
     "kitchen": {
       "basis": "model estimate",
@@ -271,10 +299,12 @@
     },
     "rightDoor": {
       "basis": "model estimate",
-      "definition": "Smaller front entrance from apron datum to leaf/transom heads. Independent of family-measured main hall frame.",
+      "definition": "Smaller front entrance from apron datum to leaf/transom heads. Independent of family-reported main hall frame. From left jamb to leaf jamb; rail height from apron to bottom of the sidelight crossbar. The photos establish a lower light and a divided transom. Leaf and head heights remain estimates.",
       "values": {
         "leafHeight": 1.95,
-        "openingHeight": 2.35
+        "openingHeight": 2.35,
+        "sidelightWidth": 0.78,
+        "railHeight": 0.75
       },
       "referenceViews": [
         "IMG20260714105951.jpg",
@@ -317,9 +347,7 @@
         "front": 0.75,
         "typical": 0.86
       },
-      "referenceViews": [
-        "IMG-20260226-WA0034.jpg"
-      ]
+      "evidenceLimit": "No identified photograph establishes these rooftop dimensions. Keep as reconstruction estimates."
     },
     "balcony": {
       "basis": "model estimate",
@@ -332,19 +360,193 @@
         "IMG20261103114800.jpg",
         "IMG20261103114936.jpg",
         "Iphone Front left.jpeg"
-      ]
+      ],
+      "evidenceLimit": "Paired posts and horizontal rails are visible. Reported station counts vary with view and the side return. Fascia depth and pitch remain estimates."
     },
     "bedroom3": {
       "basis": "model estimate",
-      "definition": "Bedroom 3 floor to head of Terrace 02 assembly and of its solid leaf.",
+      "definition": "Bedroom 3 floor to head of Terrace 02 assembly and of its solid leaf. Plinth height and beam drop describe the recess on the opposite wall. Its assignment to the service-terrace return is inferred.",
       "values": {
         "openingHeight": 2.46,
-        "doorHeight": 1.93
+        "doorHeight": 1.93,
+        "plinthHeight": 0.13,
+        "beamDrop": 0.38
       },
       "referenceViews": [
         "IMG-20260226-WA0044.jpg",
         "IMG20261103114954.jpg",
         "IMG20261103114959.jpg"
+      ],
+      "evidenceLimit": "November views suggest a leaf about three quarters of the opening height. WA0044/45 show a taller-looking transom in closer oblique views. Measure to threshold, leaf top and opening head."
+    },
+    "diningGlazing": {
+      "basis": "photo ratio",
+      "definition": "Side-light widths as fractions of the whole dining-to-court opening between jamb centres. Left/right run from the side road towards the lounge. The fixed middle occupies the remainder. Widths in metres depend on the estimated overall opening.",
+      "values": {
+        "leftShare": 0.21,
+        "rightShare": 0.2
+      },
+      "referenceViews": [
+        "IMG20261014150122.jpg",
+        "IMG20260714111121.jpg",
+        "Hall Left.jpg"
+      ]
+    },
+    "rearBathroom": {
+      "basis": "model estimate",
+      "definition": "Road-facing pair on each storey. Start is Z of the front jamb, width and intervening masonry are along Z. Sill/head are local to the floor. Upper band is measured down from head. Both floors currently reuse estimates; the photographs show a broad lower light and divided upper band. Actual sizes can differ by bathroom.",
+      "values": {
+        "start": 15.86,
+        "width": 0.92,
+        "gap": 0.46,
+        "sill": 1.39,
+        "head": 2.62,
+        "upperBand": 0.46
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0041.jpg",
+        "IMG-20260226-WA0068.jpg",
+        "IMG-20260226-WA0073.jpg",
+        "Iphone Wide Back Right.jpeg"
+      ]
+    },
+    "courtEntry": {
+      "basis": "model estimate",
+      "definition": "Bedroom 1 court opening. Sidelight rail height above the threshold; X of the jamb shared by the door, glazing and walkway edge. Exterior and interior readings of rail height differ. Adopted rail height is provisional.",
+      "values": {
+        "sidelightRail": 0.76,
+        "doorJambX": 3.64
+      },
+      "referenceViews": [
+        "IMG20260714111133.jpg",
+        "IMG20260926121346.jpg",
+        "IMG20261014150105.jpg",
+        "IMG-20260226-WA0071.jpg"
+      ]
+    },
+    "rearServiceWindow": {
+      "basis": "model estimate",
+      "definition": "Side window by the rear screened door. Z of front jamb, opening width along Z and local sill/head heights. A single sash sits below a transom. Distance to the return is estimated.",
+      "values": {
+        "start": 17.25,
+        "width": 0.9,
+        "sill": 0.8,
+        "head": 2.35,
+        "upperBand": 0.43
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0065.jpg",
+        "IMG-20260226-WA0069.jpg",
+        "Iphone Wide Back left.jpeg"
+      ]
+    },
+    "upperCourtWindows": {
+      "basis": "model estimate",
+      "definition": "Finished first floor to bottom of each opening and common head. Interior puja views suggest a lower small sill. Exterior views support the relative window heights. Working values retained pending a direct floor-to-sill reading.",
+      "values": {
+        "smallSill": 1.4,
+        "largeSill": 0.8,
+        "head": 2.65
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0098.jpg",
+        "IMG20261103114754.jpg",
+        "IMG20261103115125.jpg",
+        "Iphone Side Porch.jpeg"
+      ]
+    },
+    "historicGate": {
+      "basis": "model estimate",
+      "definition": "Gate shown at the front in November, prior to owner-reported relocation. Leaf height, bottom relative to ground-floor datum and number of horizontal bars per leaf. Two leaves and repeated bars are visible. Widths, leaf division and clearances are provisional. The wider leaf is on the drive side, as seen closed in IMG20261108120632.jpg. The two-thirds share is an image-based estimate.",
+      "values": {
+        "height": 1.47,
+        "bottom": -0.32,
+        "railCount": 8,
+        "wideLeafShare": 0.66
+      },
+      "referenceViews": [
+        "IMG20261103114247.jpg",
+        "IMG20261108120632.jpg",
+        "IMG20261108113109.jpg"
+      ],
+      "fieldEvidence": {
+        "wideLeafShare": {
+          "basis": "photo ratio",
+          "source": "IMG20261108120632.jpg",
+          "limits": "About two thirds of the clear span. The closed gate is seen obliquely."
+        },
+        "railCount": {
+          "basis": "photo count",
+          "source": "IMG20261103114247.jpg",
+          "limits": "About eight horizontal members per leaf including the edge rails. Thin bars partly merge in distant views."
+        }
+      }
+    },
+    "courtSideDoor": {
+      "basis": "model estimate",
+      "definition": "Finished threshold to leaf top and opening head of the plain lounge-to-court door. Distinct from the Bedroom 1 sidelight assembly. The photographs show a deeper transom than the former model; both endpoints are estimates.",
+      "values": {
+        "leaf": 1.88,
+        "head": 2.43
+      },
+      "referenceViews": [
+        "Iphone Side Porch.jpeg",
+        "IMG20260926121342.jpg",
+        "IMG20260714111123.jpg"
+      ]
+    },
+    "servingHatch": {
+      "basis": "model estimate",
+      "definition": "Hatch sill top and clear head above the ground floor. The view along the lobby wall suggests a lower sill. The counter is on a different plane and provides no direct calibration.",
+      "values": {
+        "sill": 0.72,
+        "head": 2.03
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0081.jpg"
+      ]
+    },
+    "roofGuard": {
+      "basis": "model estimate",
+      "definition": "Height above roof and horizontal rails per front opening. Rail count read from the front elevation. Neither post height nor tower-to-guard height ratio sets the roof datum.",
+      "values": {
+        "height": 0.74,
+        "railCount": 6
+      },
+      "referenceViews": [
+        "Iphone Front.jpeg",
+        "Iphone Front left.jpeg"
+      ],
+      "fieldEvidence": {
+        "railCount": {
+          "basis": "photo count",
+          "source": "Iphone Front.jpeg",
+          "limits": "Six horizontal bars including the top. Dimensions of each section remain estimates."
+        }
+      }
+    },
+    "rearRail": {
+      "basis": "model estimate",
+      "definition": "Estimated run over the modelled rear boundary, in X. Extend past the spiral to the property-side end; a continuation on neighbouring land is possible. Post count and endpoints remain provisional.",
+      "values": {
+        "start": 0.5,
+        "end": 11.98,
+        "posts": 13
+      },
+      "referenceViews": [
+        "Iphone Back far.jpeg",
+        "Iphone Wide Back.jpeg"
+      ]
+    },
+    "frontTower": {
+      "basis": "model estimate",
+      "definition": "Tower top above roof. Available exterior viewpoints disagree about rise against the front guard and show small dark recesses of unknown depth. Retain working rise pending a measurement.",
+      "values": {
+        "rise": 0.94
+      },
+      "referenceViews": [
+        "Iphone Front.jpeg",
+        "IMG-20260226-WA0089.jpg"
       ]
     }
   },
@@ -365,19 +567,25 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E"
+            "hasCoordinates": false
           }
         }
       },
-      "visible": "Cream stone wraps above the recessed balcony. The smaller upper opening has a dark projecting top, left side and sill; earlier boundary rails cross the foreground.",
+      "visible": "Cream stone lintel above the projecting balcony. A red canopy, left return and sill frame the smaller upper window. Earlier boundary rails cross the foreground.",
       "interpretedView": "Front road, nearly face-on",
-      "assumptionsAndLimits": "Compare canopy and glass on this elevation. The crop and road distance prevent a depth measurement.",
+      "assumptionsAndLimits": "Re-encoded crop of IMG20260910161540.jpg, identified by upper-left pixel alignment. One photographic observation for both files.",
       "dimensionRefs": [
         "frontBathroom",
         "balcony",
-        "boundary"
-      ]
+        "boundary",
+        "hallOpening",
+        "rightDoor"
+      ],
+      "area": "front exterior",
+      "derivedFrom": "IMG20260910161540.jpg",
+      "dimensionEvidence": {
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+      }
     },
     "Hall Back.jpg": {
       "kind": "site photo",
@@ -402,27 +610,22 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 33.8154],
-            "longitudeDMS": [74, 45, 28.7292],
-            "timeUTC": [11, 13, 3],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Glazing is on the left and two openings on the right lead away from the hall. The ceiling changes plane across the room.",
-      "interpretedView": "Inside front hall, along its long axis",
-      "assumptionsAndLimits": "Wide lens stretches the near floor; use the family’s two clear heights.",
+      "visible": "Glazing on both sides, a narrow corner light at the far end, ceiling step and two lobby openings on the right.",
+      "interpretedView": "Lengthwise hall view toward bright far end",
+      "assumptionsAndLimits": "Use as connected space. Wide-angle view cannot determine its length.",
       "dimensionRefs": [
         "hallCeilings"
       ],
       "visibleStamp": "Gegal | 2026.10.26 16:43",
       "identicalFiles": [
         "IMG20261026164318.jpg"
-      ]
+      ],
+      "area": "hall"
     },
     "Hall Left.jpg": {
       "kind": "site photo",
@@ -447,28 +650,26 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 33.8291],
-            "longitudeDMS": [74, 45, 28.5369],
-            "timeUTC": [11, 12, 25],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "An almost floor-height glazed opening is followed by two doorways with a solid pier between them.",
-      "interpretedView": "Front hall looking toward courtyard glazing",
-      "assumptionsAndLimits": "Openings on different wall planes cannot share a pixel scale.",
+      "visible": "Tall glazed opening left of two passages separated by a wall pier. Ceiling step at right foreground.",
+      "interpretedView": "Front hall looking toward court opening and lobby",
+      "assumptionsAndLimits": "Supports two circulation openings; their jamb offsets have no measured scale.",
       "dimensionRefs": [
         "hallCeilings",
-        "court"
+        "diningGlazing"
       ],
       "visibleStamp": "Gegal | 2026.10.26 16:42",
       "identicalFiles": [
         "IMG20261026164257.jpg"
-      ]
+      ],
+      "area": "hall",
+      "dimensionEvidence": {
+        "diningGlazing": "Side panes each occupy roughly one fifth of the glazed width, with about three fifths between. These are same-plane proportions."
+      }
     },
     "Hall Red.jpg": {
       "kind": "site photo",
@@ -493,27 +694,23 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 34.2068],
-            "longitudeDMS": [74, 45, 28.5919],
-            "timeUTC": [11, 13, 24],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Red wall ends the hall. A door opening is on the left, daylight enters beside the far wall on the right.",
-      "interpretedView": "Front hall looking toward red end wall",
-      "assumptionsAndLimits": "The visible ceiling is the lower hall end according to the family.",
+      "visible": "Glazed right-hand entrance beside the red end wall. A separate internal doorway stands on the opposite wall.",
+      "interpretedView": "From dining side nearly centred on red wall",
+      "assumptionsAndLimits": "Owner-reported red-side clear height is the dimensional source.",
       "dimensionRefs": [
-        "hallCeilings"
+        "hallCeilings",
+        "rightDoor"
       ],
       "visibleStamp": "Gegal | 2026.10.26 16:43",
       "identicalFiles": [
         "IMG20261026164342.jpg"
-      ]
+      ],
+      "area": "hall"
     },
     "Hall Right.jpg": {
       "kind": "site photo",
@@ -538,27 +735,23 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 33.8291],
-            "longitudeDMS": [74, 45, 28.5369],
-            "timeUTC": [11, 12, 25],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Solid entrance door at left in this inside view; high transom and divided window on its right. The street boundary is visible through glass.",
-      "interpretedView": "Inside hall toward front apron",
-      "assumptionsAndLimits": "Use the overall family measurement; mullion offsets remain estimates.",
+      "visible": "Entrance leaf to left in reverse view; split upper band and side casements visible above patterned apron.",
+      "interpretedView": "Hall interior facing glazing toward front boundary",
+      "assumptionsAndLimits": "Direct companion to exterior measured assembly; frame subdivisions remain approximate.",
       "dimensionRefs": [
-        "hallOpening"
+        "hallOpening",
+        "rightDoor"
       ],
       "visibleStamp": "Gegal | 2026.10.26 16:42",
       "identicalFiles": [
         "IMG20261026164244.jpg"
-      ]
+      ],
+      "area": "hall"
     },
     "image_363e6114.jpg": {
       "kind": "concept",
@@ -571,7 +764,8 @@
       "visible": "Finished pale facade, timber-coloured gate, planting and a parked car are drawn together.",
       "interpretedView": "Exterior perspective in design illustration",
       "assumptionsAndLimits": "Renovation concept only. Exclude every feature and dimension from the existing base.",
-      "dimensionRefs": []
+      "dimensionRefs": [],
+      "area": "concept"
     },
     "IMG-20260226-WA0017.jpg": {
       "kind": "site photo",
@@ -583,11 +777,19 @@
       },
       "visible": "House sits behind a low enclosure with railings; trees and a parked vehicle occupy the foreground.",
       "interpretedView": "Across the front road, obliquely toward the plot",
-      "assumptionsAndLimits": "Useful for earlier street context; distance to frontage is unknown.",
+      "assumptionsAndLimits": "Low wall and separate rail fence match the September configuration. The November masonry is higher.",
       "dimensionRefs": [
-        "boundary"
+        "boundary",
+        "balcony",
+        "frontBathroom",
+        "rightDoor",
+        "hallOpening"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "boundary": "Earlier low masonry and separate fence. The current model follows the later photographed enclosure."
+      }
     },
     "IMG-20260226-WA0018.jpg": {
       "kind": "site photo",
@@ -599,12 +801,18 @@
       },
       "visible": "Lower paved drive meets steps beside the curved raised garden; front balcony projects above the door.",
       "interpretedView": "Inside front compound, angled across approach",
-      "assumptionsAndLimits": "Estimate the curve and relative levels only. Grass predates later work.",
+      "assumptionsAndLimits": "Three step edges and a curved bed curb. The front fence and garden surface predate the later work.",
       "dimensionRefs": [
         "yard",
-        "balcony"
+        "balcony",
+        "boundary",
+        "frontBathroom",
+        "rightDoor",
+        "hallOpening",
+        "masterBay"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "garden and drive"
     },
     "IMG-20260226-WA0020.jpg": {
       "kind": "site photo",
@@ -614,11 +822,12 @@
         "sha256": "3445980de2795b884733e3091be30d2fe1ff380a3f894c4b3fefe9f21fb0f0f6",
         "exif": null
       },
-      "visible": "Parallel dark slats fill the rectangle between pale surfaces, with crossing supports.",
-      "interpretedView": "Looking up through a rectangular opening",
-      "assumptionsAndLimits": "Could be an overhead screen; this tight crop cannot locate the opening. Do not count it as a separate pergola.",
+      "visible": "Two fields of close dark slats, centre stile and cross rails sit in a deep plastered reveal.",
+      "interpretedView": "Facing a screened opening of uncertain orientation.",
+      "assumptionsAndLimits": "No wider view identifies this screen or its inclination.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0021.jpg": {
       "kind": "site photo",
@@ -628,13 +837,12 @@
         "sha256": "b696602233e19f3d735e4e711ff9a5f768765fc29b6a068b6631d3cbb0e19835",
         "exif": null
       },
-      "visible": "A metal spiral tread and rail profile is visible beyond a mesh panel.",
-      "interpretedView": "From indoors through mesh toward a stair",
-      "assumptionsAndLimits": "Likely the rear service area. Mesh and lack of room context obscure the camera station.",
-      "dimensionRefs": [
-        "spiral"
-      ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "visible": "Parallel bands can be seen through the mesh inset of a dark door. No central stair pole is discernible.",
+      "interpretedView": "Looking through a screened door.",
+      "assumptionsAndLimits": "Room, exterior connection and object behind the mesh are unidentified.",
+      "dimensionRefs": [],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0022.jpg": {
       "kind": "site photo",
@@ -646,9 +854,12 @@
       },
       "visible": "An open leaf frames the threshold; tiled floor and a high window with a small upper insert are visible beyond.",
       "interpretedView": "From a blue-painted room toward a tiled room",
-      "assumptionsAndLimits": "This establishes an adjoining bathroom; its numbered plan room is uncertain.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "assumptionsAndLimits": "The aqua paint and window pattern match WA0068, probably the bath off Bedroom 2. No fixture or opening dimensions can be read directly.",
+      "dimensionRefs": [
+        "rearBathroom"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2 bathroom"
     },
     "IMG-20260226-WA0023.jpg": {
       "kind": "site photo",
@@ -660,9 +871,12 @@
       },
       "visible": "Pale/darker wall tiles, towel rail and part of a framed high window are visible.",
       "interpretedView": "Inside a tiled corner facing its high window",
-      "assumptionsAndLimits": "Floor-to-sill height and bathroom identity cannot be recovered from this crop.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "assumptionsAndLimits": "The aqua paint and window pattern match WA0068, probably the bath off Bedroom 2. No fixture or opening dimensions can be read directly.",
+      "dimensionRefs": [
+        "rearBathroom"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2 bathroom"
     },
     "IMG-20260226-WA0025.jpg": {
       "kind": "site photo",
@@ -676,7 +890,8 @@
       "interpretedView": "Inside wood-look-floor room toward a recessed corner",
       "assumptionsAndLimits": "Possibly master dressing area when compared to November. Recess depth is unmeasured.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0026.jpg": {
       "kind": "site photo",
@@ -692,7 +907,8 @@
       "dimensionRefs": [
         "bedroom3"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 3"
     },
     "IMG-20260226-WA0027.jpg": {
       "kind": "site photo",
@@ -702,11 +918,12 @@
         "sha256": "73fd6458a4c90300c6c74219848f06e7f97c4db53a9b0b547ea291d9f8d7a4dc",
         "exif": null
       },
-      "visible": "A horizontal projection caps a shallow wall niche. Floor and skirting meet its three sides.",
-      "interpretedView": "Yellow room toward an internal recess",
-      "assumptionsAndLimits": "Likely Bedroom 3 from comparison to the open-door reverse view; no clear niche depth.",
+      "visible": "An overhead downstand caps the niche. A rough raised plinth and metal edge separate it from the floor.",
+      "interpretedView": "Facing a wall recess.",
+      "assumptionsAndLimits": "Similar to the November Bedroom 3 recess. Finish and framing alone do not identify this room.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0028.jpg": {
       "kind": "site photo",
@@ -718,9 +935,10 @@
       },
       "visible": "Blue and red walls meet at a door with a narrow side light and transom.",
       "interpretedView": "Inside a small brightly painted room, toward exterior door",
-      "assumptionsAndLimits": "Room identity and the landing beyond the door are uncertain.",
+      "assumptionsAndLimits": "The leaf, low sidelight rail and transom resemble WA0038. A reverse view is needed to identify the room.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0029.jpg": {
       "kind": "site photo",
@@ -730,13 +948,14 @@
         "sha256": "6d30bd90de8a13e1b52033c5e02a7f08931a10dea44d5419915ec3202cf4050c",
         "exif": null
       },
-      "visible": "Stone steps lead to a small turning landing with a bright framed window.",
+      "visible": "Short run below a turning landing, framed window on the end wall and part of a door at left.",
       "interpretedView": "Looking upward along an enclosed stair",
-      "assumptionsAndLimits": "Only the end of one run is visible. Riser count and total rise remain assumptions.",
+      "assumptionsAndLimits": "The end-wall window is visible. Its storey and flight have yet to be located on the plan.",
       "dimensionRefs": [
         "stairs"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "stair"
     },
     "IMG-20260226-WA0030.jpg": {
       "kind": "site photo",
@@ -750,9 +969,11 @@
       "interpretedView": "From paved side approach toward the court",
       "assumptionsAndLimits": "Use the two side-porch images to complete the hidden edges.",
       "dimensionRefs": [
-        "court"
+        "court",
+        "masterBay"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "courtyard"
     },
     "IMG-20260226-WA0033.jpg": {
       "kind": "site photo",
@@ -762,14 +983,14 @@
         "sha256": "67f5e7666f3676a68e3729646639b384432cc0453ef73107178d30b8ccd9a407",
         "exif": null
       },
-      "visible": "Patterned paving runs between the blue house wall and the boundary. Street cabinets and vegetation lie outside.",
+      "visible": "A narrow drain runs along the paving beside the long, flat-capped wall. Road utility cabinets are beyond.",
       "interpretedView": "Along the side driveway toward the road",
-      "assumptionsAndLimits": "Distance to the gate and the clear drive width are foreshortened.",
+      "assumptionsAndLimits": "The visible long run has no projecting brick piers. The gate-end piers are documented separately.",
       "dimensionRefs": [
-        "yard",
         "boundary"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "side exterior"
     },
     "IMG-20260226-WA0034.jpg": {
       "kind": "site photo",
@@ -779,13 +1000,12 @@
         "sha256": "eeda5b4f3e62be4e83b2481b16c4f8b0c934848faece6ed995205ecf672baf71",
         "exif": null
       },
-      "visible": "A dark internal sill frames a flat roof plane and low upstands; a separate rooftop structure appears beyond.",
-      "interpretedView": "From a window across the roof",
-      "assumptionsAndLimits": "Cannot assign all distant roof features to this plot or measure parapet height.",
-      "dimensionRefs": [
-        "roofParapet"
-      ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "visible": "A window frames a mosaic-paved terrace with a stepped parapet and unfinished construction beyond.",
+      "interpretedView": "Looking across a lower terrace from an unidentified window.",
+      "assumptionsAndLimits": "The photograph does not identify the roof parapet or establish ownership of the distant structures.",
+      "dimensionRefs": [],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0035.jpg": {
       "kind": "site photo",
@@ -797,11 +1017,12 @@
       },
       "visible": "Straight treads rise between two plain walls into a brighter landing.",
       "interpretedView": "From below an enclosed stair flight",
-      "assumptionsAndLimits": "Only part of the route is shown; connection to the next flight is inferred.",
+      "assumptionsAndLimits": "Seven risers and the turn are visible in this crop. The first steps are outside the frame.",
       "dimensionRefs": [
         "stairs"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "stair"
     },
     "IMG-20260226-WA0036.jpg": {
       "kind": "site photo",
@@ -817,7 +1038,8 @@
       "dimensionRefs": [
         "stairs"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "stair"
     },
     "IMG-20260226-WA0037.jpg": {
       "kind": "site photo",
@@ -827,14 +1049,15 @@
         "sha256": "0932f88687f05247b9797758c50495c9280f6c01a20e5a64ffc164f9eca05dfe",
         "exif": null
       },
-      "visible": "A paved strip passes between built edges toward a low end wall; curved metalwork appears at right.",
-      "interpretedView": "Through mesh along an external terrace",
-      "assumptionsAndLimits": "Likely rear service terrace; mesh and perspective obscure its connection to the stair.",
+      "visible": "Through mesh, a hood at left and a low parapet enclose a paved terrace. Metalwork is visible at the far end.",
+      "interpretedView": "Probably from the study doorway along the service terrace.",
+      "assumptionsAndLimits": "The study assignment follows the plan and return walls. The far end is partly screened.",
       "dimensionRefs": [
         "serviceTerrace",
         "spiral"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "service terrace"
     },
     "IMG-20260226-WA0038.jpg": {
       "kind": "site photo",
@@ -845,10 +1068,11 @@
         "exif": null
       },
       "visible": "Solid red wall adjoins the door-and-glass exterior assembly. A person stands against the red wall.",
-      "interpretedView": "From doorway into red and blue room",
-      "assumptionsAndLimits": "Possibly the same room as WA0028. Person height and room number are unknown.",
+      "interpretedView": "Probably the first-floor study, facing a terrace door with a sidelight and transom.",
+      "assumptionsAndLimits": "Compare WA0037 and WA0028. The study assignment and the full width of the assembly remain provisional.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "study (probable)"
     },
     "IMG-20260226-WA0039.jpg": {
       "kind": "site photo",
@@ -859,10 +1083,11 @@
         "exif": null
       },
       "visible": "Single basin is set into a projecting stone-look shelf between tiled walls with dark vertical bands.",
-      "interpretedView": "Bathroom corner toward sink",
-      "assumptionsAndLimits": "Use for finish and fixture type. No dimensions or numbered bathroom established.",
+      "interpretedView": "Bathroom corner toward sink. Likely Toilet 03 off Bedroom 3",
+      "assumptionsAndLimits": "The striped tile, window and adjoining doorway match WA0045 and the November Bedroom 3 sequence. Fixture spacing is unmeasured.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "upper rear bathroom"
     },
     "IMG-20260226-WA0040.jpg": {
       "kind": "site photo",
@@ -873,10 +1098,11 @@
         "exif": null
       },
       "visible": "WC tank, high heater, towel bar and exposed shower controls sit against striped tiling.",
-      "interpretedView": "Inside striped-tile bathroom facing shower wall",
-      "assumptionsAndLimits": "Fixture spacing and which toilet on the plan remain unresolved.",
+      "interpretedView": "Toward the WC and heater, with shower controls on the right return.",
+      "assumptionsAndLimits": "The striped tiles and adjoining yellow room link this set to Toilet 03.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "upper rear bathroom"
     },
     "IMG-20260226-WA0041.jpg": {
       "kind": "site photo",
@@ -886,11 +1112,17 @@
         "sha256": "04c869454c28d8b7092d637143a590f4156bc600dbf890fd4511b9527b9ba5ef",
         "exif": null
       },
-      "visible": "High cylindrical heater sits beside a divided glazed window above the WC.",
-      "interpretedView": "Bathroom angled up toward heater and window",
-      "assumptionsAndLimits": "Shared finish suggests the same bathroom as WA0040; mounting heights unmeasured.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "visible": "Heater beside a window with one broad lower light, two upper lights and an exhaust fan.",
+      "interpretedView": "Bathroom angled up toward heater and window. Likely Toilet 03 off Bedroom 3",
+      "assumptionsAndLimits": "The upper divider does not continue through the lower pane.",
+      "dimensionRefs": [
+        "rearBathroom"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "upper rear bathroom",
+      "dimensionEvidence": {
+        "rearBathroom": "One lower pane spans beneath two smaller upper lights, one containing a fan. No metric scale in this frame."
+      }
     },
     "IMG-20260226-WA0042.jpg": {
       "kind": "site photo",
@@ -901,10 +1133,13 @@
         "exif": null
       },
       "visible": "Counter basin at left, WC at right and high divided window on the far wall establish their relative positions.",
-      "interpretedView": "Bathroom toward window between basin and WC",
-      "assumptionsAndLimits": "Perspective compresses fixture spacing; room assignment remains provisional.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "interpretedView": "Bathroom toward window between basin and WC. Likely Toilet 03 off Bedroom 3",
+      "assumptionsAndLimits": "The striped tile, window and adjoining doorway match WA0045 and the November Bedroom 3 sequence. Fixture spacing is unmeasured.",
+      "dimensionRefs": [
+        "rearBathroom"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "upper rear bathroom"
     },
     "IMG-20260226-WA0043.jpg": {
       "kind": "site photo",
@@ -915,10 +1150,13 @@
         "exif": null
       },
       "visible": "A tiled threshold, high window and WC are visible through the doorway.",
-      "interpretedView": "From yellow room through open bathroom door",
-      "assumptionsAndLimits": "Confirms adjacency at this opening; pair with the bathroom interior before assigning a plan number.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "interpretedView": "From yellow room through open bathroom door. Likely Toilet 03 off Bedroom 3",
+      "assumptionsAndLimits": "The striped tile, window and adjoining doorway match WA0045 and the November Bedroom 3 sequence. Fixture spacing is unmeasured.",
+      "dimensionRefs": [
+        "rearBathroom"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "upper rear bathroom"
     },
     "IMG-20260226-WA0044.jpg": {
       "kind": "site photo",
@@ -928,13 +1166,17 @@
         "sha256": "6e6892944b0857b1aa63b41a584d545bdc36ea80fb2174eafb0e5191c97c5752",
         "exif": null
       },
-      "visible": "The glazed panel has two middle lights, lower glass and a transom. The solid door sits on the right.",
+      "visible": "Two casements above two lower panes, a three-light transom and a solid door on the right. A raised sill lies below the glazing.",
       "interpretedView": "From yellow room toward terrace glazing, fairly square",
-      "assumptionsAndLimits": "Consistent with Bedroom 3; threshold rise and glass dimensions need a tape.",
+      "assumptionsAndLimits": "The transom appears taller relative to the door than in November. Leaf and opening heights need a common threshold datum.",
       "dimensionRefs": [
         "bedroom3"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 3",
+      "dimensionEvidence": {
+        "bedroom3": "The close view suggests a taller transom than the November set. Threshold and head need one direct measurement."
+      }
     },
     "IMG-20260226-WA0045.jpg": {
       "kind": "site photo",
@@ -944,13 +1186,17 @@
         "sha256": "d5ee815dfab4a14602a8a48ca6387a487e76b6606deb14f8d53639a366a3a39b",
         "exif": null
       },
-      "visible": "Same wide glazed assembly and right-hand door; return walls and the floor in front are visible.",
+      "visible": "Wide terrace glazing beside the solid terrace door. An open inner doorway leads to the blue-striped bathroom at far right.",
       "interpretedView": "Wider oblique view from yellow room toward terrace",
-      "assumptionsAndLimits": "Use for relative placement, not an independent dimension of the same assembly.",
+      "assumptionsAndLimits": "Door order and tile colour link Bedroom 3 to the bathroom beside it.",
       "dimensionRefs": [
         "bedroom3"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 3",
+      "dimensionEvidence": {
+        "bedroom3": "The close view suggests a taller transom than the November set. Threshold and head need one direct measurement."
+      }
     },
     "IMG-20260226-WA0046.jpg": {
       "kind": "site photo",
@@ -960,11 +1206,12 @@
         "sha256": "3cd8d52ce37cce729fb7cddd1d738bffc3a1c1ae40011d736b4a66a742940fb0",
         "exif": null
       },
-      "visible": "A panelled door opens beside the camera; another enclosed space with a pale floor lies beyond.",
+      "visible": "An open panelled leaf, another door edge and grey screed beyond the threshold.",
       "interpretedView": "Inside a room looking through an open internal door",
-      "assumptionsAndLimits": "Destination and hinge offset are unclear from this single view.",
+      "assumptionsAndLimits": "The next room cannot be assigned from this view.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0047.jpg": {
       "kind": "site photo",
@@ -978,9 +1225,14 @@
       "interpretedView": "At the foot of an enclosed stair facing up",
       "assumptionsAndLimits": "The route matches the internal stair; this frame alone cannot distinguish the storey.",
       "dimensionRefs": [
-        "stairs"
+        "stairs",
+        "lobby"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "stair",
+      "dimensionEvidence": {
+        "stairs": "Nine risers can be followed to the turn. Total rise, second flight and floor-to-floor height are outside the frame."
+      }
     },
     "IMG-20260226-WA0048.jpg": {
       "kind": "site photo",
@@ -991,12 +1243,14 @@
         "exif": null
       },
       "visible": "Door is bounded by a stair opening at left and passage at right.",
-      "interpretedView": "Landing facing panelled door beside stairs",
-      "assumptionsAndLimits": "Door width, stair storey and passage destination are unverified.",
+      "interpretedView": "Probably the ground lobby, facing a door beside the stair opening.",
+      "assumptionsAndLimits": "The screed and door order suggest this floor. The stair alone does not distinguish the storey.",
       "dimensionRefs": [
-        "stairs"
+        "stairs",
+        "lobby"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "lobby"
     },
     "IMG-20260226-WA0049.jpg": {
       "kind": "site photo",
@@ -1008,9 +1262,10 @@
       },
       "visible": "Wide horizontal tile band, plumbing points and doorway edge establish one wall finish.",
       "interpretedView": "Brown-banded tiled bathroom looking toward entry",
-      "assumptionsAndLimits": "Matches the larger twin-basin bath. Tile module and height are unknown.",
+      "assumptionsAndLimits": "The tile band resembles the twin-basin bathroom. Neither basin is in this frame.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0050.jpg": {
       "kind": "site photo",
@@ -1020,13 +1275,14 @@
         "sha256": "e4b855b08c1db6f49b4ff68b1bdb258763f46ed10410e1db011a916d149100ba",
         "exif": null
       },
-      "visible": "Horizontal window bands and an upper vent/light sit above the tub and WC ends.",
+      "visible": "A fan panel sits over the narrow light next to a broad frosted window divided into horizontal bands.",
       "interpretedView": "Inside large bathroom toward its window",
-      "assumptionsAndLimits": "Exterior comparison suggests the front upper bathroom; use the road view for the outer canopy.",
+      "assumptionsAndLimits": "The interior resolves window divisions. The outside surround requires the street view.",
       "dimensionRefs": [
         "frontBathroom"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front bathroom"
     },
     "IMG-20260226-WA0051.jpg": {
       "kind": "site photo",
@@ -1036,11 +1292,12 @@
         "sha256": "2cc7e1a250033514d8b96c806da8cb98fc9ff671b9e34d91c1469432a17aa065",
         "exif": null
       },
-      "visible": "Rectangular tub has a raised rim, multiple fittings and an inset side panel.",
-      "interpretedView": "Looking down into bathtub from window side",
-      "assumptionsAndLimits": "Tub length, depth and clearance from the lower sill need measurement.",
+      "visible": "A jetted tub has a raised rim, taps and removable front panel below a frosted window.",
+      "interpretedView": "From the room side, angled down toward the tub.",
+      "assumptionsAndLimits": "Tub depth and the clearance below the window are unknown.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front bathroom"
     },
     "IMG-20260226-WA0052.jpg": {
       "kind": "site photo",
@@ -1056,7 +1313,8 @@
       "dimensionRefs": [
         "frontBathroom"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front bathroom"
     },
     "IMG-20260226-WA0053.jpg": {
       "kind": "site photo",
@@ -1070,7 +1328,8 @@
       "interpretedView": "Across bathroom toward twin-basin wall",
       "assumptionsAndLimits": "Counter projection and spacing are estimates; kitchen counter dimensions do not apply.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front bathroom"
     },
     "IMG-20260226-WA0054.jpg": {
       "kind": "site photo",
@@ -1081,12 +1340,13 @@
         "exif": null
       },
       "visible": "Window, WC at left and long tub on right establish the opposing fixture positions.",
-      "interpretedView": "From large bathroom threshold toward the tub",
-      "assumptionsAndLimits": "The perspective narrows the room toward the window; do not scale its depth here.",
+      "interpretedView": "From the bathroom door toward the window, with the tub at right and WC at left.",
+      "assumptionsAndLimits": "Obliquity and the return wall affect the apparent border widths.",
       "dimensionRefs": [
         "frontBathroom"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front bathroom"
     },
     "IMG-20260226-WA0055.jpg": {
       "kind": "site photo",
@@ -1096,13 +1356,14 @@
         "sha256": "bf0bcc758905304194a177a0c0185797d243cfb22edb5c551e5d7adf38aa6e6e",
         "exif": null
       },
-      "visible": "Door jamb and tile floor lead toward window, WC and tub; basin edge at left.",
+      "visible": "Open wood-grain door frames a WC cistern, window and tub. Tiled floor continues through the opening.",
       "interpretedView": "At doorway of brown-banded bathroom",
-      "assumptionsAndLimits": "Likely master bathroom from the November reverse angles; threshold and door clear width unmeasured.",
+      "assumptionsAndLimits": "The cistern is partly behind the door.",
       "dimensionRefs": [
         "frontBathroom"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front bathroom"
     },
     "IMG-20260226-WA0056.jpg": {
       "kind": "site photo",
@@ -1114,9 +1375,10 @@
       },
       "visible": "Switches beside door, vertical wall projection and floor finish are visible.",
       "interpretedView": "Beside a door in a room with brown flooring",
-      "assumptionsAndLimits": "Likely master or dress; crop does not reveal the whole partition.",
+      "assumptionsAndLimits": "The blue-white area is a daylight patch. A wider view is needed to assign the recess.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0057.jpg": {
       "kind": "site photo",
@@ -1130,7 +1392,8 @@
       "interpretedView": "Facing an empty recess in brown-floor room",
       "assumptionsAndLimits": "Compare the dress-area photos; exact assignment, depth and width are uncertain.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0059.jpg": {
       "kind": "site photo",
@@ -1142,11 +1405,12 @@
       },
       "visible": "Paired front assemblies with separate transoms, panelled door, glazed lower lights and a pier between them. Brown floor in foreground.",
       "interpretedView": "From master bedroom squarely toward the balcony",
-      "assumptionsAndLimits": "Door and window heads align visually. Clear widths and balcony projection need measurement.",
+      "assumptionsAndLimits": "The tall glazed groups and door share a head. Relative widths vary across the front photographs; clear jamb-to-jamb widths are unmeasured.",
       "dimensionRefs": [
         "balcony"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "master bedroom"
     },
     "IMG-20260226-WA0060.jpg": {
       "kind": "site photo",
@@ -1156,13 +1420,14 @@
         "sha256": "8df48cef082a569998cc57ebf51837d51335c5b04cd396b24a6ba239bfcaa48d",
         "exif": null
       },
-      "visible": "The projecting bay has three horizontal bands and a deep sill. A separate tall narrow light stands to the left beside the front wall.",
-      "interpretedView": "From master entrance toward road-facing side wall",
-      "assumptionsAndLimits": "Pair with WA0059 and November interior. Projection and sill height cannot be read in metres.",
+      "visible": "From inside, the three-band side bay forms a recess with a deep sill. A tall separate corner light is at left.",
+      "interpretedView": "Inside the master bedroom facing the side road.",
+      "assumptionsAndLimits": "The outside side return is clearer in Iphone Front left.jpeg. Depth cannot be read from this view.",
       "dimensionRefs": [
         "masterBay"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "master bedroom"
     },
     "IMG-20260226-WA0063.jpg": {
       "kind": "site photo",
@@ -1178,7 +1443,8 @@
       "dimensionRefs": [
         "stairs"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "stair"
     },
     "IMG-20260226-WA0064.jpg": {
       "kind": "site photo",
@@ -1190,11 +1456,12 @@
       },
       "visible": "A descending flight terminates at a wall with a small rectangular window; side return is partly visible.",
       "interpretedView": "Looking down a stairwell toward a small light",
-      "assumptionsAndLimits": "Do not infer the total number of flights or a floor-to-floor height.",
+      "assumptionsAndLimits": "A small landing window is visible. Storey and flight must be identified before cutting a wall.",
       "dimensionRefs": [
         "stairs"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "stair"
     },
     "IMG-20260226-WA0065.jpg": {
       "kind": "site photo",
@@ -1204,14 +1471,15 @@
         "sha256": "e1bc430dc96d7eda369d93675d45d389a14024b2877ab568e46d872f4a743ea1",
         "exif": null
       },
-      "visible": "Deep sill and an operable-looking sash are visible; spiral metalwork outside locates it on the service side.",
-      "interpretedView": "From blue room toward narrow framed window",
-      "assumptionsAndLimits": "Probably a rear bedroom window. Its exact position relative to kitchen is inferred.",
+      "visible": "Narrow meshed sash below a fixed upper light. A central pole and spiral treads are visible outside.",
+      "interpretedView": "Looking from the aqua room toward the rear service bay.",
+      "assumptionsAndLimits": "The window and the screened rear door are separate openings.",
       "dimensionRefs": [
-        "rearEntry",
-        "spiral"
+        "spiral",
+        "rearServiceWindow"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2"
     },
     "IMG-20260226-WA0066.jpg": {
       "kind": "site photo",
@@ -1223,11 +1491,12 @@
       },
       "visible": "A bright transom sits above the door; the wall turns close to its frame.",
       "interpretedView": "From blue room toward a solid door",
-      "assumptionsAndLimits": "May be inside of screened rear door. No screen or room identifier is visible here.",
+      "assumptionsAndLimits": "WA0069 shows the adjacent return and window. The owner considers Bedroom 2 probable.",
       "dimensionRefs": [
         "rearEntry"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2"
     },
     "IMG-20260226-WA0067.jpg": {
       "kind": "site photo",
@@ -1237,11 +1506,12 @@
         "sha256": "0276e6e0dfdeda71e5d8f7151417dedf35e5bd5a01f87384c5db8cefb168210a",
         "exif": null
       },
-      "visible": "One oval basin, wall-mounted heater and a pale tile band below a blue upper wall.",
+      "visible": "Single basin on a dark shelf, small heater, WC edge and an aqua strip above the tiled wall.",
       "interpretedView": "Bathroom corner toward basin and heater",
-      "assumptionsAndLimits": "Probably the same bathroom as WA0068; basin height and toilet number unknown.",
+      "assumptionsAndLimits": "Tile band and fittings match WA0068, probably the Bedroom 2 bath.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2 bathroom"
     },
     "IMG-20260226-WA0068.jpg": {
       "kind": "site photo",
@@ -1251,11 +1521,17 @@
         "sha256": "f3e01c06dcee50bed0d42c8bccc65c9dc5db55c2709e8e357c43edbf724007d5",
         "exif": null
       },
-      "visible": "High divided window at end, basin on right and WC in near right corner.",
-      "interpretedView": "From door along blue-topped tiled bathroom",
-      "assumptionsAndLimits": "Use for layout order only; room depth and plumbing centres are unmeasured.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "visible": "Fan and small upper light over a broad lower pane. A basin, WC, heater and shower fittings flank the window.",
+      "interpretedView": "Along the aqua bathroom, probably attached to Bedroom 2.",
+      "assumptionsAndLimits": "The upper paint and adjacent-room sequence support the identification. Fixture offsets are unknown.",
+      "dimensionRefs": [
+        "rearBathroom"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2 bathroom",
+      "dimensionEvidence": {
+        "rearBathroom": "One lower pane spans beneath two smaller upper lights, one containing a fan. No metric scale in this frame."
+      }
     },
     "IMG-20260226-WA0069.jpg": {
       "kind": "site photo",
@@ -1269,9 +1545,11 @@
       "interpretedView": "Inside pale blue room toward a door and side window",
       "assumptionsAndLimits": "Candidate Bedroom 2, consistent with the owner's tentative rear-door identification. Room depth is unresolved.",
       "dimensionRefs": [
-        "rearEntry"
+        "rearEntry",
+        "rearServiceWindow"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2"
     },
     "IMG-20260226-WA0070.jpg": {
       "kind": "site photo",
@@ -1287,7 +1565,8 @@
       "dimensionRefs": [
         "rearEntry"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 2"
     },
     "IMG-20260226-WA0071.jpg": {
       "kind": "site photo",
@@ -1301,9 +1580,10 @@
       "interpretedView": "Inside pink bedroom facing court-side door",
       "assumptionsAndLimits": "The courtyard reverse and November room match Bedroom 1. No scale on this opening.",
       "dimensionRefs": [
-        "bedroomSide"
+        "courtEntry"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 1"
     },
     "IMG-20260226-WA0072.jpg": {
       "kind": "site photo",
@@ -1313,11 +1593,12 @@
         "sha256": "9fd65e0b039de8e8e3ab52e1ac3fc2b59020ac6028c70f39be3dc4b5571e6610",
         "exif": null
       },
-      "visible": "Single basin set in a dark speckled counter runs into both tiled side walls.",
+      "visible": "Round basin in a speckled counter across a narrow alcove. Tiling is on the back wall; side walls appear plastered.",
       "interpretedView": "Bathroom looking into basin alcove",
-      "assumptionsAndLimits": "Room and mounting height unknown; no justification for copying the twin-basin layout here.",
+      "assumptionsAndLimits": "Room and mounting height are unknown.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "unidentified"
     },
     "IMG-20260226-WA0073.jpg": {
       "kind": "site photo",
@@ -1328,10 +1609,16 @@
         "exif": null
       },
       "visible": "Plumbing controls, floor drain and part of high window with fan/vent visible.",
-      "interpretedView": "Bathroom facing tiled shower wall",
-      "assumptionsAndLimits": "Tile joints show arrangement; neither tile size nor wall heights are known.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "interpretedView": "Toward the shower end of the probable Bedroom 1 bathroom.",
+      "assumptionsAndLimits": "Gold-toned tile and window layout match the pink-room sequence. The photo contains no scale.",
+      "dimensionRefs": [
+        "rearBathroom"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 1 bathroom",
+      "dimensionEvidence": {
+        "rearBathroom": "One lower pane spans beneath two smaller upper lights, one containing a fan. No metric scale in this frame."
+      }
     },
     "IMG-20260226-WA0074.jpg": {
       "kind": "site photo",
@@ -1342,10 +1629,11 @@
         "exif": null
       },
       "visible": "WC centred at far end with heater above, dark basin shelf on right, pink-painted strip above tiles.",
-      "interpretedView": "From bathroom entry toward WC and basin",
-      "assumptionsAndLimits": "Likely pink bedroom's bath; room identity and clearances need checking.",
+      "interpretedView": "From the pink bedroom's bathroom door toward the WC and shelf.",
+      "assumptionsAndLimits": "WA0076 shows this connection. Mounting heights and clearances remain estimates.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 1 bathroom"
     },
     "IMG-20260226-WA0075.jpg": {
       "kind": "site photo",
@@ -1361,7 +1649,11 @@
       "dimensionRefs": [
         "bedroomSide"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 1",
+      "dimensionEvidence": {
+        "bedroomSide": "Corner position and high head are visible. Apparent sill is roughly one third of the wall height. Absolute height depends on the assumed ceiling."
+      }
     },
     "IMG-20260226-WA0076.jpg": {
       "kind": "site photo",
@@ -1373,11 +1665,10 @@
       },
       "visible": "Single interior doorway leads to a tiled room with plumbing; corner and plain walls either side.",
       "interpretedView": "Pink bedroom facing doorway in end wall",
-      "assumptionsAndLimits": "Likely Bedroom 1 and attached bath. Opening width unavailable.",
-      "dimensionRefs": [
-        "bedroomSide"
-      ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "assumptionsAndLimits": "The pink room opens directly to this bathroom. Its road-side window is outside the frame.",
+      "dimensionRefs": [],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "Bedroom 1"
     },
     "IMG-20260226-WA0079.jpg": {
       "kind": "site photo",
@@ -1387,13 +1678,14 @@
         "sha256": "aa2395b0956162b714b38ba3e301c408b401a88424446584f86fed7c05e55fea",
         "exif": null
       },
-      "visible": "Counters on opposing walls flank a long aisle. Door and glazed side panels are at far end; red upper wall at right.",
+      "visible": "Two counter runs flank an aisle. Door and sidelights close the rear end. Upper cabinets stop before the sink and heater.",
       "interpretedView": "From kitchen toward the rear exit",
-      "assumptionsAndLimits": "Kitchen plan spans help locate runs. Aisle, cabinet depth and worktop height are estimates.",
+      "assumptionsAndLimits": "The aisle, cupboard extents and opening widths are estimates.",
       "dimensionRefs": [
         "kitchen"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "kitchen"
     },
     "IMG-20260226-WA0080.jpg": {
       "kind": "site photo",
@@ -1403,13 +1695,14 @@
         "sha256": "dc22551e09df264592b5afff793ed1a0bc6e9fc02e4622b849d8de10f36cd916",
         "exif": null
       },
-      "visible": "Upper cabinets include glazed doors; red wall above, patterned backsplash and dark worktop below.",
-      "interpretedView": "Kitchen facing end of counter obliquely",
-      "assumptionsAndLimits": "No scale on cabinet doors or tile. Use for finish relationships.",
+      "visible": "Glass-fronted uppers below the red wall, patterned backsplash, dark worktop and a high opening in the end wall.",
+      "interpretedView": "Facing the long cabinet run with the end wall at right.",
+      "assumptionsAndLimits": "Cabinet and tile dimensions are unknown.",
       "dimensionRefs": [
         "kitchen"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "kitchen"
     },
     "IMG-20260226-WA0081.jpg": {
       "kind": "site photo",
@@ -1421,12 +1714,14 @@
       },
       "visible": "Serving hatch with dark sill sits immediately left of open kitchen door; stair treads appear to the right.",
       "interpretedView": "From lobby toward kitchen",
-      "assumptionsAndLimits": "Strong opening order. Jamb, head and sill dimensions remain approximate.",
+      "assumptionsAndLimits": "Hatch, kitchen door and stair are distinct. The sill looks lower than the working model when scaled to the door; measure from finished floor.",
       "dimensionRefs": [
         "lobby",
-        "kitchen"
+        "kitchen",
+        "servingHatch"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "lobby"
     },
     "IMG-20260226-WA0082.jpg": {
       "kind": "site photo",
@@ -1436,13 +1731,14 @@
         "sha256": "c264a32eda8501de74bb6325ce29368491b83ebd787b4e07f8613af36733a926",
         "exif": null
       },
-      "visible": "Chair against far wall and panelled doors near threshold show an enclosed narrow space.",
+      "visible": "An open leaf at left, a loose panelled leaf leaning at right, and a chair at the end of a narrow room.",
       "interpretedView": "Looking through doorway into a small room",
-      "assumptionsAndLimits": "Likely lobby small room from WA0083; chair is not a calibrated scale.",
+      "assumptionsAndLimits": "The chair and loose leaf match the small room seen from the lobby in WA0083.",
       "dimensionRefs": [
         "lobby"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "lobby"
     },
     "IMG-20260226-WA0083.jpg": {
       "kind": "site photo",
@@ -1452,13 +1748,14 @@
         "sha256": "2ec273a47513a40b1f4de0549d5fcd4201c89e32f2cfca66ed6af9f6a2718766",
         "exif": null
       },
-      "visible": "Chair visible through one door, WC visible through other; a solid pier separates the two openings.",
+      "visible": "Two doors flank a solid pier; the left reveals the chair and loose door leaf, the right a WC.",
       "interpretedView": "From lobby toward pair of open doors",
-      "assumptionsAndLimits": "Good evidence of two distinct rooms. Use November view for closed leaves; openings unmeasured.",
+      "assumptionsAndLimits": "Door heads align. November shows the leaves closed.",
       "dimensionRefs": [
         "lobby"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "lobby"
     },
     "IMG-20260226-WA0084.jpg": {
       "kind": "site photo",
@@ -1468,13 +1765,14 @@
         "sha256": "7725639ada74c3c99f574ee3e993d82a50e29f254ed02d44903c43dcbd480c47",
         "exif": null
       },
-      "visible": "Ceiling slopes down toward a low, dark far end; door/frame on right.",
+      "visible": "A thick frame at left and panelled leaf at right frame a passage with a sloping plaster soffit.",
       "interpretedView": "Downward view into a narrow store",
-      "assumptionsAndLimits": "Probably the under-stair store. Door location in plan and clear headroom remain uncertain.",
+      "assumptionsAndLimits": "Likely the under-stair store. Clear headroom is unknown.",
       "dimensionRefs": [
         "stairs"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "lobby"
     },
     "IMG-20260226-WA0085.jpg": {
       "kind": "site photo",
@@ -1484,13 +1782,14 @@
         "sha256": "f9b3eeb059f8b2c5ba1ae31a7268415295513b1f66d552031fd79d59d9a9b340",
         "exif": null
       },
-      "visible": "WC and wall-hung basin visible inside tiled enclosure; ceiling steps down beyond door.",
-      "interpretedView": "From doorway into a small WC",
-      "assumptionsAndLimits": "Could be guest WC near stair. No surveyed fixture offsets or headroom.",
+      "visible": "A WC and basin sit below a stepped soffit; a dark opening is visible at the lowered end.",
+      "interpretedView": "Probably the ground lobby WC under the stair.",
+      "assumptionsAndLimits": "The plan slab and the low end match. Fixture offsets are unknown.",
       "dimensionRefs": [
         "lobby"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "lobby"
     },
     "IMG-20260226-WA0088.jpg": {
       "kind": "site photo",
@@ -1500,11 +1799,12 @@
         "sha256": "5eab76c78e3ba3522968b5c64817eef176626bfd91a5d678c9b08f2ac60d028c",
         "exif": null
       },
-      "visible": "Road, open ground, trees and street utility cabinet appear outside compound.",
+      "visible": "Street sign, trees, an unfinished brick building and a red-bar gate near the road.",
       "interpretedView": "Across verge toward street trees and compound edge",
-      "assumptionsAndLimits": "Context only; no reliable relation between image distances and site dimensions.",
+      "assumptionsAndLimits": "Street context; the property of the nearby gate is uncertain.",
       "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "street"
     },
     "IMG-20260226-WA0089.jpg": {
       "kind": "site photo",
@@ -1514,11 +1814,15 @@
         "sha256": "06da5eb07d281190107bfec9f5ba6a0609a06835e2d5e2f2d6f0b710c7c6430f",
         "exif": null
       },
-      "visible": "Road edge, streetlight and neighbouring buildings appear in low sunlight.",
-      "interpretedView": "Street-level view along road beside a parked car",
-      "assumptionsAndLimits": "Street width and compass bearing cannot be inferred from shadow or car.",
-      "dimensionRefs": [],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "visible": "The villa's vented upper window, projecting red surround and front-right tower are visible at the left edge of the street view.",
+      "interpretedView": "From the street alongside the villa, looking past a parked car.",
+      "assumptionsAndLimits": "The matching window and tower identify the villa. The direction of the street is building-relative.",
+      "dimensionRefs": [
+        "frontBathroom",
+        "frontTower"
+      ],
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "front exterior"
     },
     "IMG-20260226-WA0090.jpg": {
       "kind": "site photo",
@@ -1528,13 +1832,14 @@
         "sha256": "35ff7785917133a5e4e72cafeb45cdd7f7d964528c6e85656452b2176847a42d",
         "exif": null
       },
-      "visible": "Metal sink with adjacent drainer in dark counter, high heater, tiled backsplash and red upper wall.",
+      "visible": "Metal bowl with drainer beside it, dark counter returning below the window, red heater wall clear of upper cabinets.",
       "interpretedView": "Kitchen near back door looking toward sink",
-      "assumptionsAndLimits": "Counter and bowl heights unmeasured. Compare the long aisle view for placement.",
+      "assumptionsAndLimits": "Confirms the order of fittings. Countertop depth, heater position and return width are estimates.",
       "dimensionRefs": [
         "kitchen"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "kitchen"
     },
     "IMG-20260226-WA0092.jpg": {
       "kind": "site photo",
@@ -1546,12 +1851,16 @@
       },
       "visible": "Straight enclosed run between kitchen doorway on left and another opening at right.",
       "interpretedView": "Lobby facing main stair flight",
-      "assumptionsAndLimits": "Strong evidence of relative position; top landing and complete riser count are hidden.",
+      "assumptionsAndLimits": "Nine risers can be followed to the turn. The second flight and total rise are out of view.",
       "dimensionRefs": [
         "stairs",
         "lobby"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "stair",
+      "dimensionEvidence": {
+        "stairs": "Nine risers can be followed to the turn. Total rise, second flight and floor-to-floor height are outside the frame."
+      }
     },
     "IMG-20260226-WA0096.jpg": {
       "kind": "site photo",
@@ -1561,14 +1870,15 @@
         "sha256": "805b007334beb5baab0a3d31128460804e470f869a6049463c27b91fdff5aec0",
         "exif": null
       },
-      "visible": "Pier projects past the divided bedroom window and overhang. Two small adjacent bathroom lights partly visible.",
-      "interpretedView": "Side approach facing projecting bedroom pier",
-      "assumptionsAndLimits": "Relates Bedroom 1 to Terrace 02 above; recess and projection depths are estimates.",
+      "visible": "A projecting shaft with a dark opening separates the stacked bath windows from the recessed bedroom window under its overhang.",
+      "interpretedView": "Outside along the side road facing Bedroom 1.",
+      "assumptionsAndLimits": "Only part of each bathroom row is visible. Use the wide rear-right exterior for both pairs.",
       "dimensionRefs": [
         "bedroomSide",
-        "terrace02"
+        "rearBathroom"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "side exterior"
     },
     "IMG-20260226-WA0098.jpg": {
       "kind": "site photo",
@@ -1578,14 +1888,18 @@
         "sha256": "727ed61e93ad21000d51b25414b9837eb35ce69aaf6bb1abe060e2422e5bbbca",
         "exif": null
       },
-      "visible": "Low floor in recess, short return wall and stair/void guard on right. Four-light window is visible.",
+      "visible": "Two-column window with a handled lower sash in a narrow recess. Guard and pale curb at right.",
       "interpretedView": "Upper landing looking toward narrow window recess",
-      "assumptionsAndLimits": "Puja label comes from drawing; compare November oblique view for sash divisions.",
+      "assumptionsAndLimits": "Puja assignment follows the plan. Interior and exterior views disagree on the sill height.",
       "dimensionRefs": [
-        "court",
-        "landing"
+        "landing",
+        "upperCourtWindows"
       ],
-      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown"
+      "filenameHint": "2026-02-26 in WhatsApp-style filename; capture date unknown",
+      "area": "landing and puja",
+      "dimensionEvidence": {
+        "upperCourtWindows": "Puja sill appears lower than 1.40 m if scaled from the assumed ceiling. Oblique floor and ceiling edges limit the fit."
+      }
     },
     "IMG20260714105913.jpg": {
       "kind": "site photo",
@@ -1610,14 +1924,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 36.2049],
-            "longitudeDMS": [74, 45, 29.9652],
-            "timeUTC": [5, 29, 4],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -1626,7 +1934,8 @@
       "assumptionsAndLimits": "Family's overall dimensions apply; photograph supplies divisions rather than exact pane widths.",
       "dimensionRefs": [
         "hallOpening"
-      ]
+      ],
+      "area": "hall"
     },
     "IMG20260714105951.jpg": {
       "kind": "site photo",
@@ -1651,23 +1960,21 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 35.8685],
-            "longitudeDMS": [74, 45, 29.6081],
-            "timeUTC": [5, 29, 42],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Worn panelled leaf to right of narrow split side light below a common transom.",
+      "visible": "Panelled leaf beside a smaller glazed sidelight, with a low crossbar and two transom lights.",
       "interpretedView": "Exterior close view of smaller front entrance",
-      "assumptionsAndLimits": "Separate opening from the measured main hall assembly. Do not transfer its dimensions.",
+      "assumptionsAndLimits": "The leaf appears wider than the sidelight. Their exact clear widths are unknown.",
       "dimensionRefs": [
         "rightDoor"
-      ]
+      ],
+      "area": "hall",
+      "dimensionEvidence": {
+        "rightDoor": "Low sidelight rail and two transom panes visible. Relative pane and leaf widths can be compared on the same plane."
+      }
     },
     "IMG20260714110041.jpg": {
       "kind": "site photo",
@@ -1692,23 +1999,19 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 35.8959],
-            "longitudeDMS": [74, 45, 29.7729],
-            "timeUTC": [5, 30, 25],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Glazed opening spans near wall. Opposite door, bed and door on adjacent wall show the courtyard has three built edges.",
+      "visible": "The broad dining pane is flanked by narrower sidelights; through it are the court bed, an opposite door and side glazing.",
       "interpretedView": "From dining end looking across the court",
-      "assumptionsAndLimits": "Cross-plane perspective confirms adjacency only.",
+      "assumptionsAndLimits": "Only the opening being photographed supplies same-plane pane proportions.",
       "dimensionRefs": [
-        "court"
-      ]
+        "court",
+        "diningGlazing"
+      ],
+      "area": "courtyard"
     },
     "IMG20260714110134.jpg": {
       "kind": "site photo",
@@ -1733,14 +2036,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 33.7261],
-            "longitudeDMS": [74, 45, 29.1412],
-            "timeUTC": [5, 31, 29],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -1748,8 +2045,10 @@
       "interpretedView": "Looking out through large divided court window",
       "assumptionsAndLimits": "Partition identity follows comparison with the outside porch view. Sill height unmeasured.",
       "dimensionRefs": [
-        "court"
-      ]
+        "court",
+        "diningGlazing"
+      ],
+      "area": "courtyard"
     },
     "IMG20260714110230.jpg": {
       "kind": "site photo",
@@ -1774,23 +2073,18 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 35.5252],
-            "longitudeDMS": [74, 45, 29.5806],
-            "timeUTC": [5, 32, 11],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Narrow recess at doorway; wear and broken finish visible at threshold.",
+      "visible": "Worn panelled leaf, adjacent nib and damaged threshold finish in an aqua-painted recess.",
       "interpretedView": "Inside blue room facing base of panelled door",
-      "assumptionsAndLimits": "Looks like the door in WA0066. An uninterrupted route into Bedroom 2 is still unverified.",
+      "assumptionsAndLimits": "Interior candidate for the rear screened door; the outside screen is hidden.",
       "dimensionRefs": [
         "rearEntry"
-      ]
+      ],
+      "area": "Bedroom 2"
     },
     "IMG20260714110649.jpg": {
       "kind": "site photo",
@@ -1815,23 +2109,18 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 34.2205],
-            "longitudeDMS": [74, 45, 28.7567],
-            "timeUTC": [5, 36, 46],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
       "visible": "Wood-look strips and damaged finish beside balcony glazing. Lower frames and door are visible.",
-      "interpretedView": "Looking down at brown bedroom floor beside glazing",
-      "assumptionsAndLimits": "Likely master from WA0059. Material species, thickness and board dimensions unknown.",
+      "interpretedView": "Looking down in the master bedroom toward the front balcony door and glazed groups.",
+      "assumptionsAndLimits": "Only the lower portions of this assembly are in frame.",
       "dimensionRefs": [
         "balcony"
-      ]
+      ],
+      "area": "master bedroom"
     },
     "IMG20260714110653.jpg": {
       "kind": "site photo",
@@ -1856,21 +2145,16 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 34.2205],
-            "longitudeDMS": [74, 45, 28.7567],
-            "timeUTC": [5, 36, 46],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Brown strips terminate or are damaged near threshold. Open panelled door on right.",
+      "visible": "Damaged wood-look strips and exposed underlay beside an open panelled door.",
       "interpretedView": "Looking down through a doorway at damaged floor",
-      "assumptionsAndLimits": "Do not model missing surface as a permanent floor step. Room assignment tentative.",
-      "dimensionRefs": []
+      "assumptionsAndLimits": "The damage exposes the substrate. It does not establish a change of floor level.",
+      "dimensionRefs": [],
+      "area": "unidentified"
     },
     "IMG20260714111121.jpg": {
       "kind": "site photo",
@@ -1895,14 +2179,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 36.0127],
-            "longitudeDMS": [74, 45, 29.7729],
-            "timeUTC": [5, 41, 17],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -1910,9 +2188,13 @@
       "interpretedView": "From court toward large glazed hall opening",
       "assumptionsAndLimits": "Use to locate glazing and verify sightline, not the distance between facades.",
       "dimensionRefs": [
-        "court",
-        "hallOpening"
-      ]
+        "hallOpening",
+        "diningGlazing"
+      ],
+      "area": "hall",
+      "dimensionEvidence": {
+        "diningGlazing": "Side panes each occupy roughly one fifth of the glazed width, with about three fifths between. These are same-plane proportions."
+      }
     },
     "IMG20260714111123.jpg": {
       "kind": "site photo",
@@ -1937,23 +2219,20 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 36.0127],
-            "longitudeDMS": [74, 45, 29.7729],
-            "timeUTC": [5, 41, 17],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
       "visible": "Panelled door and adjacent large glass are on adjoining faces. Paved threshold continues around their corner.",
-      "interpretedView": "Court corner, turned toward hall glazing",
-      "assumptionsAndLimits": "Plan association with lounge and dining relies on other court angles.",
+      "interpretedView": "In the court facing the plain side door beside the dining glass.",
+      "assumptionsAndLimits": "The dining frame and door lie on perpendicular walls.",
       "dimensionRefs": [
-        "court"
-      ]
+        "court",
+        "diningGlazing",
+        "courtSideDoor"
+      ],
+      "area": "courtyard"
     },
     "IMG20260714111133.jpg": {
       "kind": "site photo",
@@ -1978,14 +2257,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 36.0127],
-            "longitudeDMS": [74, 45, 29.7729],
-            "timeUTC": [5, 41, 17],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -1993,9 +2266,13 @@
       "interpretedView": "From court walkway toward bedroom return",
       "assumptionsAndLimits": "Compare the inside pink bedroom reverse. Wall thickness and threshold height unmeasured.",
       "dimensionRefs": [
-        "bedroomSide",
-        "court"
-      ]
+        "court",
+        "courtEntry"
+      ],
+      "area": "courtyard",
+      "dimensionEvidence": {
+        "courtEntry": "Crossbar is confined to the sidelight; the platform corner aligns with the door-side jamb. Metric rail height is estimated."
+      }
     },
     "IMG20260714111137.jpg": {
       "kind": "site photo",
@@ -2020,14 +2297,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:07:14",
-            "latitudeDMS": [26, 32, 36.0127],
-            "longitudeDMS": [74, 45, 29.7729],
-            "timeUTC": [5, 41, 17],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2036,7 +2307,8 @@
       "assumptionsAndLimits": "Use the visible rails for sash order; frame width is approximate.",
       "dimensionRefs": [
         "court"
-      ]
+      ],
+      "area": "courtyard"
     },
     "IMG20260805163108.jpg": {
       "kind": "site photo",
@@ -2061,14 +2333,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:08:05",
-            "latitudeDMS": [26, 32, 36.8092],
-            "longitudeDMS": [74, 45, 29.306],
-            "timeUTC": [11, 1, 4],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2078,8 +2344,11 @@
       "dimensionRefs": [
         "yard",
         "balcony",
-        "hallOpening"
-      ]
+        "hallOpening",
+        "rightDoor",
+        "frontBathroom"
+      ],
+      "area": "front exterior"
     },
     "IMG20260805163110.jpg": {
       "kind": "site photo",
@@ -2104,14 +2373,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:08:05",
-            "latitudeDMS": [26, 32, 36.8092],
-            "longitudeDMS": [74, 45, 29.306],
-            "timeUTC": [11, 1, 4],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2121,7 +2384,8 @@
       "dimensionRefs": [
         "yard",
         "balcony"
-      ]
+      ],
+      "area": "front exterior"
     },
     "IMG20260805163114.jpg": {
       "kind": "site photo",
@@ -2146,14 +2410,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:08:05",
-            "latitudeDMS": [26, 32, 36.8092],
-            "longitudeDMS": [74, 45, 29.306],
-            "timeUTC": [11, 1, 4],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2163,7 +2421,8 @@
       "dimensionRefs": [
         "yard",
         "boundary"
-      ]
+      ],
+      "area": "garden and drive"
     },
     "IMG20260805163115.jpg": {
       "kind": "site photo",
@@ -2188,23 +2447,19 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:08:05",
-            "latitudeDMS": [26, 32, 36.8092],
-            "longitudeDMS": [74, 45, 29.306],
-            "timeUTC": [11, 1, 4],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Stone upright meets paving beside a short group of steps; long side path continues behind house.",
-      "interpretedView": "Slight shift along front-left drive",
-      "assumptionsAndLimits": "Adjacent capture to preceding view; compare to confirm continuity, not scale.",
+      "visible": "Paved drive and low boundary lead toward the street. Steps beside the stone portal rise to the garden apron.",
+      "interpretedView": "Along the drive beside the villa.",
+      "assumptionsAndLimits": "Step count is visible; paving lengths are foreshortened.",
       "dimensionRefs": [
-        "yard"
-      ]
+        "yard",
+        "boundary"
+      ],
+      "area": "garden and drive"
     },
     "IMG20260910161538.jpg": {
       "kind": "site photo",
@@ -2229,25 +2484,26 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:10",
-            "latitudeDMS": [26, 32, 36.0951],
-            "longitudeDMS": [74, 45, 29.2785],
-            "timeUTC": [10, 45, 21],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Earlier gate rails and front boundary run below stone-framed facade. Master balcony is recessed behind it.",
-      "interpretedView": "Street looking nearly square at front",
-      "assumptionsAndLimits": "Utility panel and rail heights are approximate; compare later brickwork.",
+      "visible": "The balcony slab projects in front of the master wall below the stone lintel. Separate rails run above the low front boundary.",
+      "interpretedView": "From the front road.",
+      "assumptionsAndLimits": "This is the earlier boundary configuration.",
       "dimensionRefs": [
         "boundary",
-        "balcony"
+        "balcony",
+        "hallOpening",
+        "rightDoor",
+        "frontBathroom"
       ],
-      "visibleStamp": "Ajmer | 2026.09.10 16:15"
+      "visibleStamp": "Ajmer | 2026.09.10 16:15",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "boundary": "Earlier low masonry and separate fence. The current model follows the later photographed enclosure."
+      }
     },
     "IMG20260910161540.jpg": {
       "kind": "site photo",
@@ -2272,25 +2528,27 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:10",
-            "latitudeDMS": [26, 32, 36.0951],
-            "longitudeDMS": [74, 45, 29.2785],
-            "timeUTC": [10, 45, 21],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
       "visible": "Open side of small projecting surround and separate vented bay are visible. Low boundary foreground with railing.",
       "interpretedView": "Front road facing balcony and upper right window",
-      "assumptionsAndLimits": "Likely wider source for Front from Road crop, judging by framing and timestamp; file hash differs.",
+      "assumptionsAndLimits": "Front from Road.jpg reproduces the upper-left crop of this exposure. Treat both files as one viewpoint.",
       "dimensionRefs": [
         "frontBathroom",
-        "boundary"
+        "boundary",
+        "hallOpening",
+        "rightDoor",
+        "balcony"
       ],
-      "visibleStamp": "Ajmer | 2026.09.10 16:15"
+      "visibleStamp": "Ajmer | 2026.09.10 16:15",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "boundary": "Earlier low masonry and separate fence. The current model follows the later photographed enclosure.",
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+      }
     },
     "IMG20260910161543.jpg": {
       "kind": "site photo",
@@ -2315,14 +2573,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:10",
-            "latitudeDMS": [26, 32, 36.5277],
-            "longitudeDMS": [74, 45, 29.6905],
-            "timeUTC": [10, 45, 34],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2331,9 +2583,12 @@
       "assumptionsAndLimits": "Use for frontal alignment; spacing in depth is foreshortened.",
       "dimensionRefs": [
         "frontBathroom",
-        "balcony"
+        "balcony",
+        "hallOpening",
+        "rightDoor"
       ],
-      "visibleStamp": "Ajmer | 2026.09.10 16:15"
+      "visibleStamp": "Ajmer | 2026.09.10 16:15",
+      "area": "front exterior"
     },
     "IMG20260910163001.jpg": {
       "kind": "site photo",
@@ -2358,28 +2613,26 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:10",
-            "latitudeDMS": [26, 32, 36.1706],
-            "longitudeDMS": [74, 45, 29.0863],
-            "timeUTC": [10, 59, 48],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
       "visible": "Paired high bathroom openings, recessed lower bedroom window, Terrace 02 opening, courtyard slats and master ribbon read in sequence.",
       "interpretedView": "Side road looking approximately square at side facade",
-      "assumptionsAndLimits": "Useful cross-check of horizontal order; front-to-rear offsets and floor heights need site scale.",
+      "assumptionsAndLimits": "Exterior shows two storeys and courtyard windows. Trees and perspective complicate sill comparisons with the puja interior.",
       "dimensionRefs": [
         "levels",
         "masterBay",
         "terrace02",
         "bedroomSide",
-        "court"
+        "court",
+        "rearBathroom",
+        "upperCourtWindows",
+        "boundary"
       ],
-      "visibleStamp": "Ajmer | 2026.09.10 16:30"
+      "visibleStamp": "Ajmer | 2026.09.10 16:30",
+      "area": "side exterior"
     },
     "IMG20260910163007.jpg": {
       "kind": "site photo",
@@ -2404,26 +2657,23 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:10",
-            "latitudeDMS": [26, 32, 36.1706],
-            "longitudeDMS": [74, 45, 29.0863],
-            "timeUTC": [10, 59, 48],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Open slats over court/planter and solid upper terrace edges are distinct; vent shaft projects at the rear end.",
+      "visible": "Road-side elevation with the vent shaft at the rear end, projecting planter, open pergolas, master bay and boundary wall.",
       "interpretedView": "Side road looking across same boundary",
-      "assumptionsAndLimits": "Slight viewpoint change. Foreground foliage hides lower edges.",
+      "assumptionsAndLimits": "Several openings are partly screened by branches.",
       "dimensionRefs": [
         "terrace02",
         "court",
-        "masterBay"
+        "masterBay",
+        "upperCourtWindows",
+        "boundary"
       ],
-      "visibleStamp": "Ajmer | 2026.09.10 16:30"
+      "visibleStamp": "Ajmer | 2026.09.10 16:30",
+      "area": "side exterior"
     },
     "IMG20260923152014.jpg": {
       "kind": "site photo",
@@ -2448,25 +2698,27 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:23",
-            "latitudeDMS": [26, 32, 36.4796],
-            "longitudeDMS": [74, 45, 29.3609],
-            "timeUTC": [9, 50, 3],
-            "method": "CELLID",
-            "altitudeM": 432
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Full earlier front enclosure, utility wall and balcony behind; neighbour at right.",
+      "visible": "Low front wall with a separate railing, stone utility pier, front opening and projecting balcony.",
       "interpretedView": "Across grass verge toward the main front",
-      "assumptionsAndLimits": "Positions in depth and parcel limits cannot be scaled from the verge.",
+      "assumptionsAndLimits": "September boundary state, earlier than the raised brickwork.",
       "dimensionRefs": [
         "boundary",
-        "yard"
+        "yard",
+        "hallOpening",
+        "rightDoor",
+        "frontBathroom",
+        "balcony"
       ],
-      "visibleStamp": "Gegal | 2026.09.23 15:20"
+      "visibleStamp": "Gegal | 2026.09.23 15:20",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "boundary": "Earlier low masonry and separate fence. The current model follows the later photographed enclosure."
+      }
     },
     "IMG20260926121303.jpg": {
       "kind": "site photo",
@@ -2491,14 +2743,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:26",
-            "latitudeDMS": [26, 32, 35.9097],
-            "longitudeDMS": [74, 45, 29.3609],
-            "timeUTC": [6, 42, 43],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2508,7 +2754,8 @@
       "dimensionRefs": [
         "hallOpening"
       ],
-      "visibleStamp": "Gegal | 2026.09.26 12:13"
+      "visibleStamp": "Gegal | 2026.09.26 12:13",
+      "area": "hall"
     },
     "IMG20260926121327.jpg": {
       "kind": "site photo",
@@ -2533,14 +2780,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:26",
-            "latitudeDMS": [26, 32, 36.1912],
-            "longitudeDMS": [74, 45, 30.5145],
-            "timeUTC": [6, 43, 12],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2550,7 +2791,8 @@
       "dimensionRefs": [
         "court"
       ],
-      "visibleStamp": "Gegal | 2026.09.26 12:13"
+      "visibleStamp": "Gegal | 2026.09.26 12:13",
+      "area": "courtyard"
     },
     "IMG20260926121329.jpg": {
       "kind": "site photo",
@@ -2575,24 +2817,19 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:26",
-            "latitudeDMS": [26, 32, 36.1912],
-            "longitudeDMS": [74, 45, 30.5145],
-            "timeUTC": [6, 43, 12],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Open right casement and central pane sit under common transom. Strong shadows fall from slats.",
+      "visible": "Right casement swings outward beside a broad central pane. A fixed lower band and upper transom cross the frame.",
       "interpretedView": "Court, closely repeated lounge-window view",
-      "assumptionsAndLimits": "Supports the same window as the preceding view; shadows are not additional bars.",
+      "assumptionsAndLimits": "Use for sash arrangement. Slat shadows are temporary.",
       "dimensionRefs": [
         "court"
       ],
-      "visibleStamp": "Gegal | 2026.09.26 12:13"
+      "visibleStamp": "Gegal | 2026.09.26 12:13",
+      "area": "courtyard"
     },
     "IMG20260926121334.jpg": {
       "kind": "site photo",
@@ -2617,25 +2854,20 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:26",
-            "latitudeDMS": [26, 32, 36.1912],
-            "longitudeDMS": [74, 45, 30.5145],
-            "timeUTC": [6, 43, 12],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Central glazed opening flanked by narrow panels below transom; front garden is visible along internal sightline.",
+      "visible": "Central dining pane and sidelights under a transom. The front glass, boundary and a vehicle are visible through the hall.",
       "interpretedView": "From courtyard through dining glazing toward front",
-      "assumptionsAndLimits": "Confirms opposing openings, not distance through hall.",
+      "assumptionsAndLimits": "The front and court openings lie on different planes.",
       "dimensionRefs": [
-        "court",
-        "hallOpening"
+        "hallOpening",
+        "diningGlazing"
       ],
-      "visibleStamp": "Gegal | 2026.09.26 12:13"
+      "visibleStamp": "Gegal | 2026.09.26 12:13",
+      "area": "courtyard"
     },
     "IMG20260926121342.jpg": {
       "kind": "site photo",
@@ -2660,14 +2892,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:26",
-            "latitudeDMS": [26, 32, 36.1912],
-            "longitudeDMS": [74, 45, 30.5145],
-            "timeUTC": [6, 43, 12],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2675,9 +2901,12 @@
       "interpretedView": "Court corner facing single side door",
       "assumptionsAndLimits": "Identified as lounge-side return by surrounding views. Door/frame height is estimated.",
       "dimensionRefs": [
-        "court"
+        "court",
+        "diningGlazing",
+        "courtSideDoor"
       ],
-      "visibleStamp": "Gegal | 2026.09.26 12:13"
+      "visibleStamp": "Gegal | 2026.09.26 12:13",
+      "area": "courtyard"
     },
     "IMG20260926121346.jpg": {
       "kind": "site photo",
@@ -2702,26 +2931,24 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:26",
-            "latitudeDMS": [26, 32, 36.2255],
-            "longitudeDMS": [74, 45, 29.6081],
-            "timeUTC": [6, 43, 41],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
       "visible": "Bed lies below paving. Bedroom-side door and divided sidelight on left face; adjacent large window on right. Guard above.",
       "interpretedView": "From inside court facing bedroom return and lounge window",
-      "assumptionsAndLimits": "Cross-check with reverse interior view; curb drop and width have no measured endpoint.",
+      "assumptionsAndLimits": "Sunken bed and platform edge are visible. Walkway edge meets the bedroom door jamb. Upper curb dimensions are obscured.",
       "dimensionRefs": [
-        "bedroomSide",
         "court",
-        "landing"
+        "landing",
+        "courtEntry"
       ],
-      "visibleStamp": "Gegal | 2026.09.26 12:13"
+      "visibleStamp": "Gegal | 2026.09.26 12:13",
+      "area": "courtyard",
+      "dimensionEvidence": {
+        "courtEntry": "Crossbar is confined to the sidelight; the platform corner aligns with the door-side jamb. Metric rail height is estimated."
+      }
     },
     "IMG20261014150105.jpg": {
       "kind": "site photo",
@@ -2746,14 +2973,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:14",
-            "latitudeDMS": [26, 32, 35.7106],
-            "longitudeDMS": [74, 45, 29.4708],
-            "timeUTC": [9, 30, 53],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2761,10 +2982,14 @@
       "interpretedView": "Court or side approach facing bedroom door straight on",
       "assumptionsAndLimits": "Bedroom 1 identification supported by interior view. Do not confuse with the separate front-right door.",
       "dimensionRefs": [
-        "bedroomSide",
-        "court"
+        "court",
+        "courtEntry"
       ],
-      "visibleStamp": "Gegal | 2026.10.14 15:01"
+      "visibleStamp": "Gegal | 2026.10.14 15:01",
+      "area": "courtyard",
+      "dimensionEvidence": {
+        "courtEntry": "Crossbar is confined to the sidelight; the platform corner aligns with the door-side jamb. Metric rail height is estimated."
+      }
     },
     "IMG20261014150122.jpg": {
       "kind": "site photo",
@@ -2789,14 +3014,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:14",
-            "latitudeDMS": [26, 32, 35.9371],
-            "longitudeDMS": [74, 45, 29.306],
-            "timeUTC": [9, 31, 13],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2804,9 +3023,13 @@
       "interpretedView": "Court looking through dining opening",
       "assumptionsAndLimits": "Frame depth and opening width remain estimates distinct from front hall assembly.",
       "dimensionRefs": [
-        "court"
+        "diningGlazing"
       ],
-      "visibleStamp": "Gegal | 2026.10.14 15:01"
+      "visibleStamp": "Gegal | 2026.10.14 15:01",
+      "area": "courtyard",
+      "dimensionEvidence": {
+        "diningGlazing": "Side panes each occupy roughly one fifth of the glazed width, with about three fifths between. These are same-plane proportions."
+      }
     },
     "IMG20261026164232.jpg": {
       "kind": "site photo",
@@ -2831,14 +3054,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 33.8497],
-            "longitudeDMS": [74, 45, 28.3447],
-            "timeUTC": [11, 12, 22],
-            "method": "CELLID",
-            "altitudeM": 435
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2846,9 +3063,11 @@
       "interpretedView": "Inside front hall looking toward red end",
       "assumptionsAndLimits": "Use family's reported red-side clear height. One photo cannot establish slab thickness.",
       "dimensionRefs": [
-        "hallCeilings"
+        "hallCeilings",
+        "rightDoor"
       ],
-      "visibleStamp": "Gegal | 2026.10.26 16:42"
+      "visibleStamp": "Gegal | 2026.10.26 16:42",
+      "area": "hall"
     },
     "IMG20261026164244.jpg": {
       "kind": "site photo",
@@ -2873,14 +3092,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 33.8291],
-            "longitudeDMS": [74, 45, 28.5369],
-            "timeUTC": [11, 12, 25],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2888,12 +3101,14 @@
       "interpretedView": "Hall interior facing glazing toward front boundary",
       "assumptionsAndLimits": "Direct companion to exterior measured assembly; frame subdivisions remain approximate.",
       "dimensionRefs": [
-        "hallOpening"
+        "hallOpening",
+        "rightDoor"
       ],
       "visibleStamp": "Gegal | 2026.10.26 16:42",
       "identicalFiles": [
         "Hall Right.jpg"
-      ]
+      ],
+      "area": "hall"
     },
     "IMG20261026164257.jpg": {
       "kind": "site photo",
@@ -2918,14 +3133,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 33.8291],
-            "longitudeDMS": [74, 45, 28.5369],
-            "timeUTC": [11, 12, 25],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -2933,13 +3142,17 @@
       "interpretedView": "Front hall looking toward court opening and lobby",
       "assumptionsAndLimits": "Supports two circulation openings; their jamb offsets have no measured scale.",
       "dimensionRefs": [
-        "court",
-        "hallCeilings"
+        "hallCeilings",
+        "diningGlazing"
       ],
       "visibleStamp": "Gegal | 2026.10.26 16:42",
       "identicalFiles": [
         "Hall Left.jpg"
-      ]
+      ],
+      "area": "hall",
+      "dimensionEvidence": {
+        "diningGlazing": "Side panes each occupy roughly one fifth of the glazed width, with about three fifths between. These are same-plane proportions."
+      }
     },
     "IMG20261026164318.jpg": {
       "kind": "site photo",
@@ -2964,18 +3177,12 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 33.8154],
-            "longitudeDMS": [74, 45, 28.7292],
-            "timeUTC": [11, 13, 3],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Side glazing, continuous floor, ceiling step and two openings on right establish shared drawing/dining volume.",
+      "visible": "Glazing on both sides, a narrow corner light at the far end, ceiling step and two lobby openings on the right.",
       "interpretedView": "Lengthwise hall view toward bright far end",
       "assumptionsAndLimits": "Use as connected space. Wide-angle view cannot determine its length.",
       "dimensionRefs": [
@@ -2984,7 +3191,8 @@
       "visibleStamp": "Gegal | 2026.10.26 16:43",
       "identicalFiles": [
         "Hall Back.jpg"
-      ]
+      ],
+      "area": "hall"
     },
     "IMG20261026164336.jpg": {
       "kind": "site photo",
@@ -3009,25 +3217,21 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 34.2068],
-            "longitudeDMS": [74, 45, 28.5919],
-            "timeUTC": [11, 13, 24],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Cross-room ceiling projection, two lobby openings at left and glazed front wall at right.",
+      "visible": "Two lobby openings at left, main entrance glazing to the right and a separate right-hand entrance beside the red end wall.",
       "interpretedView": "Inside hall toward red wall with front glass at right",
       "assumptionsAndLimits": "Useful for locating the change in ceiling; depth of dropped strip uncertain.",
       "dimensionRefs": [
         "hallCeilings",
-        "hallOpening"
+        "hallOpening",
+        "rightDoor"
       ],
-      "visibleStamp": "Gegal | 2026.10.26 16:43"
+      "visibleStamp": "Gegal | 2026.10.26 16:43",
+      "area": "hall"
     },
     "IMG20261026164342.jpg": {
       "kind": "site photo",
@@ -3052,27 +3256,23 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 34.2068],
-            "longitudeDMS": [74, 45, 28.5919],
-            "timeUTC": [11, 13, 24],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Red end wall meets pale walls and ceiling; side door opening and bright front glazing bracket it.",
+      "visible": "Glazed right-hand entrance beside the red end wall. A separate internal doorway stands on the opposite wall.",
       "interpretedView": "From dining side nearly centred on red wall",
       "assumptionsAndLimits": "Owner-reported red-side clear height is the dimensional source.",
       "dimensionRefs": [
-        "hallCeilings"
+        "hallCeilings",
+        "rightDoor"
       ],
       "visibleStamp": "Gegal | 2026.10.26 16:43",
       "identicalFiles": [
         "Hall Red.jpg"
-      ]
+      ],
+      "area": "hall"
     },
     "IMG20261026170021.jpg": {
       "kind": "site photo",
@@ -3097,24 +3297,22 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 29.9633],
-            "longitudeDMS": [74, 45, 25.6805],
-            "timeUTC": [11, 30, 15],
-            "method": "CELLID",
-            "altitudeM": 436
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Long exposed-brick band along front compound and loose bricks appear below balcony.",
+      "visible": "Brickwork runs along the raised front compound wall. Loose bricks lie on the verge in front.",
       "interpretedView": "Across front verge facing house during boundary work",
-      "assumptionsAndLimits": "Construction-stage finish and height only. Do not interpret it as finished design.",
+      "assumptionsAndLimits": "October boundary state, after the low railed September wall.",
       "dimensionRefs": [
         "boundary"
       ],
-      "visibleStamp": "Ajmer | 2026.10.26 17:00"
+      "visibleStamp": "Ajmer | 2026.10.26 17:00",
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height."
+      }
     },
     "IMG20261026170030.jpg": {
       "kind": "site photo",
@@ -3139,14 +3337,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 29.9633],
-            "longitudeDMS": [74, 45, 25.6805],
-            "timeUTC": [11, 30, 15],
-            "method": "CELLID",
-            "altitudeM": 436
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -3156,7 +3348,11 @@
       "dimensionRefs": [
         "boundary"
       ],
-      "visibleStamp": "Ajmer | 2026.10.26 17:00"
+      "visibleStamp": "Ajmer | 2026.10.26 17:00",
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height."
+      }
     },
     "IMG20261026170036.jpg": {
       "kind": "site photo",
@@ -3181,24 +3377,22 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:26",
-            "latitudeDMS": [26, 32, 29.9633],
-            "longitudeDMS": [74, 45, 25.6805],
-            "timeUTC": [11, 30, 15],
-            "method": "CELLID",
-            "altitudeM": 436
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Gate opening at left, plaster utility panel and unfinished brickwork along garden.",
+      "visible": "Maroon gate beside a stone-clad utility panel with a meter recess. Exposed brickwork extends along the garden.",
       "interpretedView": "Oblique wide view across frontage during works",
-      "assumptionsAndLimits": "Earlier railing view is a different condition. New gate and final grille are owner proposals.",
+      "assumptionsAndLimits": "Shows the October gate before the owner-reported relocation.",
       "dimensionRefs": [
         "boundary"
       ],
-      "visibleStamp": "Ajmer | 2026.10.26 17:00"
+      "visibleStamp": "Ajmer | 2026.10.26 17:00",
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height."
+      }
     },
     "IMG20261027175309.jpg": {
       "kind": "site photo",
@@ -3223,25 +3417,23 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:27",
-            "latitudeDMS": [26, 32, 35.6968],
-            "longitudeDMS": [74, 45, 31.0638],
-            "timeUTC": [12, 23, 7],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Loose pavers and rubble in garden/approach, balcony and stone portal intact. Small upper window has projecting accents.",
+      "visible": "Loose bricks and stacked slats sit in the garden beside the apron. Balcony projects below the stone lintel.",
       "interpretedView": "Within front approach looking obliquely at facade",
-      "assumptionsAndLimits": "Temporary missing finishes are not permanent slots or ribs; canopy projection estimated.",
+      "assumptionsAndLimits": "Construction materials and removed tiles are temporary.",
       "dimensionRefs": [
         "frontBathroom",
-        "yard"
+        "yard",
+        "balcony",
+        "hallOpening",
+        "rightDoor"
       ],
-      "visibleStamp": "Gegal | 2026.10.27 17:53"
+      "visibleStamp": "Gegal | 2026.10.27 17:53",
+      "area": "front exterior"
     },
     "IMG20261028125821.jpg": {
       "kind": "site photo",
@@ -3266,24 +3458,23 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:28",
-            "latitudeDMS": [26, 32, 36.4178],
-            "longitudeDMS": [74, 45, 29.0313],
-            "timeUTC": [7, 27, 52],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
       "visible": "Front gate at left, utility wall, exposed brickwork and neighbouring facade in same frame.",
       "interpretedView": "Wide from across the front approach",
-      "assumptionsAndLimits": "Low sun and wide lens limit colour and scale comparison.",
+      "assumptionsAndLimits": "Captured at 12:58 by the embedded camera clock. Glare and wide-angle perspective limit colour and scale comparisons.",
       "dimensionRefs": [
-        "boundary"
+        "boundary",
+        "frontBathroom"
       ],
-      "visibleStamp": "Gegal | 2026.10.28 12:58"
+      "visibleStamp": "Gegal | 2026.10.28 12:58",
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height."
+      }
     },
     "IMG20261028125826.jpg": {
       "kind": "site photo",
@@ -3308,14 +3499,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:28",
-            "latitudeDMS": [26, 32, 35.7518],
-            "longitudeDMS": [74, 45, 29.306],
-            "timeUTC": [7, 28, 21],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -3325,7 +3510,8 @@
       "dimensionRefs": [
         "boundary"
       ],
-      "visibleStamp": "Gegal | 2026.10.28 12:58"
+      "visibleStamp": "Gegal | 2026.10.28 12:58",
+      "area": "front boundary"
     },
     "IMG20261028125843.jpg": {
       "kind": "site photo",
@@ -3350,24 +3536,19 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:28",
-            "latitudeDMS": [26, 32, 36.0813],
-            "longitudeDMS": [74, 45, 28.7017],
-            "timeUTC": [7, 28, 22],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Gate and pale panel at left, tree obscures balcony, new brick band extends right.",
+      "visible": "Gate and utility wall at left, raised brickwork at right. A tree screens some front glazing.",
       "interpretedView": "Across frontage slightly closer to utility panel",
-      "assumptionsAndLimits": "Tree hides the opening below; use another frame to place windows.",
+      "assumptionsAndLimits": "Use the November 11:42:34 view for the unobscured openings.",
       "dimensionRefs": [
         "boundary"
       ],
-      "visibleStamp": "Gegal | 2026.10.28 12:58"
+      "visibleStamp": "Gegal | 2026.10.28 12:58",
+      "area": "front boundary"
     },
     "IMG20261028130210.jpg": {
       "kind": "site photo",
@@ -3392,25 +3573,20 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:28",
-            "latitudeDMS": [26, 32, 36.0813],
-            "longitudeDMS": [74, 45, 30.1025],
-            "timeUTC": [7, 32, 8],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Exterior work, stacked material and a recessed entrance beside the rear service zone.",
-      "interpretedView": "Rear approach facing the blue rear wall obliquely",
-      "assumptionsAndLimits": "Temporary ground levels and obstructions hide the bottom of the wall.",
+      "visible": "Work and stacked material on the side drive, the blue flank at left and the front gate in the distance.",
+      "interpretedView": "From the rear-side work area looking along the drive toward the front road.",
+      "assumptionsAndLimits": "No recessed rear entrance is visible. The side-window alignment helps identify the viewing direction.",
       "dimensionRefs": [
-        "rearEntry",
-        "boundary"
+        "boundary",
+        "bedroomSide"
       ],
-      "visibleStamp": "Gegal | 2026.10.28 13:02"
+      "visibleStamp": "Gegal | 2026.10.28 13:02",
+      "area": "side exterior"
     },
     "IMG20261028130217.jpg": {
       "kind": "site photo",
@@ -3435,25 +3611,20 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:28",
-            "latitudeDMS": [26, 32, 36.0813],
-            "longitudeDMS": [74, 45, 30.1025],
-            "timeUTC": [7, 32, 8],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
-      "visible": "Tree in front of rear wall, steps/paving alongside it, long neighbour wall and piled earth.",
-      "interpretedView": "Wider rear oblique across site works",
-      "assumptionsAndLimits": "Use to understand the sequence of rear spaces, not finished levels.",
+      "visible": "Tree by the rear wall, boundary work and the drive toward the front road. Partial spiral metalwork at left.",
+      "interpretedView": "From the rear-side work area, wider than the preceding frame.",
+      "assumptionsAndLimits": "The screened door is obscured.",
       "dimensionRefs": [
-        "rearEntry",
-        "boundary"
+        "boundary",
+        "spiral"
       ],
-      "visibleStamp": "Gegal | 2026.10.28 13:02"
+      "visibleStamp": "Gegal | 2026.10.28 13:02",
+      "area": "rear exterior"
     },
     "IMG20261028130259.jpg": {
       "kind": "site photo",
@@ -3478,14 +3649,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:28",
-            "latitudeDMS": [26, 32, 35.3535],
-            "longitudeDMS": [74, 45, 31.5307],
-            "timeUTC": [7, 32, 54],
-            "method": "CELLID",
-            "altitudeM": 435
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -3494,9 +3659,11 @@
       "assumptionsAndLimits": "Occlusion is too heavy to count every opening or measure boundary height.",
       "dimensionRefs": [
         "boundary",
-        "bedroomSide"
+        "bedroomSide",
+        "rearBathroom"
       ],
-      "visibleStamp": "Gegal | 2026.10.28 13:02"
+      "visibleStamp": "Gegal | 2026.10.28 13:02",
+      "area": "side exterior"
     },
     "IMG20261028130950.jpg": {
       "kind": "site photo",
@@ -3521,14 +3688,8 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:10:28",
-            "latitudeDMS": [26, 32, 36.7474],
-            "longitudeDMS": [74, 45, 29.4433],
-            "timeUTC": [7, 39, 41],
-            "method": "CELLID",
-            "altitudeM": 434
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
@@ -3537,9 +3698,13 @@
       "assumptionsAndLimits": "Curve radius, long boundary setback and step rise are estimates.",
       "dimensionRefs": [
         "yard",
-        "boundary"
+        "boundary",
+        "balcony",
+        "hallOpening",
+        "rightDoor"
       ],
-      "visibleStamp": "Gegal | 2026.10.28 13:09"
+      "visibleStamp": "Gegal | 2026.10.28 13:09",
+      "area": "garden and drive"
     },
     "IMG20261103114234.jpg": {
       "kind": "site photo",
@@ -3565,15 +3730,19 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Largely clear apron, entrance beside stone upright, recessed upper balcony, small upper canopy and tower.",
+      "visible": "Stone lintel over the projecting balcony, entrance beside upright and separate small upper window under its red canopy.",
       "interpretedView": "From within front approach toward facade",
-      "assumptionsAndLimits": "Use for November layout and finishes. Perspective does not measure the upper window.",
+      "assumptionsAndLimits": "Loose material lies in the bed. The balcony slab is forward of the master wall.",
       "dimensionRefs": [
         "hallOpening",
         "frontBathroom",
         "balcony"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:42"
+      "visibleStamp": "Gegal | 2026.11.03 11:42",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+      }
     },
     "IMG20261103114247.jpg": {
       "kind": "site photo",
@@ -3601,12 +3770,16 @@
       },
       "visible": "Grid gate across lower drive beside raised utility panel. Drive passes to left side of house.",
       "interpretedView": "From front verge along gated drive",
-      "assumptionsAndLimits": "This is a photographed gate state; owner subsequently reports relocation to rear.",
+      "assumptionsAndLimits": "Two historic gate leaves and the utility pier are visible. This frame supplies no garden-bed dimensions.",
       "dimensionRefs": [
-        "yard",
-        "boundary"
+        "boundary",
+        "historicGate"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:42"
+      "visibleStamp": "Gegal | 2026.11.03 11:42",
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "historicGate": "Wide driveway leaf and narrower utility-side leaf are visible. IMG20261108120632.jpg shows both shut. About eight horizontal members and approximate leaf widths can be read."
+      }
     },
     "IMG20261103114635.jpg": {
       "kind": "site photo",
@@ -3632,13 +3805,17 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Recess and divided window share wall; floor, skirting and ceiling edge visible.",
+      "visible": "Open recess with raised base at left; divided road-facing window near the rear corner on the same wall.",
       "interpretedView": "Inside pink bedroom looking sideways toward window",
-      "assumptionsAndLimits": "Matches Bedroom 1 by WA0075 and the following reverse views. Recess depth unmeasured.",
+      "assumptionsAndLimits": "Window head is higher than the courtyard door head in the reverse view. The recess depth and frame offset need measurement.",
       "dimensionRefs": [
         "bedroomSide"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:46"
+      "visibleStamp": "Gegal | 2026.11.03 11:46",
+      "area": "Bedroom 1",
+      "dimensionEvidence": {
+        "bedroomSide": "Corner position and high head are visible. Apparent sill is roughly one third of the wall height. Absolute height depends on the assumed ceiling."
+      }
     },
     "IMG20261103114646.jpg": {
       "kind": "site photo",
@@ -3666,11 +3843,15 @@
       },
       "visible": "Divided window at left; open door ahead reveals WC. Low beam or projection runs along right wall.",
       "interpretedView": "Pink bedroom looking toward its bathroom",
-      "assumptionsAndLimits": "Confirms adjoining bath. Neither thickness of projection nor clear room depth measured.",
+      "assumptionsAndLimits": "Road-window head is close to the ceiling. A downstand follows the opposite partition. The doorway ahead is the attached bath.",
       "dimensionRefs": [
         "bedroomSide"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:46"
+      "visibleStamp": "Gegal | 2026.11.03 11:46",
+      "area": "Bedroom 1",
+      "dimensionEvidence": {
+        "bedroomSide": "Corner position and high head are visible. Apparent sill is roughly one third of the wall height. Absolute height depends on the assumed ceiling."
+      }
     },
     "IMG20261103114656.jpg": {
       "kind": "site photo",
@@ -3698,12 +3879,12 @@
       },
       "visible": "Door and glazed sidelight with transom on far wall. Interior entry door in foreground, recess at right.",
       "interpretedView": "Inside Bedroom 1 looking toward court",
-      "assumptionsAndLimits": "Compare courtyard reverse of this group to distinguish both exits. Opening heights estimated.",
+      "assumptionsAndLimits": "The reverse view shows the niche mouth and the court door/sidelight assembly. The road window is outside the frame.",
       "dimensionRefs": [
-        "bedroomSide",
-        "court"
+        "courtEntry"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:46"
+      "visibleStamp": "Gegal | 2026.11.03 11:46",
+      "area": "Bedroom 1"
     },
     "IMG20261103114710.jpg": {
       "kind": "site photo",
@@ -3729,16 +3910,17 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Enclosed stair entrance to left, divided glazing to right and upper void admitting light.",
+      "visible": "Doorways flank the stair opening. The lounge window and opening up to the landing are visible at right.",
       "interpretedView": "Ground lobby looking along the courtyard side",
-      "assumptionsAndLimits": "Double height is visible; total height and size of opening require a tape.",
+      "assumptionsAndLimits": "Door order and double-height void are visible, but the floor-to-floor rise cannot be read.",
       "dimensionRefs": [
         "levels",
         "court",
         "lobby",
         "stairs"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:47"
+      "visibleStamp": "Gegal | 2026.11.03 11:47",
+      "area": "lobby"
     },
     "IMG20261103114722.jpg": {
       "kind": "site photo",
@@ -3769,9 +3951,12 @@
       "assumptionsAndLimits": "Side-by-side doors correspond to WA0083. Door clear widths and head heights estimated.",
       "dimensionRefs": [
         "lobby",
-        "court"
+        "court",
+        "stairs",
+        "landing"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:47"
+      "visibleStamp": "Gegal | 2026.11.03 11:47",
+      "area": "lobby"
     },
     "IMG20261103114750.jpg": {
       "kind": "site photo",
@@ -3803,7 +3988,8 @@
       "dimensionRefs": [
         "landing"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:47"
+      "visibleStamp": "Gegal | 2026.11.03 11:47",
+      "area": "landing and puja"
     },
     "IMG20261103114754.jpg": {
       "kind": "site photo",
@@ -3834,9 +4020,13 @@
       "assumptionsAndLimits": "Room label follows plan. Sill/head and thickness of dividing wall require site measurements.",
       "dimensionRefs": [
         "landing",
-        "court"
+        "upperCourtWindows"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:47"
+      "visibleStamp": "Gegal | 2026.11.03 11:47",
+      "area": "landing and puja",
+      "dimensionEvidence": {
+        "upperCourtWindows": "Puja sill appears lower than 1.40 m if scaled from the assumed ceiling. Oblique floor and ceiling edges limit the fit."
+      }
     },
     "IMG20261103114800.jpg": {
       "kind": "site photo",
@@ -3868,7 +4058,8 @@
       "dimensionRefs": [
         "balcony"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:48"
+      "visibleStamp": "Gegal | 2026.11.03 11:48",
+      "area": "master bedroom"
     },
     "IMG20261103114816.jpg": {
       "kind": "site photo",
@@ -3894,14 +4085,15 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Side bay projects around deep sill; three bands of glass with different divisions. Separate tall slit at front corner; balcony glazing foreground left.",
+      "visible": "The side glazing sits in a deep recess above a broad interior sill. Three horizontal bands have different divisions. A separate tall corner light and the front balcony glazing are visible on the left.",
       "interpretedView": "Inside master, oblique along balcony wall to side bay",
       "assumptionsAndLimits": "Use WA0060 for face pattern and front-left exterior for short return. Projection, floor-to-sill and head still estimates.",
       "dimensionRefs": [
         "masterBay",
         "balcony"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:48"
+      "visibleStamp": "Gegal | 2026.11.03 11:48",
+      "area": "master bedroom"
     },
     "IMG20261103114821.jpg": {
       "kind": "site photo",
@@ -3928,10 +4120,11 @@
         }
       },
       "visible": "Wood-look floor, return wall on left and two door edges at right establish an internal offset.",
-      "interpretedView": "Master/dress area looking into stepped recess",
-      "assumptionsAndLimits": "Likely dressing area by route and plan. Recess dimensions and door destinations unseen.",
+      "interpretedView": "Inside the dressing room facing the offset wall and door edges.",
+      "assumptionsAndLimits": "The wood-look floor continues into this room. Exact wall jog and door spacing need a site sketch.",
       "dimensionRefs": [],
-      "visibleStamp": "Gegal | 2026.11.03 11:48"
+      "visibleStamp": "Gegal | 2026.11.03 11:48",
+      "area": "dressing room"
     },
     "IMG20261103114837.jpg": {
       "kind": "site photo",
@@ -3957,13 +4150,14 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Basins at left, WC and divided vent/window straight ahead, long tub at right.",
+      "visible": "One basin in frame at left, WC and divided vent/window ahead, long jetted tub at right.",
       "interpretedView": "From entry looking down length of twin-basin bathroom",
-      "assumptionsAndLimits": "Strong reverse evidence for upper front window; use road elevation for canopy above it.",
+      "assumptionsAndLimits": "The wider reverse view shows both basins.",
       "dimensionRefs": [
         "frontBathroom"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:48"
+      "visibleStamp": "Gegal | 2026.11.03 11:48",
+      "area": "front bathroom"
     },
     "IMG20261103114842.jpg": {
       "kind": "site photo",
@@ -3989,11 +4183,14 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Inset tub sits below window. Brown tile band turns around return wall and meets plumbing.",
+      "visible": "Jetted tub with removable front panel below the window, exposed fittings at its end and tile band around a wall return.",
       "interpretedView": "Inside master bath facing tub and tiled end wall",
-      "assumptionsAndLimits": "Fixture depth and installed rim height unknown.",
-      "dimensionRefs": [],
-      "visibleStamp": "Gegal | 2026.11.03 11:48"
+      "assumptionsAndLimits": "Window edge and tub placement are visible; clearances are approximate.",
+      "dimensionRefs": [
+        "frontBathroom"
+      ],
+      "visibleStamp": "Gegal | 2026.11.03 11:48",
+      "area": "front bathroom"
     },
     "IMG20261103114854.jpg": {
       "kind": "site photo",
@@ -4025,7 +4222,8 @@
       "dimensionRefs": [
         "frontBathroom"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:48"
+      "visibleStamp": "Gegal | 2026.11.03 11:48",
+      "area": "front bathroom"
     },
     "IMG20261103114902.jpg": {
       "kind": "site photo",
@@ -4055,7 +4253,8 @@
       "interpretedView": "Across master bath toward closed door",
       "assumptionsAndLimits": "Completes reverse direction of WA0053. Door swing and offsets need checking.",
       "dimensionRefs": [],
-      "visibleStamp": "Gegal | 2026.11.03 11:49"
+      "visibleStamp": "Gegal | 2026.11.03 11:49",
+      "area": "front bathroom"
     },
     "IMG20261103114911.jpg": {
       "kind": "site photo",
@@ -4081,11 +4280,12 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Single open door, deep overhead projection and transition between floor finishes.",
+      "visible": "Full-height return beside an open door into the master room. Missing floor strips expose the underlay.",
       "interpretedView": "From small brown-floor room toward brighter room",
-      "assumptionsAndLimits": "Likely dressing-room reverse into master based on sequence; dimensions unverified.",
+      "assumptionsAndLimits": "Wood-look flooring is visible on both sides. Damaged areas cannot establish a level change.",
       "dimensionRefs": [],
-      "visibleStamp": "Gegal | 2026.11.03 11:49"
+      "visibleStamp": "Gegal | 2026.11.03 11:49",
+      "area": "dressing room"
     },
     "IMG20261103114924.jpg": {
       "kind": "site photo",
@@ -4113,11 +4313,12 @@
       },
       "visible": "Wood-look floor runs to wall with two internal openings. Balcony door and windows on right.",
       "interpretedView": "Master bedroom reverse, looking toward internal doors",
-      "assumptionsAndLimits": "Confirms door positions relative to balcony, not destinations behind closed leaves.",
+      "assumptionsAndLimits": "Two doorways appear at the far end. The owner could not confirm which leads to the landing or dressing room. Keep the adjoining-wall plan arrangement provisional.",
       "dimensionRefs": [
         "balcony"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:49"
+      "visibleStamp": "Gegal | 2026.11.03 11:49",
+      "area": "master bedroom"
     },
     "IMG20261103114936.jpg": {
       "kind": "site photo",
@@ -4149,7 +4350,8 @@
       "dimensionRefs": [
         "balcony"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:49"
+      "visibleStamp": "Gegal | 2026.11.03 11:49",
+      "area": "master bedroom"
     },
     "IMG20261103114954.jpg": {
       "kind": "site photo",
@@ -4182,7 +4384,11 @@
         "bedroom3",
         "terrace02"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:49"
+      "visibleStamp": "Gegal | 2026.11.03 11:49",
+      "area": "Bedroom 3",
+      "dimensionEvidence": {
+        "bedroom3": "Leaf reads as roughly three quarters of the whole opening. Door order and bathroom adjacency are clearer than absolute heights."
+      }
     },
     "IMG20261103114959.jpg": {
       "kind": "site photo",
@@ -4208,14 +4414,18 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Glazing and solid door meet at common transom; blue terrace parapet seen through glass. Internal doorway at right.",
+      "visible": "Glazing on a raised sill, terrace leaf and common transom. The open bathroom doorway is just beyond the terrace leaf.",
       "interpretedView": "Inside Bedroom 3 nearly square to terrace opening",
-      "assumptionsAndLimits": "Does not locate hidden partition behind adjacent doorway. Measure opening and threshold separately.",
+      "assumptionsAndLimits": "The bathroom opening must clear the Bedroom 3 cross-wall.",
       "dimensionRefs": [
         "bedroom3",
         "terrace02"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:49"
+      "visibleStamp": "Gegal | 2026.11.03 11:49",
+      "area": "Bedroom 3",
+      "dimensionEvidence": {
+        "bedroom3": "Leaf reads as roughly three quarters of the whole opening. Door order and bathroom adjacency are clearer than absolute heights."
+      }
     },
     "IMG20261103115005.jpg": {
       "kind": "site photo",
@@ -4241,13 +4451,14 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Wall recess with overhead projection and open panelled door at right. Tiled floor enters the recess.",
+      "visible": "A lowered beam spans a recess with a raised grey plinth. Room floor tiles stop at its edge. Open panelled door to right.",
       "interpretedView": "Bedroom 3 reverse angle to interior door",
-      "assumptionsAndLimits": "Pair with WA0027 to confirm niche; clear depth and beam underside unknown.",
+      "assumptionsAndLimits": "The service-terrace return is the likely recess location. Beam drop, plinth rise and depth are estimated.",
       "dimensionRefs": [
         "bedroom3"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:50"
+      "visibleStamp": "Gegal | 2026.11.03 11:50",
+      "area": "Bedroom 3"
     },
     "IMG20261103115012.jpg": {
       "kind": "site photo",
@@ -4273,13 +4484,15 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Covered slatted strip above wall opening, rail toward court and exposed terrace floor beyond.",
+      "visible": "Through insect mesh, pergola slats span the planter bay. Low seat and piers face the road; a metal guard faces the court.",
       "interpretedView": "Through insect screen from Bedroom 3 onto Terrace 02",
-      "assumptionsAndLimits": "Mesh is at camera. Do not model it as bars across the terrace; ledge dimensions inferred.",
+      "assumptionsAndLimits": "The mesh obscures exact member thicknesses and slat count.",
       "dimensionRefs": [
-        "terrace02"
+        "terrace02",
+        "bedroom3"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:50"
+      "visibleStamp": "Gegal | 2026.11.03 11:50",
+      "area": "Terrace 02"
     },
     "IMG20261103115018.jpg": {
       "kind": "site photo",
@@ -4311,7 +4524,8 @@
       "dimensionRefs": [
         "terrace02"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:50"
+      "visibleStamp": "Gegal | 2026.11.03 11:50",
+      "area": "Terrace 02"
     },
     "IMG20261103115125.jpg": {
       "kind": "site photo",
@@ -4343,9 +4557,10 @@
       "dimensionRefs": [
         "landing",
         "levels",
-        "court"
+        "upperCourtWindows"
       ],
-      "visibleStamp": "Gegal | 2026.11.03 11:51"
+      "visibleStamp": "Gegal | 2026.11.03 11:51",
+      "area": "landing and puja"
     },
     "IMG20261108113109.jpg": {
       "kind": "site photo",
@@ -4371,14 +4586,19 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Curved path ends at front gate beside opaque panel. New brickwork on compound and loose bricks at side.",
+      "visible": "Curved garden-bed curb beside the tiled driveway, stacked pipes and loose bricks near the two-leaf gate.",
       "interpretedView": "From inside front plot looking out toward gate",
-      "assumptionsAndLimits": "Good condition sequence, not confirmation of the later intended grille.",
+      "assumptionsAndLimits": "The curved edge belongs to the planted bed. Radius and leaf widths are estimated.",
       "dimensionRefs": [
         "yard",
-        "boundary"
+        "boundary",
+        "historicGate"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 11:31"
+      "visibleStamp": "Gegal | 2026.11.08 11:31",
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "historicGate": "Two leaves and closely spaced horizontal bars. The gate is open or oblique, limiting clear-width estimates."
+      }
     },
     "IMG20261108113120.jpg": {
       "kind": "site photo",
@@ -4404,14 +4624,15 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Paving along house, bare garden, high stepped neighbour wall and exposed bricks in foreground.",
+      "visible": "Paving and conduits beside the house, bare bed and stepped neighbour wall. Brickwork runs along the front boundary.",
       "interpretedView": "Inside front garden along neighbour-side corner",
-      "assumptionsAndLimits": "The wall has different heights along its length; no survey of transitions.",
+      "assumptionsAndLimits": "The stepped wall is visible. Its heights remain estimates.",
       "dimensionRefs": [
         "yard",
         "boundary"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 11:31"
+      "visibleStamp": "Gegal | 2026.11.08 11:31",
+      "area": "front boundary"
     },
     "IMG20261108115314.jpg": {
       "kind": "site photo",
@@ -4438,12 +4659,13 @@
         }
       },
       "visible": "Tree crowns, verge, road and streetlights; only a small portion of front wall is visible.",
-      "interpretedView": "Elevated viewpoint looking outward over front boundary",
-      "assumptionsAndLimits": "Camera is elevated; exact balcony/roof station and camera height are unknown.",
+      "interpretedView": "Elevated front view over the boundary toward the road.",
+      "assumptionsAndLimits": "Likely from the first-floor front edge, paired with the downward 11:53:32 frame.",
       "dimensionRefs": [
         "yard"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 11:53"
+      "visibleStamp": "Gegal | 2026.11.08 11:53",
+      "area": "front boundary"
     },
     "IMG20261108115332.jpg": {
       "kind": "site photo",
@@ -4469,14 +4691,15 @@
           "whiteBalanceCode": 0
         }
       },
-      "visible": "Front wall, path, soil and shadow of building show footprint of garden within boundary.",
+      "visible": "Front wall, path, bed notch, drain cover and building shadow around the garden.",
       "interpretedView": "Elevated view down onto front garden",
-      "assumptionsAndLimits": "No orthographic scale; shadow edge is not a plan edge. Cannot settle full plot depth.",
+      "assumptionsAndLimits": "The view looks down from the first-floor front edge. It gives relative positions only.",
       "dimensionRefs": [
         "yard",
         "boundary"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 11:53"
+      "visibleStamp": "Gegal | 2026.11.08 11:53",
+      "area": "front boundary"
     },
     "IMG20261108120539.jpg": {
       "kind": "site photo",
@@ -4510,7 +4733,11 @@
         "frontBathroom",
         "yard"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 12:05"
+      "visibleStamp": "Gegal | 2026.11.08 12:05",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+      }
     },
     "IMG20261108120618.jpg": {
       "kind": "site photo",
@@ -4541,9 +4768,14 @@
       "assumptionsAndLimits": "Heights of wall and facade lie on different planes. Compare original earlier railing.",
       "dimensionRefs": [
         "boundary",
-        "balcony"
+        "balcony",
+        "frontBathroom"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 12:06"
+      "visibleStamp": "Gegal | 2026.11.08 12:06",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height."
+      }
     },
     "IMG20261108120632.jpg": {
       "kind": "site photo",
@@ -4574,9 +4806,14 @@
       "assumptionsAndLimits": "Extent of paving does not define the legal plot boundary.",
       "dimensionRefs": [
         "yard",
-        "boundary"
+        "boundary",
+        "historicGate"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 12:06"
+      "visibleStamp": "Gegal | 2026.11.08 12:06",
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "historicGate": "Wide driveway leaf and narrower utility-side leaf are visible. IMG20261108120632.jpg shows both shut. About eight horizontal members and approximate leaf widths can be read."
+      }
     },
     "IMG20261108120644.jpg": {
       "kind": "site photo",
@@ -4609,7 +4846,8 @@
         "yard",
         "boundary"
       ],
-      "visibleStamp": "Gegal | 2026.11.08 12:06"
+      "visibleStamp": "Gegal | 2026.11.08 12:06",
+      "area": "front boundary"
     },
     "Iphone Back far.jpeg": {
       "kind": "site photo",
@@ -4625,9 +4863,11 @@
       "dimensionRefs": [
         "spiral",
         "rearEntry",
-        "boundary"
+        "boundary",
+        "rearRail"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "rear exterior"
     },
     "Iphone Back left.jpeg": {
       "kind": "site photo",
@@ -4643,9 +4883,11 @@
       "dimensionRefs": [
         "spiral",
         "serviceTerrace",
-        "kitchen"
+        "kitchen",
+        "rearServiceWindow"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "rear exterior"
     },
     "Iphone Front left.jpeg": {
       "kind": "site photo",
@@ -4661,9 +4903,11 @@
       "dimensionRefs": [
         "masterBay",
         "balcony",
-        "frontBathroom"
+        "frontBathroom",
+        "roofGuard"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "front exterior"
     },
     "Iphone Front.jpeg": {
       "kind": "site photo",
@@ -4679,9 +4923,17 @@
       "dimensionRefs": [
         "frontBathroom",
         "boundary",
-        "balcony"
+        "balcony",
+        "hallOpening",
+        "rightDoor",
+        "roofGuard",
+        "frontTower"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+      }
     },
     "Iphone Side Porch.jpeg": {
       "kind": "site photo",
@@ -4696,9 +4948,12 @@
       "assumptionsAndLimits": "Window divisions visible; compare inside for handedness. Widths, sill heights and bed depth estimated.",
       "dimensionRefs": [
         "court",
-        "landing"
+        "landing",
+        "upperCourtWindows",
+        "courtSideDoor"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "courtyard"
     },
     "Iphone Side.jpeg": {
       "kind": "site photo",
@@ -4714,9 +4969,11 @@
       "dimensionRefs": [
         "masterBay",
         "terrace02",
-        "court"
+        "court",
+        "upperCourtWindows"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "side exterior"
     },
     "Iphone Wide Back left.jpeg": {
       "kind": "site photo",
@@ -4732,9 +4989,11 @@
       "dimensionRefs": [
         "rearEntry",
         "spiral",
-        "kitchen"
+        "kitchen",
+        "rearServiceWindow"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "rear exterior"
     },
     "Iphone Wide Back Right.jpeg": {
       "kind": "site photo",
@@ -4749,9 +5008,11 @@
       "assumptionsAndLimits": "Use for arrangement of projections, not hidden shaft section or terrace seat depth.",
       "dimensionRefs": [
         "bedroomSide",
-        "terrace02"
+        "terrace02",
+        "rearBathroom"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "rear exterior"
     },
     "Iphone Wide Back.jpeg": {
       "kind": "site photo",
@@ -4761,15 +5022,17 @@
         "sha256": "59ff9d109f2236447925847e4f540f6f150b68a53b69da5f144fd4004676b0f9",
         "exif": null
       },
-      "visible": "Tall rear wall with spiral to one side, tree and unfinished boundary wall screening lower part.",
+      "visible": "Spiral beside the rear wall. Metal fence posts continue past the spiral in projection; a tree hides the transition near the boundary.",
       "interpretedView": "Wider rear exterior across boundary and earthworks",
-      "assumptionsAndLimits": "No measured step heights for neighbour wall. Foreground excavations are temporary.",
+      "assumptionsAndLimits": "The visible runs may cross a property line. Their endpoints and ownership need a site check.",
       "dimensionRefs": [
         "rearEntry",
         "spiral",
-        "boundary"
+        "boundary",
+        "rearRail"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "rear exterior"
     },
     "Iphone Wide Front Close.jpeg": {
       "kind": "site photo",
@@ -4785,9 +5048,11 @@
       "dimensionRefs": [
         "frontBathroom",
         "balcony",
-        "hallOpening"
+        "hallOpening",
+        "rightDoor"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "front exterior"
     },
     "Iphone Wide Front.jpeg": {
       "kind": "site photo",
@@ -4802,9 +5067,14 @@
       "assumptionsAndLimits": "Useful for frontage sequence and construction state. Camera offset and scale unknown.",
       "dimensionRefs": [
         "boundary",
-        "yard"
+        "yard",
+        "hallOpening",
+        "rightDoor",
+        "frontBathroom",
+        "balcony"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "front exterior"
     },
     "Iphone Wide Side Porch.jpeg": {
       "kind": "site photo",
@@ -4819,9 +5089,11 @@
       "assumptionsAndLimits": "Clear/capped regions are visible. Walkway widths, bed depth and slat spacing unmeasured.",
       "dimensionRefs": [
         "court",
-        "terrace02"
+        "terrace02",
+        "upperCourtWindows"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "courtyard"
     },
     "Iphone Wide Side.jpeg": {
       "kind": "site photo",
@@ -4837,9 +5109,11 @@
       "dimensionRefs": [
         "masterBay",
         "terrace02",
-        "court"
+        "court",
+        "upperCourtWindows"
       ],
-      "filenameHint": "Iphone in supplied filename; device and capture time unknown"
+      "filenameHint": "Iphone in supplied filename; device and capture time unknown",
+      "area": "side exterior"
     },
     "Original.jpg": {
       "kind": "drawing",
@@ -4854,7 +5128,8 @@
       "assumptionsAndLimits": "Use written spans and the PDF. Outline proportions conflict with written plot dimensions. No camera or as-built heights.",
       "dimensionRefs": [
         "plan"
-      ]
+      ],
+      "area": "drawing"
     },
     "Photo Side entry.jpg": {
       "kind": "site photo",
@@ -4879,24 +5154,19 @@
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
-            "latitudeRef": "N",
-            "longitudeRef": "E",
-            "dateUTC": "2026:09:26",
-            "latitudeDMS": [26, 32, 35.9097],
-            "longitudeDMS": [74, 45, 29.3609],
-            "timeUTC": [6, 42, 43],
-            "method": "CELLID",
-            "altitudeM": 431
+            "hasCoordinates": true,
+            "method": "CELLID"
           }
         }
       },
       "visible": "Narrow sidelight left of worn solid door. Two top lights share overall frame; part of vertical red trim at right.",
-      "interpretedView": "Exterior facing smaller entrance on right of front",
-      "assumptionsAndLimits": "Distinct from main family-measured opening. Height, width and threshold remain estimates.",
+      "interpretedView": "From the apron facing the separate right-hand front door.",
+      "assumptionsAndLimits": "The common transom has a divider above the leaf jamb, with a low crossbar in the sidelight.",
       "dimensionRefs": [
         "rightDoor"
       ],
-      "visibleStamp": "Gegal | 2026.09.26 12:12"
+      "visibleStamp": "Gegal | 2026.09.26 12:12",
+      "area": "front exterior"
     },
     "Gemini_Generated_Image_ou1xxyou1xxyou1x.png": {
       "kind": "concept",
@@ -4909,7 +5179,8 @@
       "visible": "Finished neutral facade, warm cladding, new boundary and gate, planting and an adjacent building.",
       "interpretedView": "Rendered street-level design perspective",
       "assumptionsAndLimits": "Generated renovation concept only. Exclude from existing geometry, dates and dimensions.",
-      "dimensionRefs": []
+      "dimensionRefs": [],
+      "area": "concept"
     }
   },
   "geometryIndex": {
@@ -4923,13 +5194,13 @@
         [1.945, -0.16, 16.95, 8.45, 0, 19.08]
       ],
       "Court inner walkway": [
-        [3.81, -0.33, 5.575, 4.67, 0, 10.3]
+        [3.64, -0.33, 5.575, 4.67, 0, 10.3]
       ],
       "Court dining-side walkway": [
-        [1.18, -0.33, 5.575, 3.81, 0, 6.69]
+        [1.18, -0.33, 5.575, 3.64, 0, 6.69]
       ],
       "Court bedroom threshold": [
-        [1.12, -0.33, 10.29, 3.81, 0, 10.3]
+        [1.12, -0.33, 10.29, 3.64, 0, 10.3]
       ],
       "Main stair first flight": [
         [8.48, 0, 9.26, 8.71, 0.194118, 10.18],
@@ -4969,61 +5240,68 @@
         [6.245, 0, 0, 6.405, 3.14, 1.25]
       ],
       "Bedroom garden wall": [
-        [0.53, 0, 10.375, 0.69, 3.14, 12.875],
-        [0.53, 0, 12.875, 0.69, 0.75, 14.25],
-        [0.53, 2.35, 12.875, 0.69, 3.14, 14.25],
-        [0.53, 0, 14.25, 0.69, 3.14, 14.875]
+        [0.53, 0, 10.375, 0.69, 3.14, 10.5],
+        [0.53, 0, 10.5, 0.69, 0.12, 11.82],
+        [0.53, 2.9, 10.5, 0.69, 3.14, 11.82],
+        [0.53, 0, 11.82, 0.69, 3.14, 13.445],
+        [0.53, 0, 13.445, 0.69, 0.98, 14.695],
+        [0.53, 2.75, 13.445, 0.69, 3.14, 14.695],
+        [0.53, 0, 14.695, 0.69, 3.14, 14.875]
       ],
       "Bedroom side return": [
         [0.61, 0, 14.795, 2.025, 3.14, 14.955]
       ],
       "Bathroom outer wall": [
-        [1.945, 0, 14.875, 2.105, 3.14, 15.8],
-        [1.945, 0, 15.8, 2.105, 1.5, 16.55],
-        [1.945, 2.25, 15.8, 2.105, 3.14, 16.55],
-        [1.945, 0, 16.55, 2.105, 3.14, 17.675],
-        [1.945, 0, 17.675, 2.105, 1.5, 18.425],
-        [1.945, 2.25, 17.675, 2.105, 3.14, 18.425],
-        [1.945, 0, 18.425, 2.105, 3.14, 19]
-      ],
-      "Bedroom side window glass": [
-        [0.575, 0.75, 12.875, 0.645, 2.35, 14.25]
-      ],
-      "Bedroom side window mullion": [
-        [0.555, 0.75, 12.852, 0.665, 2.35, 12.898],
-        [0.555, 0.75, 13.5395, 0.665, 2.35, 13.5855],
-        [0.555, 0.75, 14.227, 0.665, 2.35, 14.273]
-      ],
-      "Bedroom side window rail": [
-        [0.55, 0.728, 12.875, 0.67, 0.772, 14.25],
-        [0.55, 1.928, 12.875, 0.67, 1.972, 14.25],
-        [0.55, 2.328, 12.875, 0.67, 2.372, 14.25]
-      ],
-      "Rear bathroom light 1 glass": [
-        [1.99, 1.5, 17.675, 2.06, 2.25, 18.425]
-      ],
-      "Rear bathroom light 1 mullion": [
-        [1.97, 1.5, 17.652, 2.08, 2.25, 17.698],
-        [1.97, 1.5, 18.027, 2.08, 2.25, 18.073],
-        [1.97, 1.5, 18.402, 2.08, 2.25, 18.448]
-      ],
-      "Rear bathroom light 1 rail": [
-        [1.965, 1.478, 17.675, 2.085, 1.522, 18.425],
-        [1.965, 1.828, 17.675, 2.085, 1.872, 18.425],
-        [1.965, 2.228, 17.675, 2.085, 2.272, 18.425]
+        [1.945, 0, 14.875, 2.105, 3.14, 15.86],
+        [1.945, 0, 15.86, 2.105, 1.39, 16.78],
+        [1.945, 2.62, 15.86, 2.105, 3.14, 16.78],
+        [1.945, 0, 16.78, 2.105, 3.14, 17.24],
+        [1.945, 0, 17.24, 2.105, 1.39, 18.16],
+        [1.945, 2.62, 17.24, 2.105, 3.14, 18.16],
+        [1.945, 0, 18.16, 2.105, 3.14, 19]
       ],
       "Rear bathroom light 2 glass": [
-        [1.99, 1.5, 15.8, 2.06, 2.25, 16.55]
+        [1.99, 1.39, 15.86, 2.06, 2.62, 16.78]
       ],
       "Rear bathroom light 2 mullion": [
-        [1.97, 1.5, 15.777, 2.08, 2.25, 15.823],
-        [1.97, 1.5, 16.152, 2.08, 2.25, 16.198],
-        [1.97, 1.5, 16.527, 2.08, 2.25, 16.573]
+        [1.97, 1.39, 15.837, 2.08, 2.62, 15.883],
+        [1.97, 1.39, 16.757, 2.08, 2.62, 16.803]
       ],
       "Rear bathroom light 2 rail": [
-        [1.965, 1.478, 15.8, 2.085, 1.522, 16.55],
-        [1.965, 1.828, 15.8, 2.085, 1.872, 16.55],
-        [1.965, 2.228, 15.8, 2.085, 2.272, 16.55]
+        [1.965, 1.368, 15.86, 2.085, 1.412, 16.78],
+        [1.965, 2.138, 15.86, 2.085, 2.182, 16.78],
+        [1.965, 2.598, 15.86, 2.085, 2.642, 16.78]
+      ],
+      "Rear bathroom light 2 upper divider": [
+        [1.97, 2.182, 16.297, 2.08, 2.598, 16.343]
+      ],
+      "Rear bathroom light 1 glass": [
+        [1.99, 1.39, 17.24, 2.06, 2.62, 18.16]
+      ],
+      "Rear bathroom light 1 mullion": [
+        [1.97, 1.39, 17.217, 2.08, 2.62, 17.263],
+        [1.97, 1.39, 18.137, 2.08, 2.62, 18.183]
+      ],
+      "Rear bathroom light 1 rail": [
+        [1.965, 1.368, 17.24, 2.085, 1.412, 18.16],
+        [1.965, 2.138, 17.24, 2.085, 2.182, 18.16],
+        [1.965, 2.598, 17.24, 2.085, 2.642, 18.16]
+      ],
+      "Rear bathroom light 1 upper divider": [
+        [1.97, 2.182, 17.677, 2.08, 2.598, 17.723]
+      ],
+      "Bedroom side window glass": [
+        [0.575, 0.98, 13.445, 0.645, 2.75, 14.695]
+      ],
+      "Bedroom side window mullion": [
+        [0.555, 0.98, 13.422, 0.665, 2.75, 13.468],
+        [0.555, 0.98, 14.047, 0.665, 2.75, 14.093],
+        [0.555, 0.98, 14.672, 0.665, 2.75, 14.718]
+      ],
+      "Bedroom side window rail": [
+        [0.55, 0.958, 13.445, 0.67, 1.002, 14.695],
+        [0.55, 2.328, 13.445, 0.67, 2.372, 14.695],
+        [0.55, 2.728, 13.445, 0.67, 2.772, 14.695]
       ],
       "Existing front glazing": [
         [1.79, 0, 1.115, 4.8126, 2.1336, 1.175]
@@ -5051,18 +5329,21 @@
       "Entrance sidelight divider": [
         [2.3, 0.795, 1.1, 2.35, 2.1336, 1.19]
       ],
+      "Existing right sidelight rail": [
+        [9.3, 0.75, -0.15, 10.08, 0.795, -0.06]
+      ],
       "Existing right door": [
-        [10, 0, -0.135, 11.05, 1.95, -0.075]
+        [10.08, 0, -0.135, 11.05, 1.95, -0.075]
       ],
       "Existing right sidelight": [
-        [9.3, 0, -0.135, 10, 1.95, -0.075]
+        [9.3, 0, -0.135, 10.08, 1.95, -0.075]
       ],
       "Existing right transom": [
         [9.3, 1.95, -0.135, 11.05, 2.35, -0.075]
       ],
       "Right opening frame": [
         [9.2825, 0, -0.15, 9.3175, 2.35, -0.06],
-        [9.9825, 0, -0.15, 10.0175, 2.35, -0.06],
+        [10.0625, 0, -0.15, 10.0975, 2.35, -0.06],
         [11.0325, 0, -0.15, 11.0675, 2.35, -0.06]
       ],
       "Right opening frame rail": [
@@ -5084,7 +5365,7 @@
       ],
       "Courtyard back wall": [
         [4.67, 0, 5.5, 4.83, 3.14, 6],
-        [4.67, 2.35, 6, 4.83, 3.14, 6.925],
+        [4.67, 2.43, 6, 4.83, 3.14, 6.925],
         [4.67, 0, 6.925, 4.83, 3.14, 7.675],
         [4.67, 0, 7.675, 4.83, 0.15, 9.875],
         [4.67, 2.45, 7.675, 4.83, 3.14, 9.875],
@@ -5116,31 +5397,37 @@
         [4.7025, 0.907, 9.807, 4.7975, 1.983, 9.852]
       ],
       "Ground courtyard side door": [
-        [4.69, 0, 6, 4.81, 2.1, 6.925]
+        [4.69, 0, 6, 4.81, 1.88, 6.925]
       ],
       "Courtyard door upper glass glazing": [
-        [4.715, 2.1, 6, 4.785, 2.35, 6.925]
+        [4.715, 1.88, 6, 4.785, 2.43, 6.925]
       ],
       "Kitchen stair enclosure (approximate)": [
         [8.375, 0, 10.32, 11.75, 3.14, 10.43]
       ],
       "Rear service side wall": [
-        [8.29, 0, 16.95, 8.45, 3.14, 17.32],
-        [8.29, 0, 17.32, 8.45, 0.8, 18.3],
-        [8.29, 2.35, 17.32, 8.45, 3.14, 18.3],
-        [8.29, 0, 18.3, 8.45, 3.14, 19]
+        [8.29, 0, 16.95, 8.45, 3.14, 17.25],
+        [8.29, 0, 17.25, 8.45, 0.8, 18.15],
+        [8.29, 2.35, 17.25, 8.45, 3.14, 18.15],
+        [8.29, 0, 18.15, 8.45, 3.14, 19]
       ],
-      "Rear service side window": [
-        [8.33, 0.8, 17.32, 8.4, 2.35, 18.3]
+      "Rear service side window glass": [
+        [8.335, 0.8, 17.25, 8.405, 2.35, 18.15]
       ],
-      "Rear service side window upright": [
-        [8.31, 0.8, 17.3, 8.42, 2.35, 17.345],
-        [8.31, 0.8, 17.77, 8.42, 2.35, 17.815],
-        [8.31, 0.8, 18.28, 8.42, 2.35, 18.325]
+      "Rear service side window mullion": [
+        [8.315, 0.8, 17.227, 8.425, 2.35, 17.273],
+        [8.315, 0.8, 18.127, 8.425, 2.35, 18.173]
       ],
       "Rear service side window rail": [
-        [8.31, 0.78, 17.32, 8.42, 0.825, 18.3],
-        [8.31, 2.33, 17.32, 8.42, 2.375, 18.3]
+        [8.31, 0.778, 17.25, 8.43, 0.822, 18.15],
+        [8.31, 1.898, 17.25, 8.43, 1.942, 18.15],
+        [8.31, 2.328, 17.25, 8.43, 2.372, 18.15]
+      ],
+      "Rear service side window sash": [
+        [8.3225, 0.822, 17.273, 8.4175, 0.867, 18.127],
+        [8.3225, 1.853, 17.273, 8.4175, 1.898, 18.127],
+        [8.3225, 0.867, 17.273, 8.4175, 1.853, 17.318],
+        [8.3225, 0.867, 18.082, 8.4175, 1.853, 18.127]
       ],
       "Dining side wall": [
         [1.175, 0, 1.25, 1.325, 3.14, 1.34],
@@ -5187,8 +5474,8 @@
       ],
       "Dining glazed court opening jamb or mullion": [
         [1.554, 0.025, 5.4485, 1.606, 2.64, 5.5515],
-        [2.034, 0.025, 5.4485, 2.086, 2.64, 5.5515],
-        [4.094, 0.025, 5.4485, 4.146, 2.64, 5.5515],
+        [2.1798, 0.025, 5.4485, 2.2318, 2.64, 5.5515],
+        [3.938, 0.025, 5.4485, 3.99, 2.64, 5.5515],
         [4.534, 0.025, 5.4485, 4.586, 2.64, 5.5515]
       ],
       "Dining glazed court opening crossbar": [
@@ -5219,10 +5506,10 @@
         [2.94, 0.001, 10.3235, 4.6, 0.045, 10.4265],
         [2.94, 2.008, 10.3235, 4.6, 2.052, 10.4265],
         [2.94, 2.495, 10.3235, 4.6, 2.539, 10.4265],
-        [2.94, 0.528, 10.3235, 3.64, 0.572, 10.4265]
+        [2.94, 0.76, 10.3235, 3.64, 0.804, 10.4265]
       ],
       "Courtyard sunken bed": [
-        [1.12, -0.37, 6.69, 3.81, -0.315, 10.29]
+        [1.12, -0.37, 6.69, 3.64, -0.315, 10.29]
       ],
       "Court approach step": [
         [0.55, -0.4, 5.5, 0.86, -0.27, 6.69],
@@ -5238,7 +5525,7 @@
         [8.3, 0, 10.21, 8.45, 3.14, 10.53],
         [8.3, 2.14, 10.53, 8.45, 3.14, 11.48],
         [8.3, 0, 11.48, 8.45, 3.14, 11.82],
-        [8.3, 0, 11.82, 8.45, 0.84, 12.66],
+        [8.3, 0, 11.82, 8.45, 0.72, 12.66],
         [8.3, 2.03, 11.82, 8.45, 3.14, 12.66],
         [8.3, 0, 12.66, 8.45, 3.14, 15.375]
       ],
@@ -5287,7 +5574,7 @@
         [10.285, 0, 7.17, 10.435, 3.14, 9.14]
       ],
       "Kitchen serving sill": [
-        [8.24, 0.8, 11.79, 8.51, 0.86, 12.69]
+        [8.24, 0.66, 11.79, 8.51, 0.72, 12.69]
       ],
       "Kitchen base cabinets": [
         [8.46, 0, 12.8, 8.95, 0.785, 15.27],
@@ -5303,6 +5590,9 @@
         [11.105, 0.785, 14.94, 11.675, 0.85, 15.27],
         [11.105, 0.785, 14.55, 11.22, 0.85, 14.94],
         [11.54, 0.785, 14.55, 11.675, 0.85, 14.94]
+      ],
+      "Kitchen rear window counter return": [
+        [10.53, 0.785, 14.99, 11.105, 0.85, 15.27]
       ],
       "Kitchen sink drainer and rim": [
         [11.16, 0.85, 14.06, 11.6, 0.865, 14.55],
@@ -5396,15 +5686,15 @@
         [7.12, 2.66, 18.92, 8.375, 3.14, 19.08]
       ],
       "Rear entry recess wall": [
-        [7.12, 0, 18.485, 7.3, 2.7, 18.635],
-        [7.3, 2.4, 18.485, 8.19, 2.7, 18.635],
-        [8.19, 0, 18.485, 8.375, 2.7, 18.635]
+        [7.12, 0, 18.485, 7.3, 3.14, 18.635],
+        [7.3, 2.4, 18.485, 8.19, 3.14, 18.635],
+        [8.19, 0, 18.485, 8.375, 3.14, 18.635]
       ],
       "Rear entry recess cheek": [
         [7.055, 0, 18.56, 7.185, 2.66, 19]
       ],
       "Rear entry recess hood": [
-        [7.1, 2.64, 18.48, 8.43, 2.82, 19.12]
+        [7.185, 2.48, 18.635, 8.375, 2.66, 19.12]
       ],
       "Rear screened bedroom entrance door": [
         [7.3, 0, 18.535, 8.19, 2.02, 18.585]
@@ -5439,31 +5729,47 @@
         [7.33, 0.91, 18.647, 8.2, 0.958, 18.687],
         [7.33, 1.78, 18.647, 8.2, 1.828, 18.687]
       ],
-      "Bedroom 1 projecting court-side pier": [
-        [-0.02, 0, 10.36, 0.61, 3.14, 11.9]
+      "Bedroom 1 niche back": [
+        [-0.02, 0, 10.36, 0.13, 3.14, 11.9]
+      ],
+      "Bedroom 1 niche lining": [
+        [0.13, 0, 10.36, 0.53, 3.14, 10.5],
+        [0.13, 0, 10.5, 0.53, 0.12, 11.82],
+        [0.13, 2.9, 10.5, 0.53, 3.14, 11.82],
+        [0.13, 0, 11.82, 0.53, 3.14, 11.9]
+      ],
+      "Bedroom 1 partition downstand": [
+        [4.5, 2.9, 10.45, 4.695, 3.14, 14.795]
       ],
       "Bedroom 1 road-side overhang": [
         [0.02, 2.81, 11.9, 0.53, 3.14, 14.87]
       ],
       "Courtyard door transom jamb": [
-        [4.69, 2.1, 5.977, 4.81, 2.35, 6.023],
-        [4.69, 2.1, 6.902, 4.81, 2.35, 6.948]
+        [4.69, 1.88, 5.977, 4.81, 2.43, 6.023],
+        [4.69, 1.88, 6.902, 4.81, 2.43, 6.948]
       ],
       "Courtyard door transom rail": [
-        [4.69, 2.08, 6, 4.81, 2.12, 6.925],
-        [4.69, 2.33, 6, 4.81, 2.37, 6.925]
+        [4.69, 1.86, 6, 4.81, 1.9, 6.925],
+        [4.69, 2.41, 6, 4.81, 2.45, 6.925]
       ]
     },
     "first": {
       "Master bedroom floor": [
         [1.325, 3.14, 1.2, 8.445, 3.3, 5.295]
       ],
+      "Dressing room floor": [
+        [8.555, 3.14, 3.305, 11.675, 3.3, 5.3]
+      ],
       "First floor slab": [
         [8.42, 3.14, -0.08, 11.825, 3.3, 1.05],
         [1.175, 3.14, 1.05, 11.825, 3.3, 1.2],
-        [1.175, 3.14, 5.295, 11.825, 3.3, 5.455],
+        [1.175, 3.14, 5.3, 11.825, 3.3, 5.455],
+        [1.175, 3.14, 5.295, 8.555, 3.3, 5.3],
+        [11.675, 3.14, 5.295, 11.825, 3.3, 5.3],
         [1.175, 3.14, 1.2, 1.325, 3.3, 5.295],
-        [8.445, 3.14, 1.2, 11.825, 3.3, 5.295],
+        [8.445, 3.14, 1.2, 11.825, 3.3, 3.305],
+        [8.445, 3.14, 3.305, 8.555, 3.3, 5.295],
+        [11.675, 3.14, 3.305, 11.825, 3.3, 5.295],
         [4.67, 3.14, 5.455, 11.825, 3.3, 7.24],
         [4.67, 3.14, 7.24, 4.83, 3.3, 7.41],
         [6.385, 3.14, 7.24, 11.825, 3.3, 7.41],
@@ -5578,27 +5884,67 @@
         [8.42, 3.3, 0, 8.58, 6.3, 1.125]
       ],
       "First floor rear bathroom wall": [
-        [1.945, 3.3, 14.875, 2.105, 6.3, 15.75],
-        [1.945, 3.3, 15.75, 2.105, 4.8, 16.5],
-        [1.945, 5.6, 15.75, 2.105, 6.3, 16.5],
-        [1.945, 3.3, 16.5, 2.105, 6.3, 17.75],
-        [1.945, 3.3, 17.75, 2.105, 4.8, 18.5],
-        [1.945, 5.6, 17.75, 2.105, 6.3, 18.5],
-        [1.945, 3.3, 18.5, 2.105, 6.3, 19]
+        [1.945, 3.3, 14.875, 2.105, 6.3, 15.86],
+        [1.945, 3.3, 15.86, 2.105, 4.69, 16.78],
+        [1.945, 5.92, 15.86, 2.105, 6.3, 16.78],
+        [1.945, 3.3, 16.78, 2.105, 6.3, 17.24],
+        [1.945, 3.3, 17.24, 2.105, 4.69, 18.16],
+        [1.945, 5.92, 17.24, 2.105, 6.3, 18.16],
+        [1.945, 3.3, 18.16, 2.105, 6.3, 19]
+      ],
+      "Upper rear bathroom light 2 glass": [
+        [1.99, 4.69, 15.86, 2.06, 5.92, 16.78]
+      ],
+      "Upper rear bathroom light 2 mullion": [
+        [1.97, 4.69, 15.837, 2.08, 5.92, 15.883],
+        [1.97, 4.69, 16.757, 2.08, 5.92, 16.803]
+      ],
+      "Upper rear bathroom light 2 rail": [
+        [1.965, 4.668, 15.86, 2.085, 4.712, 16.78],
+        [1.965, 5.438, 15.86, 2.085, 5.482, 16.78],
+        [1.965, 5.898, 15.86, 2.085, 5.942, 16.78]
+      ],
+      "Upper rear bathroom light 2 upper divider": [
+        [1.97, 5.482, 16.297, 2.08, 5.898, 16.343]
+      ],
+      "Upper rear bathroom light 1 glass": [
+        [1.99, 4.69, 17.24, 2.06, 5.92, 18.16]
+      ],
+      "Upper rear bathroom light 1 mullion": [
+        [1.97, 4.69, 17.217, 2.08, 5.92, 17.263],
+        [1.97, 4.69, 18.137, 2.08, 5.92, 18.183]
+      ],
+      "Upper rear bathroom light 1 rail": [
+        [1.965, 4.668, 17.24, 2.085, 4.712, 18.16],
+        [1.965, 5.438, 17.24, 2.085, 5.482, 18.16],
+        [1.965, 5.898, 17.24, 2.085, 5.942, 18.16]
+      ],
+      "Upper rear bathroom light 1 upper divider": [
+        [1.97, 5.482, 17.677, 2.08, 5.898, 17.723]
       ],
       "Front balcony railing post": [
-        [4.625, 3.3, -0.27, 4.665, 4.22, -0.23],
-        [5.265, 3.3, -0.27, 5.305, 4.22, -0.23],
-        [5.905, 3.3, -0.27, 5.945, 4.22, -0.23],
-        [6.545, 3.3, -0.27, 6.585, 4.22, -0.23],
-        [7.185, 3.3, -0.27, 7.225, 4.22, -0.23],
-        [7.825, 3.3, -0.27, 7.865, 4.22, -0.23],
-        [8.465, 3.3, -0.27, 8.505, 4.22, -0.23]
+        [4.625, 3.3, -0.27, 4.645, 4.22, -0.23],
+        [5.258, 3.3, -0.27, 5.278, 4.22, -0.23],
+        [5.891, 3.3, -0.27, 5.911, 4.22, -0.23],
+        [6.524, 3.3, -0.27, 6.544, 4.22, -0.23],
+        [7.157, 3.3, -0.27, 7.177, 4.22, -0.23],
+        [7.79, 3.3, -0.27, 7.81, 4.22, -0.23],
+        [8.423, 3.3, -0.27, 8.443, 4.22, -0.23],
+        [4.675, 3.3, -0.27, 4.695, 4.22, -0.23],
+        [5.308, 3.3, -0.27, 5.328, 4.22, -0.23],
+        [5.941, 3.3, -0.27, 5.961, 4.22, -0.23],
+        [6.574, 3.3, -0.27, 6.594, 4.22, -0.23],
+        [7.207, 3.3, -0.27, 7.227, 4.22, -0.23],
+        [7.84, 3.3, -0.27, 7.86, 4.22, -0.23],
+        [8.473, 3.3, -0.27, 8.493, 4.22, -0.23]
       ],
       "Front balcony side post": [
-        [4.625, 3.3, 0.16, 4.665, 4.22, 0.2],
-        [4.625, 3.3, 0.57, 4.665, 4.22, 0.61],
-        [4.625, 3.3, 0.98, 4.665, 4.22, 1.02]
+        [4.625, 3.3, 0.16, 4.665, 4.22, 0.18],
+        [4.625, 3.3, 0.57, 4.665, 4.22, 0.59],
+        [4.625, 3.3, 0.98, 4.665, 4.22, 1],
+        [4.625, 3.3, 0.21, 4.665, 4.22, 0.23],
+        [4.625, 3.3, 0.62, 4.665, 4.22, 0.64],
+        [4.625, 3.3, 1.03, 4.665, 4.22, 1.05]
       ],
       "Front balcony railing": [
         [4.62, 3.44, -0.27, 8.5, 3.458, -0.23],
@@ -5627,32 +5973,6 @@
       "Front balcony fascia": [
         [4.625, 3.08, -0.33, 8.5, 3.3, -0.2]
       ],
-      "Upper rear bathroom light 1 glass": [
-        [1.99, 4.8, 17.75, 2.06, 5.6, 18.5]
-      ],
-      "Upper rear bathroom light 1 mullion": [
-        [1.97, 4.8, 17.727, 2.08, 5.6, 17.773],
-        [1.97, 4.8, 18.102, 2.08, 5.6, 18.148],
-        [1.97, 4.8, 18.477, 2.08, 5.6, 18.523]
-      ],
-      "Upper rear bathroom light 1 rail": [
-        [1.965, 4.778, 17.75, 2.085, 4.822, 18.5],
-        [1.965, 5.178, 17.75, 2.085, 5.222, 18.5],
-        [1.965, 5.578, 17.75, 2.085, 5.622, 18.5]
-      ],
-      "Upper rear bathroom light 2 glass": [
-        [1.99, 4.8, 15.75, 2.06, 5.6, 16.5]
-      ],
-      "Upper rear bathroom light 2 mullion": [
-        [1.97, 4.8, 15.727, 2.08, 5.6, 15.773],
-        [1.97, 4.8, 16.102, 2.08, 5.6, 16.148],
-        [1.97, 4.8, 16.477, 2.08, 5.6, 16.523]
-      ],
-      "Upper rear bathroom light 2 rail": [
-        [1.965, 4.778, 15.75, 2.085, 4.822, 16.5],
-        [1.965, 5.178, 15.75, 2.085, 5.222, 16.5],
-        [1.965, 5.578, 15.75, 2.085, 5.622, 16.5]
-      ],
       "Master dressing partition": [
         [8.445, 3.3, 1.125, 8.555, 6.3, 4],
         [8.445, 5.45, 4, 8.555, 6.3, 5],
@@ -5664,9 +5984,9 @@
         [10.55, 3.3, 3.195, 11.75, 6.3, 3.305]
       ],
       "First bathroom inner partition": [
-        [4.82, 3.3, 14.955, 4.93, 6.3, 15.25],
-        [4.82, 5.45, 15.25, 4.93, 6.3, 16.075],
-        [4.82, 3.3, 16.075, 4.93, 6.3, 17.3],
+        [4.82, 3.3, 14.955, 4.93, 6.3, 14.97],
+        [4.82, 5.45, 14.97, 4.93, 6.3, 15.795],
+        [4.82, 3.3, 15.795, 4.93, 6.3, 17.3],
         [4.82, 5.45, 17.3, 4.93, 6.3, 18.125],
         [4.82, 3.3, 18.125, 4.93, 6.3, 18.69]
       ],
@@ -5752,16 +6072,24 @@
         [4.83, 3.3, 10.375, 6.575, 3.42, 10.565]
       ],
       "Lounge guard side post": [
-        [6.452, 3.42, 7.27, 6.508, 4.32, 7.326],
-        [6.452, 3.42, 8.063, 6.508, 4.32, 8.119],
-        [6.452, 3.42, 8.856, 6.508, 4.32, 8.912],
-        [6.452, 3.42, 9.649, 6.508, 4.32, 9.705],
-        [6.452, 3.42, 10.442, 6.508, 4.32, 10.498]
+        [6.455, 3.42, 7.27, 6.505, 4.32, 7.288],
+        [6.455, 3.42, 8.05, 6.505, 4.32, 8.068],
+        [6.455, 3.42, 8.83, 6.505, 4.32, 8.848],
+        [6.455, 3.42, 9.61, 6.505, 4.32, 9.628],
+        [6.455, 3.42, 10.39, 6.505, 4.32, 10.408],
+        [6.455, 3.42, 7.32, 6.505, 4.32, 7.338],
+        [6.455, 3.42, 8.1, 6.505, 4.32, 8.118],
+        [6.455, 3.42, 8.88, 6.505, 4.32, 8.898],
+        [6.455, 3.42, 9.66, 6.505, 4.32, 9.678],
+        [6.455, 3.42, 10.44, 6.505, 4.32, 10.458]
       ],
       "Lounge guard rear post": [
-        [4.87, 3.42, 10.442, 4.926, 4.32, 10.498],
-        [5.54, 3.42, 10.442, 5.596, 4.32, 10.498],
-        [6.21, 3.42, 10.442, 6.266, 4.32, 10.498]
+        [4.87, 3.42, 10.445, 4.888, 4.32, 10.495],
+        [5.54, 3.42, 10.445, 5.558, 4.32, 10.495],
+        [6.21, 3.42, 10.445, 6.228, 4.32, 10.495],
+        [4.92, 3.42, 10.445, 4.938, 4.32, 10.495],
+        [5.59, 3.42, 10.445, 5.608, 4.32, 10.495],
+        [6.26, 3.42, 10.445, 6.278, 4.32, 10.495]
       ],
       "Lounge guard side rail": [
         [6.4695, 3.56, 7.24, 6.4905, 3.581, 10.4595],
@@ -5976,6 +6304,12 @@
       "Bedroom 3 service terrace return": [
         [9.045, 3.3, 13.575, 9.195, 6.3, 15.875]
       ],
+      "Bedroom 3 recess plinth": [
+        [8.5, 3.3, 13.655, 9.045, 3.43, 15.795]
+      ],
+      "Bedroom 3 recess beam": [
+        [8.5, 5.92, 13.655, 9.045, 6.3, 15.795]
+      ],
       "Recess return at service room": [
         [8.5, 3.3, 15.795, 9.12, 6.3, 15.955]
       ],
@@ -6024,13 +6358,24 @@
         [4.67, 3.3, 10.125, 4.83, 4.28, 10.295]
       ],
       "Terrace 02 guard post": [
-        [1.605, 3.3, 10.18, 1.65, 4.28, 10.23],
-        [2.025, 3.3, 10.18, 2.07, 4.28, 10.23],
-        [2.445, 3.3, 10.18, 2.49, 4.28, 10.23],
-        [2.865, 3.3, 10.18, 2.91, 4.28, 10.23],
-        [3.285, 3.3, 10.18, 3.33, 4.28, 10.23],
-        [3.705, 3.3, 10.18, 3.75, 4.28, 10.23],
-        [4.125, 3.3, 10.18, 4.17, 4.28, 10.23]
+        [1.605, 3.3, 10.18, 1.623, 4.28, 10.23],
+        [2.025, 3.3, 10.18, 2.043, 4.28, 10.23],
+        [2.445, 3.3, 10.18, 2.463, 4.28, 10.23],
+        [2.865, 3.3, 10.18, 2.883, 4.28, 10.23],
+        [3.285, 3.3, 10.18, 3.303, 4.28, 10.23],
+        [3.705, 3.3, 10.18, 3.723, 4.28, 10.23],
+        [4.125, 3.3, 10.18, 4.143, 4.28, 10.23],
+        [1.655, 3.3, 10.18, 1.673, 4.28, 10.23],
+        [2.075, 3.3, 10.18, 2.093, 4.28, 10.23],
+        [2.495, 3.3, 10.18, 2.513, 4.28, 10.23],
+        [2.915, 3.3, 10.18, 2.933, 4.28, 10.23],
+        [3.335, 3.3, 10.18, 3.353, 4.28, 10.23],
+        [3.755, 3.3, 10.18, 3.773, 4.28, 10.23],
+        [4.175, 3.3, 10.18, 4.193, 4.28, 10.23]
+      ],
+      "Terrace 02 guard end post": [
+        [1.475, 3.3, 10.18, 1.515, 4.28, 10.23],
+        [4.63, 3.3, 10.18, 4.67, 4.28, 10.23]
       ],
       "Terrace 02 guard rail": [
         [1.475, 3.49, 10.18, 4.67, 3.522, 10.23],
@@ -6278,8 +6623,11 @@
       ],
       "Front roof guard rail": [
         [9.75, 6.55, -0.02, 11.125, 6.585, 0.02],
-        [9.75, 6.82, -0.02, 11.125, 6.855, 0.02],
-        [9.75, 7.09, -0.02, 11.125, 7.125, 0.02]
+        [9.75, 6.673, -0.02, 11.125, 6.708, 0.02],
+        [9.75, 6.796, -0.02, 11.125, 6.831, 0.02],
+        [9.75, 6.919, -0.02, 11.125, 6.954, 0.02],
+        [9.75, 7.042, -0.02, 11.125, 7.077, 0.02],
+        [9.75, 7.165, -0.02, 11.125, 7.2, 0.02]
       ],
       "Front roof guard post": [
         [9.75, 6.46, -0.025, 9.785, 7.2, 0.025],
@@ -6365,7 +6713,13 @@
     },
     "boundary": {
       "Front utility wall": [
-        [1.25, -0.5, -5.1, 3.15, 1.25, -4.98525]
+        [1.25, -0.5, -5.1, 1.91, 1.25, -4.98525],
+        [1.91, -0.5, -5.1, 2.22, 0.58, -4.98525],
+        [1.91, 0.93, -5.1, 2.22, 1.25, -4.98525],
+        [2.22, -0.5, -5.1, 3.15, 1.25, -4.98525]
+      ],
+      "Recessed utility meter panel": [
+        [1.91, 0.58, -5.055, 2.22, 0.93, -4.995]
       ],
       "Front compound wall": [
         [3.15, -0.5, -5.1, 12.25, 1.2, -4.98525]
@@ -6373,46 +6727,46 @@
       "Side compound wall": [
         [-2.25, -0.5, -4.94063, -2.07, 1.1, -4.4625],
         [-2.25, -0.5, -4.284, -2.07, 1.1, -1.275],
-        [-2.25, -0.5, -1.0965, -2.07, 1.1, 3],
-        [-2.25, -0.5, 3.28, -2.07, 1.1, 8],
-        [-2.25, -0.5, 8.28, -2.07, 1.1, 13],
-        [-2.25, -0.5, 13.28, -2.07, 1.1, 18],
-        [-2.25, -0.5, 18.28, -2.07, 1.1, 20.75]
+        [-2.25, -0.5, -1.0965, -2.07, 1.1, 20.75]
       ],
       "Rear compound wall": [
         [0.5, -0.5, 20.82, 12.07, 1.05, 21]
       ],
       "Side boundary pier": [
         [-2.25, -0.5, -4.4625, -1.97, 1.36, -4.284],
-        [-2.25, -0.5, -1.275, -1.97, 1.36, -1.0965],
-        [-2.25, -0.5, 3, -1.97, 1.36, 3.28],
-        [-2.25, -0.5, 8, -1.97, 1.36, 8.28],
-        [-2.25, -0.5, 13, -1.97, 1.36, 13.28],
-        [-2.25, -0.5, 18, -1.97, 1.36, 18.28]
+        [-2.25, -0.5, -1.275, -1.97, 1.36, -1.0965]
       ],
       "Front gate pillar": [
-        [-2.25, -0.5, -5.1, -2, 1.45, -4.94063],
-        [1, -0.5, -5.1, 1.25, 1.45, -4.94063]
+        [-2.25, -0.5, -5.1, -2, 1.25, -4.94063],
+        [1, -0.5, -5.1, 1.25, 1.25, -4.94063]
       ],
       "Front gate horizontal rail": [
-        [-2.05, 0.04, -5.0745, 1.05, 0.075, -5.0235],
-        [-2.05, 0.42, -5.0745, 1.05, 0.455, -5.0235],
-        [-2.05, 0.8, -5.0745, 1.05, 0.835, -5.0235],
-        [-2.05, 1.18, -5.0745, 1.05, 1.215, -5.0235]
+        [-2, -0.32, -5.075, -0.03, -0.288, -5.025],
+        [-2, -0.114571, -5.075, -0.03, -0.082571, -5.025],
+        [-2, 0.090857, -5.075, -0.03, 0.122857, -5.025],
+        [-2, 0.296286, -5.075, -0.03, 0.328286, -5.025],
+        [-2, 0.501714, -5.075, -0.03, 0.533714, -5.025],
+        [-2, 0.707143, -5.075, -0.03, 0.739143, -5.025],
+        [-2, 0.912571, -5.075, -0.03, 0.944571, -5.025],
+        [-2, 1.118, -5.075, -0.03, 1.15, -5.025],
+        [-0.01, -0.32, -5.075, 1, -0.288, -5.025],
+        [-0.01, -0.114571, -5.075, 1, -0.082571, -5.025],
+        [-0.01, 0.090857, -5.075, 1, 0.122857, -5.025],
+        [-0.01, 0.296286, -5.075, 1, 0.328286, -5.025],
+        [-0.01, 0.501714, -5.075, 1, 0.533714, -5.025],
+        [-0.01, 0.707143, -5.075, 1, 0.739143, -5.025],
+        [-0.01, 0.912571, -5.075, 1, 0.944571, -5.025],
+        [-0.01, 1.118, -5.075, 1, 1.15, -5.025]
       ],
       "Front gate upright": [
-        [-2.05, 0, -5.0745, -2.022, 1.2, -5.0235],
-        [-1.77273, 0, -5.0745, -1.74473, 1.2, -5.0235],
-        [-1.49546, 0, -5.0745, -1.46746, 1.2, -5.0235],
-        [-1.21819, 0, -5.0745, -1.19019, 1.2, -5.0235],
-        [-0.94092, 0, -5.0745, -0.91292, 1.2, -5.0235],
-        [-0.66365, 0, -5.0745, -0.63565, 1.2, -5.0235],
-        [-0.38638, 0, -5.0745, -0.35838, 1.2, -5.0235],
-        [-0.10911, 0, -5.0745, -0.08111, 1.2, -5.0235],
-        [0.16816, 0, -5.0745, 0.19616, 1.2, -5.0235],
-        [0.44543, 0, -5.0745, 0.47343, 1.2, -5.0235],
-        [0.7227, 0, -5.0745, 0.7507, 1.2, -5.0235],
-        [0.99997, 0, -5.0745, 1.02797, 1.2, -5.0235]
+        [-2, -0.32, -5.075, -1.968, 1.15, -5.025],
+        [-1.0938, -0.32, -5.075, -1.0618, 1.15, -5.025],
+        [-1.0338, -0.32, -5.075, -1.0018, 1.15, -5.025],
+        [-0.062, -0.32, -5.075, -0.03, 1.15, -5.025],
+        [-0.01, -0.32, -5.075, 0.022, 1.15, -5.025],
+        [0.4546, -0.32, -5.075, 0.4866, 1.15, -5.025],
+        [0.5146, -0.32, -5.075, 0.5466, 1.15, -5.025],
+        [0.968, -0.32, -5.075, 1, 1.15, -5.025]
       ],
       "Neighbour boundary wall": [
         [12.07, -0.5, -4.98525, 12.25, 1.8, -1.1173],
@@ -6427,20 +6781,24 @@
         [0.18, -0.5, 20.75, 0.5, 1.35, 21.07]
       ],
       "Rear boundary rail post": [
-        [0.42, 1.04, 20.86, 0.453, 1.67, 20.9],
-        [1.57, 1.04, 20.86, 1.603, 1.67, 20.9],
-        [2.72, 1.04, 20.86, 2.753, 1.67, 20.9],
-        [3.87, 1.04, 20.86, 3.903, 1.67, 20.9],
-        [5.02, 1.04, 20.86, 5.053, 1.67, 20.9],
-        [6.17, 1.04, 20.86, 6.203, 1.67, 20.9],
-        [7.32, 1.04, 20.86, 7.353, 1.67, 20.9],
-        [8.47, 1.04, 20.86, 8.503, 1.67, 20.9],
-        [9.62, 1.04, 20.86, 9.653, 1.67, 20.9]
+        [0.5, 1.05, 20.86, 0.533, 1.68, 20.9],
+        [1.453917, 1.05, 20.86, 1.486917, 1.68, 20.9],
+        [2.407833, 1.05, 20.86, 2.440833, 1.68, 20.9],
+        [3.36175, 1.05, 20.86, 3.39475, 1.68, 20.9],
+        [4.315667, 1.05, 20.86, 4.348667, 1.68, 20.9],
+        [5.269583, 1.05, 20.86, 5.302583, 1.68, 20.9],
+        [6.2235, 1.05, 20.86, 6.2565, 1.68, 20.9],
+        [7.177417, 1.05, 20.86, 7.210417, 1.68, 20.9],
+        [8.131333, 1.05, 20.86, 8.164333, 1.68, 20.9],
+        [9.08525, 1.05, 20.86, 9.11825, 1.68, 20.9],
+        [10.039167, 1.05, 20.86, 10.072167, 1.68, 20.9],
+        [10.993083, 1.05, 20.86, 11.026083, 1.68, 20.9],
+        [11.947, 1.05, 20.86, 11.98, 1.68, 20.9]
       ],
       "Rear boundary rail": [
-        [0.42, 1.19, 20.86, 9.66, 1.213, 20.9],
-        [0.42, 1.38, 20.86, 9.66, 1.403, 20.9],
-        [0.42, 1.57, 20.86, 9.66, 1.593, 20.9]
+        [0.5, 1.2, 20.86, 11.98, 1.223, 20.9],
+        [0.5, 1.39, 20.86, 11.98, 1.413, 20.9],
+        [0.5, 1.58, 20.86, 11.98, 1.603, 20.9]
       ]
     }
   }

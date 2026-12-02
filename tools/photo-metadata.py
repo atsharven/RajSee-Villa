@@ -33,22 +33,9 @@ def metadata(path):
                 value = float(value)
             exif[name] = value
     if gps:
-        # Some edited files keep hemisphere letters but discard the coordinates.
-        location = {}
-        for tag, name in [(1, "latitudeRef"), (3, "longitudeRef"), (29, "dateUTC")]:
-            if tag in gps:
-                location[name] = gps[tag]
-        for tag, name in [(2, "latitudeDMS"), (4, "longitudeDMS"), (7, "timeUTC")]:
-            if tag in gps:
-                location[name] = [float(v) for v in gps[tag]]
+        exif["gps"] = {"hasCoordinates": 2 in gps and 4 in gps}
         if 27 in gps:
-            location["method"] = gps[27][8:].rstrip(b"\x00").decode("ascii", "replace")
-        if 6 in gps:
-            location["altitudeM"] = float(gps[6]) * (-1 if gps.get(5) in (1, b"\x01") else 1)
-        if 17 in gps:
-            location["imageDirection"] = float(gps[17])
-            location["directionRef"] = gps.get(16)
-        exif["gps"] = location
+            exif["gps"]["method"] = gps[27][8:].rstrip(b"\x00").decode("ascii", "replace")
     return {**file, "exif": exif or None}
 
 

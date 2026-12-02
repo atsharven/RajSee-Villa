@@ -2,6 +2,7 @@
 RajSee.addGround = ground => {
   const { ground: floorY, groundCeiling: ceilingY } = RajSee.data.levels;
   const { hallOpening, hallCeilings, bedroomSide, lobby, kitchen, rearEntry, rightDoor, court } = RajSee.dimensions;
+  const { courtEntry, courtSideDoor, diningGlazing, rearServiceWindow, servingHatch } = RajSee.dimensions;
   const fullHeight = [floorY, ceilingY];
   const { casement } = RajSee.builder;
 
@@ -11,12 +12,13 @@ RajSee.addGround = ground => {
   ground.wall("Front hall wall", "wall", "x", 1.25, [1.25, 6.325], fullHeight, 0.16, [[entryLeft, entryRight, 0, entryHead]]);
   ground.wall("Front drawing wall", "wall", "x", 0, [6.325, 11.75], fullHeight, 0.16, [[9.3, 11.05, 0, rightDoor.openingHeight]]);
   ground.wall("Front step in wall", "wall", "z", 6.325, [0, 1.25], fullHeight, 0.16);
-  ground.wall("Bedroom garden wall", "wall", "z", 0.61, [10.375, 14.875], fullHeight, 0.16, [[12.875, 14.25, bedroomSide.sill, bedroomSide.head]]);
+  const bedroomWindowEnd = 14.875 - 0.08 - bedroomSide.cornerGap;
+  const bedroomWindowStart = bedroomWindowEnd - bedroomSide.width;
+  ground.wall("Bedroom garden wall", "wall", "z", 0.61, [10.375, 14.875], fullHeight, 0.16, [[10.50, 11.82, bedroomSide.nichePlinth, ceilingY - bedroomSide.beamDrop],
+    [bedroomWindowStart, bedroomWindowEnd, bedroomSide.sill, bedroomSide.head]]);
   ground.wall("Bedroom side return", "wall", "x", 14.875, [0.61, 2.025], fullHeight, 0.16);
-  ground.wall("Bathroom outer wall", "wall", "z", 2.025, [14.875, 19], fullHeight, 0.16, [[15.8, 16.55, 1.5, 2.25], [17.675, 18.425, 1.5, 2.25]]);
-  casement(ground, "Bedroom side window", "z", 0.61, 12.875, 14.25, bedroomSide.sill, bedroomSide.head, [0,0.5,1], [bedroomSide.sill,bedroomSide.head - 0.4,bedroomSide.head]);
-  casement(ground, "Rear bathroom light 1", "z", 2.025, 17.675, 18.425, 1.5, 2.25, [0,0.5,1], [1.5,1.85,2.25]);
-  casement(ground, "Rear bathroom light 2", "z", 2.025, 15.8, 16.55, 1.5, 2.25, [0,0.5,1], [1.5,1.85,2.25]);
+  RajSee.builder.rearBathroomWall(ground, "Bathroom outer wall", "Rear bathroom light ", fullHeight);
+  casement(ground, "Bedroom side window", "z", 0.61, bedroomWindowStart, bedroomWindowEnd, bedroomSide.sill, bedroomSide.head, [0,0.5,1], [bedroomSide.sill,bedroomSide.head - 0.4,bedroomSide.head]);
 
   // Front doors, sidelights and transoms.
   ground.box("Existing front glazing", "glass", [entryLeft, 0, 1.115], [doorLeft - entryLeft, doorHead, 0.06]);
@@ -30,25 +32,27 @@ RajSee.addGround = ground => {
   }
   ground.box("Entrance sidelight crossbar", "frame", [entryLeft, 0.745, 1.1], [sideEnd - entryLeft, 0.05, 0.09]);
   ground.box("Entrance sidelight divider", "frame", [entryLeft + 0.51, 0.795, 1.1], [0.05, doorHead - 0.795, 0.09]);
-  ground.box("Existing right door", "front-door", [10, 0, -0.135], [1.05, rightDoor.leafHeight, 0.06]);
-  ground.box("Existing right sidelight", "glass", [9.3, 0, -0.135], [0.7, rightDoor.leafHeight, 0.06]);
+  const rightSplit = 9.3 + rightDoor.sidelightWidth;
+  ground.box("Existing right sidelight rail", "frame", [9.3, rightDoor.railHeight, -0.15], [rightDoor.sidelightWidth, 0.045, 0.09]);
+  ground.box("Existing right door", "front-door", [rightSplit, 0, -0.135], [11.05 - rightSplit, rightDoor.leafHeight, 0.06]);
+  ground.box("Existing right sidelight", "glass", [9.3, 0, -0.135], [rightDoor.sidelightWidth, rightDoor.leafHeight, 0.06]);
   ground.box("Existing right transom", "glass", [9.3, rightDoor.leafHeight, -0.135], [1.75, rightDoor.openingHeight - rightDoor.leafHeight, 0.06]);
-  ground.copies("Right opening frame", "frame", [[9.2825, 0, -0.15], [9.9825, 0, -0.15], [11.0325, 0, -0.15]], [0.035, rightDoor.openingHeight, 0.09]);
+  ground.copies("Right opening frame", "frame", [[9.2825, 0, -0.15], [rightSplit - 0.0175, 0, -0.15], [11.0325, 0, -0.15]], [0.035, rightDoor.openingHeight, 0.09]);
   ground.copies("Right opening frame rail", "frame", [[9.3, rightDoor.leafHeight - 0.025, -0.15], [9.3, rightDoor.openingHeight - 0.025, -0.15]], [1.75, 0.05, 0.09]);
 
   // Partitions and openings around the courtyard.
   ground.wall("Ground bedroom 1 partition", "interior", "z", 4.75, [10.375, 14.875], fullHeight, 0.11, [[10.95, 11.875, 0, 2.15]]);
   ground.wall("Ground toilet 1 partition", "interior", "x", 14.875, [2.025, 4.75], fullHeight, 0.11, [[3, 3.875, 0, 2.15]]);
   ground.wall("Ground guest WC front wall", "interior", "x", 5.5, [8.375, 11.75], fullHeight, 0.11);
-  ground.wall("Courtyard back wall", "wall", "z", 4.75, [5.5, 10.375], fullHeight, 0.16, [[6, 6.925, 0, 2.35], [7.675, 9.875, court.largeSill, court.largeHead]]);
+  ground.wall("Courtyard back wall", "wall", "z", 4.75, [5.5, 10.375], fullHeight, 0.16, [[6, 6.925, 0, courtSideDoor.head], [7.675, 9.875, court.largeSill, court.largeHead]]);
   casement(ground, "Ground courtyard large window", "z", 4.75, 7.675, 9.875, court.largeSill, court.largeHead, [0,0.25,0.75,1], [court.largeSill,0.84,court.largeHead - 0.4,court.largeHead], [[0,1],[2,1]]);
-  ground.box("Ground courtyard side door", "door", [4.69, 0, 6], [0.12, 2.1, 0.925]);
-  ground.box("Courtyard door upper glass glazing", "glass", [4.715, 2.1, 6], [0.07, 0.25, 0.925]);
+  ground.box("Ground courtyard side door", "door", [4.69, 0, 6], [0.12, courtSideDoor.leaf, 0.925]);
+  ground.box("Courtyard door upper glass glazing", "glass", [4.715, courtSideDoor.leaf, 6], [0.07, courtSideDoor.head - courtSideDoor.leaf, 0.925]);
   ground.wall("Kitchen stair enclosure (approximate)", "interior", "x", 10.375, [8.375, 11.75], fullHeight, 0.11);
-  ground.wall("Rear service side wall", "wall", "z", 8.37, [16.95, 19], fullHeight, 0.16, [[17.32, 18.3, 0.8, 2.35]]);
-  ground.box("Rear service side window", "glass", [8.33, 0.8, 17.32], [0.07, 1.55, 0.98]);
-  ground.copies("Rear service side window upright", "frame", [[8.31, 0.8, 17.3], [8.31, 0.8, 17.77], [8.31, 0.8, 18.28]], [0.11, 1.55, 0.045]);
-  ground.copies("Rear service side window rail", "frame", [[8.31, 0.78, 17.32], [8.31, 2.33, 17.32]], [0.11, 0.045, 0.98]);
+  const { start, width, sill, head, upperBand } = rearServiceWindow;
+  ground.wall("Rear service side wall", "wall", "z", 8.37, [16.95, 19], fullHeight, 0.16, [[start, start + width, sill, head]]);
+  casement(ground, "Rear service side window", "z", 8.37, start, start + width, sill, head,
+    [0, 1], [sill, head - upperBand, head], [[0, 0]]);
   ground.wall("Dining side wall", "wall", "z", 1.25, [1.25, 5.5], fullHeight, 0.15, [[1.34, 1.72, 0, 2.54]]);
   ground.box("Dining narrow corner light glazing", "glass", [1.228, 0, 1.34], [0.044, 2.54, 0.38]);
   ground.copies("Dining narrow corner light jamb or mullion", "frame", [[1.1985, 0, 1.314], [1.1985, 0, 1.694]], [0.103, 2.54, 0.052]);
@@ -60,23 +64,25 @@ RajSee.addGround = ground => {
   ground.box("Drawing soffit", "ceiling", [6.325, hallCeilings.drawing, 1.33], [5.35, ceilingY - hallCeilings.drawing, 4.095], { overhead: true });
   ground.wall("Court facing dining", "wall", "x", 5.5, [1.25, 4.75], fullHeight, 0.15, [[1.58, 4.56, 0.025, 2.64]]);
   ground.box("Dining glazed court opening glazing", "glass", [1.58, 0.025, 5.478], [2.98, 2.615, 0.044]);
-  ground.copies("Dining glazed court opening jamb or mullion", "frame", [[1.554, 0.025, 5.4485], [2.034, 0.025, 5.4485], [4.094, 0.025, 5.4485], [4.534, 0.025, 5.4485]], [0.052, 2.615, 0.103]);
+  const diningJambs = [0, diningGlazing.leftShare, 1 - diningGlazing.rightShare, 1];
+  ground.copies("Dining glazed court opening jamb or mullion", "frame",
+    diningJambs.map(share => [1.58 + 2.98 * share - 0.026, 0.025, 5.4485]), [0.052, 2.615, 0.103]);
   ground.copies("Dining glazed court opening crossbar", "frame", [[1.58, 0.026, 5.4485], [1.58, 2.078, 5.4485], [1.58, 2.595, 5.4485]], [2.98, 0.044, 0.103]);
   ground.wall("Bedroom court wall", "wall", "x", 10.375, [0, 4.75], fullHeight, 0.15, [[2.94, 4.6, 0, 2.54]]);
-  ground.box("Bedroom 1 court entry glazing", "glass", [2.94, 0, 10.353], [0.7, 2.54, 0.044]);
-  ground.box("Bedroom 1 court entry door", "door", [3.64, 0, 10.35], [0.96, 2.03, 0.05]);
-  ground.box("Bedroom 1 court entry transom", "glass", [3.64, 2.03, 10.353], [0.96, 0.51, 0.044]);
-  ground.copies("Bedroom 1 court entry jamb or mullion", "frame", [[2.914, 0, 10.3235], [3.614, 0, 10.3235], [4.574, 0, 10.3235]], [0.052, 2.54, 0.103]);
+  ground.box("Bedroom 1 court entry glazing", "glass", [2.94, 0, 10.353], [courtEntry.doorJambX - 2.94, 2.54, 0.044]);
+  ground.box("Bedroom 1 court entry door", "door", [courtEntry.doorJambX, 0, 10.35], [4.6 - courtEntry.doorJambX, 2.03, 0.05]);
+  ground.box("Bedroom 1 court entry transom", "glass", [courtEntry.doorJambX, 2.03, 10.353], [4.6 - courtEntry.doorJambX, 0.51, 0.044]);
+  ground.copies("Bedroom 1 court entry jamb or mullion", "frame", [[2.914, 0, 10.3235], [courtEntry.doorJambX - 0.026, 0, 10.3235], [4.574, 0, 10.3235]], [0.052, 2.54, 0.103]);
   ground.copies("Bedroom 1 court entry crossbar", "frame", [[2.94, 0.001, 10.3235], [2.94, 2.008, 10.3235], [2.94, 2.495, 10.3235]], [1.66, 0.044, 0.103]);
-  ground.box("Bedroom 1 court entry crossbar", "frame", [2.94, 0.528, 10.3235], [0.7, 0.044, 0.103]);
-  ground.box("Courtyard sunken bed", "court", [1.12, court.bedBase, 6.69], [2.69, court.bedThickness, 3.6]);
+  ground.box("Bedroom 1 court entry crossbar", "frame", [2.94, courtEntry.sidelightRail, 10.3235], [courtEntry.doorJambX - 2.94, 0.044, 0.103]);
+  ground.box("Courtyard sunken bed", "court", [1.12, court.bedBase, 6.69], [courtEntry.doorJambX - 1.12, court.bedThickness, 3.6]);
   ground.box("Court approach step", "trim", [0.55, -0.4, 5.5], [0.31, 0.13, 1.19]);
   ground.box("Court approach step", "trim", [0.86, -0.4, 5.5], [0.32, 0.26, 1.19]);
 
   // Lobby and rooms along the stair.
   const wcDoor = [5.97, 6.83, 0, lobby.wcHead], smallRoomDoor = [7.56, 8.43, 0, lobby.smallRoomHead], kitchenDoor = [10.53, 11.48, 0, lobby.kitchenHead];
   ground.wall("Lobby wall by WC, small room, stair and kitchen", "interior", "z", 8.375, [5.5, 15.375], fullHeight, 0.15,
-    [wcDoor, smallRoomDoor, [9.23, 10.21, 0, 2.7], kitchenDoor, [11.82, 12.66, 0.84, 2.03]]);
+    [wcDoor, smallRoomDoor, [9.23, 10.21, 0, 2.7], kitchenDoor, [11.82, 12.66, servingHatch.sill, servingHatch.head]]);
   // November shows the two short-room doors closed. The kitchen photo shows its door open into the room.
   for (const [name, opening] of [["Guest WC",wcDoor], ["Small room",smallRoomDoor], ["Kitchen",kitchenDoor]]) {
     const [front, rear, , head] = opening, jamb = 0.045, width = rear - front - 2*jamb;
@@ -94,10 +100,12 @@ RajSee.addGround = ground => {
   ground.wall("Small room end wall", "interior", "z", 10.36, [7.17, 9.14], fullHeight, 0.15);
 
   // Kitchen worktops and rear service access.
-  ground.box("Kitchen serving sill", "counter", [8.24, 0.8, 11.79], [0.27, 0.06, 0.9]);
+  ground.box("Kitchen serving sill", "counter", [8.24, servingHatch.sill - 0.06, 11.79], [0.27, 0.06, 0.9]);
   const counterBase = kitchen.worktopHeight - kitchen.topThickness, rimTop = kitchen.worktopHeight + 0.015;
   ground.box("Kitchen base cabinets", "cabinet", [8.46, 0, 12.8], [0.49, counterBase, 2.47]);
   ground.box("Kitchen worktop", "counter", [8.435, counterBase, 12.8], [0.54, kitchen.topThickness, 2.47]);
+  ground.box("Kitchen rear window counter return", "counter", [10.53, counterBase, 14.99],
+    [11.105 - 10.53, kitchen.topThickness, 15.27 - 14.99]);
   // The sink by the rear door has one recessed bowl and a drainer toward the kitchen entrance.
   const bowl = [11.22, 14.55, 11.54, 14.94], basinFloor = kitchen.worktopHeight - kitchen.bowlDrop;
   function aroundBowl(name, material, footprint, bottom, top) {
@@ -134,17 +142,22 @@ RajSee.addGround = ground => {
   ground.wall("Ground bathroom dividing wall", "interior", "x", 16.86, [2.025, 4.75], fullHeight, 0.15);
   ground.wall("Bedroom 2 bathroom wall", "interior", "z", 4.75, [14.875, 19], fullHeight, 0.15, [[17.34, 18.13, 0, 2.1]]);
   ground.wall("Rear solid exterior wall", "wall", "x", 19, [2.025, 8.375], fullHeight, 0.16, [[7.12, 8.375, 0, 2.66]]);
-  ground.wall("Rear entry recess wall", "wall", "x", 18.56, [7.12, 8.375], [0, 2.7], 0.15, [[7.3, 7.3 + rearEntry.leafWidth, 0, rearEntry.openingHeight]]);
+  ground.wall("Rear entry recess wall", "wall", "x", 18.56, [7.12, 8.375], fullHeight, 0.15, [[7.3, 7.3 + rearEntry.leafWidth, 0, rearEntry.openingHeight]]);
   ground.wall("Rear entry recess cheek", "wall", "z", 7.12, [18.56, 19], [0, 2.66], 0.13);
-  ground.box("Rear entry recess hood", "wall", [7.1, 2.64, 18.48], [1.33, 0.18, 0.64]);
+  ground.box("Rear entry recess hood", "wall", [7.185, 2.48, 18.635], [1.19, 0.18, 19.12 - 18.635]);
   ground.box("Rear screened bedroom entrance door", "door", [7.3, 0, 18.535], [rearEntry.leafWidth, rearEntry.leafHeight, 0.05]);
   ground.box("Rear screened bedroom entrance transom", "glass", [7.3, rearEntry.leafHeight, 18.538], [rearEntry.leafWidth, rearEntry.openingHeight - rearEntry.leafHeight, 0.044]);
   ground.copies("Rear screened bedroom entrance jamb or mullion", "frame", [[7.274, 0, 18.5085], [7.3 + rearEntry.leafWidth - 0.026, 0, 18.5085]], [0.052, rearEntry.openingHeight, 0.103]);
   ground.copies("Rear screened bedroom entrance crossbar", "frame", [[7.3, 0.001, 18.5085], [7.3, rearEntry.leafHeight - 0.022, 18.5085], [7.3, rearEntry.openingHeight - 0.045, 18.5085]], [rearEntry.leafWidth, 0.044, 0.103]);
   ground.row("Rear bamboo screen slat", "bamboo", [7.33, 0.07, 18.612], [0.055, rearEntry.leafHeight - 0.13, 0.034], [(rearEntry.leafWidth - 0.08) / 10, 0, 0], 11);
   ground.copies("Rear screen crosspiece", "bamboo", [[7.33, 0.16, 18.647], [7.33, 0.91, 18.647], [7.33, rearEntry.leafHeight - 0.24, 18.647]], [rearEntry.leafWidth - 0.02, 0.048, 0.04]);
-  ground.box("Bedroom 1 projecting court-side pier", "wall", [-0.02, 0, 10.36], [0.63, ceilingY, 1.54]);
+  // The projecting pier contains a wardrobe recess that opens toward Bedroom 1.
+  ground.box("Bedroom 1 niche back", "wall", [-0.02, 0, 10.36], [0.15, ceilingY, 1.54]);
+  ground.wall("Bedroom 1 niche lining", "wall", "z", 0.33, [10.36, 11.90], fullHeight, 0.40,
+    [[10.50, 11.82, bedroomSide.nichePlinth, ceilingY - bedroomSide.beamDrop]]);
+  ground.box("Bedroom 1 partition downstand", "wall", [4.50, ceilingY - bedroomSide.beamDrop, 10.45],
+    [0.195, bedroomSide.beamDrop, 4.345]);
   ground.box("Bedroom 1 road-side overhang", "wall", [0.02, ceilingY - 0.33, 11.9], [0.51, 0.33, 2.97]);
-  ground.copies("Courtyard door transom jamb", "frame", [[4.69,2.1,5.977], [4.69,2.1,6.902]], [0.12,0.25,0.046]);
-  ground.row("Courtyard door transom rail", "frame", [4.69,2.08,6], [0.12,0.04,0.925], [0,0.25,0], 2);
+  ground.copies("Courtyard door transom jamb", "frame", [[4.69,courtSideDoor.leaf,5.977], [4.69,courtSideDoor.leaf,6.902]], [0.12,courtSideDoor.head - courtSideDoor.leaf,0.046]);
+  ground.row("Courtyard door transom rail", "frame", [4.69,courtSideDoor.leaf - 0.02,6], [0.12,0.04,0.925], [0,courtSideDoor.head - courtSideDoor.leaf,0], 2);
 };

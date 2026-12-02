@@ -9,7 +9,7 @@ The plan and site photos inform the layout. Floor heights, stairs, wall thicknes
 
 ## Using the photo reference
 
-Open the [photo and dimension reference](docs/photo-reference.json) and search for a filename, room or part name. Each image records its original file fingerprint, embedded camera data, visible features, interpreted viewpoint and uncertainties. For example, look up `IMG20261103114816.jpg`, follow `masterBay` to the modelled floor-to-sill height and projection, then compare the short return in `Iphone Front left.jpeg`.
+Open the [photo and dimension reference](docs/photo-reference.json) and search for a filename, area or part name. A photo’s optional `dimensionEvidence` records the specific count, proportion or conflict it shows. Other dimension links provide visual context. GPS is recorded as tag presence and positioning method. Each image records its original file fingerprint, embedded camera data, visible features, interpreted viewpoint and uncertainties. For example, look up `IMG20261103114816.jpg`, follow `masterBay` to the modelled floor-to-sill height and projection, then compare the short return in `Iphone Front left.jpeg`.
 
 Edit a registered value in `dimensions` with its measurement basis and endpoints. `plan` preserves written drawing dimensions and known conflicts. `geometryIndex` gives the calculated bounds of every solid in metres, including trim and repeated panes. The exporter refreshes that index and the compact offline browser input. It leaves photo observations under the original filenames. To inspect one file’s embedded metadata again, run `python tools/photo-metadata.py "path/to/photo.jpg"` with Pillow installed.
 

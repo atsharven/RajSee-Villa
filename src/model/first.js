@@ -7,10 +7,12 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
 
   addFrontBathroomWindow();
   first.wall("First floor front step wall", "wall", "z", 8.5, [0, 1.125], fullHeight, 0.16);
-  first.wall("First floor rear bathroom wall", "wall", "z", 2.025, [14.875, 19], fullHeight, 0.16, [[15.75, 16.5, 1.5, 2.3], [17.75, 18.5, 1.5, 2.3]]);
+  RajSee.builder.rearBathroomWall(first, "First floor rear bathroom wall", "Upper rear bathroom light ", fullHeight);
   // The front rail turns along the exposed balcony edge and meets the wall on the right.
-  first.row("Front balcony railing post", "metal", [4.625, 0, -0.27], [0.04, balcony.postHeight, 0.04], [0.64, 0, 0], 7);
-  first.row("Front balcony side post", "metal", [4.625, 0, 0.16], [0.04, balcony.postHeight, 0.04], [0, 0, 0.41], 3);
+  for (const offset of [0, 0.05]) {
+    first.row("Front balcony railing post", "metal", [4.625 + offset, 0, -0.27], [0.02, balcony.postHeight, 0.04], [0.633, 0, 0], 7);
+    first.row("Front balcony side post", "metal", [4.625, 0, 0.16 + offset], [0.04, balcony.postHeight, 0.02], [0, 0, 0.41], 3);
+  }
   for (const offset of [0.14, 0.29, 0.44, 0.59, 0.74, 0.90]) {
     const railY = offset / 0.92 * balcony.postHeight;
     const height = offset === 0.90 ? 0.04 : 0.018;
@@ -19,16 +21,15 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
     first.box("Front balcony right return rail", "metal", [8.46, railY, -0.23], [0.04, height, 0.15]);
   }
   first.box("Front balcony fascia", "red", [4.625, -0.22, -0.33], [3.875, 0.22, 0.13]);
-  casement(first, "Upper rear bathroom light 1", "z", 2.025, 17.75, 18.5, 1.5, 2.3, [0,0.5,1], [1.5,1.9,2.3]);
-  casement(first, "Upper rear bathroom light 2", "z", 2.025, 15.75, 16.5, 1.5, 2.3, [0,0.5,1], [1.5,1.9,2.3]);
 
   // Partitions and the courtyard-facing windows.
   first.wall("Master dressing partition", "interior", "z", 8.5, [1.125, 5.375], fullHeight, 0.11, [[4, 5, 0, 2.15]]);
   first.wall("Dressing bathroom partition", "interior", "x", 3.25, [8.5, 11.75], fullHeight, 0.11, [[9.625, 10.55, 0, 2.15]]);
-  first.wall("First bathroom inner partition", "interior", "z", 4.875, [14.955, 18.69], fullHeight, 0.11, [[15.25, 16.075, 0, 2.15], [17.3, 18.125, 0, 2.15]]);
-  first.wall("Upper courtyard back wall", "wall", "z", 4.75, [5.375, 10.375], fullHeight, 0.16, [[6.00, 6.88, 1.4, 2.65], [7.75, 9.875, 0.8, 2.65]]);
-  casement(first, "Upper courtyard large window", "z", 4.75, 7.75, 9.875, 0.8, 2.65, [0,0.25,0.75,1], [0.8,1.355,2.25,2.65]);
-  casement(first, "Upper courtyard small window", "z", 4.75, 6.00, 6.88, 1.4, 2.65, [0,0.64,1], [1.4,2.2,2.65], [[0,0]]);
+  first.wall("First bathroom inner partition", "interior", "z", 4.875, [14.955, 18.69], fullHeight, 0.11, [[14.97, 15.795, 0, 2.15], [17.3, 18.125, 0, 2.15]]);
+  const { smallSill, largeSill, head: windowHead } = RajSee.dimensions.upperCourtWindows;
+  first.wall("Upper courtyard back wall", "wall", "z", 4.75, [5.375, 10.375], fullHeight, 0.16, [[6.00, 6.88, smallSill, windowHead], [7.75, 9.875, largeSill, windowHead]]);
+  casement(first, "Upper courtyard large window", "z", 4.75, 7.75, 9.875, largeSill, windowHead, [0,0.25,0.75,1], [largeSill,1.355,2.25,windowHead]);
+  casement(first, "Upper courtyard small window", "z", 4.75, 6.00, 6.88, smallSill, windowHead, [0,0.64,1], [smallSill,2.2,windowHead], [[0,0]]);
   first.wall("Rear bathroom stacked outer wall", "wall", "x", 14.875, [2.025, 4.875], fullHeight, 0.16);
 
   // Access to the service terrace.
@@ -45,10 +46,12 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.box("Lounge void side curb", "trim", [landingEdge, 0, frontEdge], [curbWidth, curbHeight, rearEdge - frontEdge]);
   first.box("Lounge void rear curb", "trim", [courtWall, 0, rearEdge], [landingEdge + curbWidth - courtWall, curbHeight, curbWidth]);
   const railBase = curbHeight, railX = landingEdge + curbWidth / 2, railZ = rearEdge + curbWidth / 2;
-  first.row("Lounge guard side post", "rail", [railX - 0.028, railBase, frontEdge + 0.03], [0.056, 0.9, 0.056],
-    [0, 0, (railZ - frontEdge - 0.058) / 4], 5);
-  first.row("Lounge guard rear post", "rail", [courtWall + 0.04, railBase, railZ - 0.028], [0.056, 0.9, 0.056],
-    [0.67, 0, 0], 3);
+  for (const offset of [0, 0.05]) {
+    first.row("Lounge guard side post", "rail", [railX - 0.025, railBase, frontEdge + 0.03 + offset], [0.05, 0.9, 0.018],
+      [0, 0, (railZ - frontEdge - 0.11) / 4], 5);
+    first.row("Lounge guard rear post", "rail", [courtWall + 0.04 + offset, railBase, railZ - 0.025], [0.018, 0.9, 0.05],
+      [0.67, 0, 0], 3);
+  }
   for (const offset of [0.14, 0.29, 0.44, 0.59, 0.74, 0.88]) {
     const section = offset === 0.88 ? 0.048 : 0.021;
     first.box("Lounge guard side rail", "rail", [railX - section / 2, railBase + offset, frontEdge], [section, section, railZ - section / 2 - frontEdge]);
@@ -90,6 +93,10 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("Study and bedroom partition", "interior", "z", 8.5, [10.375, 13.575], fullHeight, 0.15, [[10.43, 11.32, 0, 2.16]]);
   first.wall("Study wall along stair", "interior", "x", 10.375, [8.5, 11.75], fullHeight, 0.15);
   first.wall("Bedroom 3 service terrace return", "wall", "z", 9.12, [13.575, 15.875], fullHeight, 0.15);
+  const recessWidth = 9.045 - 8.50, recessDepth = 15.795 - 13.655;
+  first.box("Bedroom 3 recess plinth", "trim", [8.50, 0, 13.655], [recessWidth, bedroom3.plinthHeight, recessDepth]);
+  first.box("Bedroom 3 recess beam", "wall", [8.50, fullHeight[1] - bedroom3.beamDrop, 13.655],
+    [recessWidth, bedroom3.beamDrop, recessDepth]);
   first.wall("Recess return at service room", "wall", "x", 15.875, [8.5, 9.12], fullHeight, 0.16);
   first.wall("First bathroom dividing wall", "interior", "x", 17.125, [2.025, 4.875], fullHeight, 0.15);
   first.box("Service terrace rear parapet", "wall", [8.58, 0, 16.81], [2.21, serviceTerrace.parapetHeight, 0.14]);
@@ -177,7 +184,7 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
         if (i === rails.length - 1) continue;
         const isVent = x0 > divider && y === transom;
         panel(isVent ? "Upper front vent panel" : "Upper front right window glass",
-          isVent ? "frame" : "glass", x0, x1, y + bar, rails[i + 1], isVent ? 0.06 : 0.044);
+          isVent ? "frame" : "frosted", x0, x1, y + bar, rails[i + 1], isVent ? 0.06 : 0.044);
       }
     }
     const ventWidth = right - bar - (divider + bar);
@@ -223,7 +230,12 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
     const railZ = front + 0.055;
     terrace.box("Terrace 02 court end wall", "wall", [insidePier, 0, front], [courtPostStart - insidePier, guard, 0.16]);
     terrace.box("Terrace 02 inner guard return", "wall", [railEnd, 0, front], [0.16, guard, 10.295 - front]);
-    terrace.row("Terrace 02 guard post", "rail", [courtPostEnd + 0.13, 0, railZ], [0.045, guard, railDepth], [0.42, 0, 0], 7);
+    for (const offset of [0, 0.05]) {
+      terrace.row("Terrace 02 guard post", "rail", [courtPostEnd + 0.13 + offset, 0, railZ], [0.018, guard, railDepth], [0.42, 0, 0], 7);
+    }
+    for (const x of [courtPostEnd, railEnd - 0.04]) {
+      terrace.box("Terrace 02 guard end post", "red", [x, 0, railZ], [0.04, guard, railDepth]);
+    }
     for (const offset of [0.19, 0.38, 0.57, 0.76, 0.96]) {
       terrace.box("Terrace 02 guard rail", "rail", [courtPostEnd, offset / 0.98 * guard, railZ], [railEnd - courtPostEnd, 0.032, railDepth]);
     }

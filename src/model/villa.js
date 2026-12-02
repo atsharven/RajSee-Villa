@@ -28,11 +28,13 @@ RajSee.model = (() => {
 
   const groundDeck = deckBuilder(ground, levels.ground);
   groundDeck("Ground floor slab", "floor", groundPlan);
-  groundDeck("Court inner walkway", "paving", [[3.81,5.5,4.75,10.375]], 0.33);
-  groundDeck("Court dining-side walkway", "paving", [[1.18,5.5,3.81,6.69]], 0.33);
-  groundDeck("Court bedroom threshold", "paving", [[1.12,10.29,3.81,10.375]], 0.33);
+  const walkwayEdge = RajSee.dimensions.courtEntry.doorJambX;
+  groundDeck("Court inner walkway", "paving", [[walkwayEdge,5.5,4.75,10.375]], 0.33);
+  groundDeck("Court dining-side walkway", "paving", [[1.18,5.5,walkwayEdge,6.69]], 0.33);
+  groundDeck("Court bedroom threshold", "paving", [[1.12,10.29,walkwayEdge,10.375]], 0.33);
   const upperDeck = deckBuilder(first, levels.first, [...stairWell, loungeVoid]);
   upperDeck("Master bedroom floor", "master-floor", [[1.325, 1.20, 8.445, 5.295]]);
+  upperDeck("Dressing room floor", "master-floor", [[8.555, 3.305, 11.675, 5.30]]);
   upperDeck("First floor slab", "floor", upperPlan);
   upperDeck("Terrace 02", "terrace", [[-0.08,10.125,4.875,14.955]]);
   upperDeck("Service terrace", "terrace", [[8.5,13.575,11.825,16.95]]);

@@ -6,7 +6,7 @@ RajSee.adv.mesh = (() => {
   const transform = (part, origin, unit) => rotated(unit.map((x, i) => x * part.s[i]), part).map((x, i) => x + origin[i]);
 
   function facesFor(part, index) {
-    if (part.noBake || part.shape || part.material === "glass") return [];
+    if (part.noBake || part.shape || RajSee.finishes.isGlass(part.material)) return [];
     const origin = center(part);
     return Array.from({ length: 6 }, (_, face) => {
       const axis = face >> 1, d = face % 2 ? -1 : 1, u = (axis + 1) % 3, v = (axis + 2) % 3;
@@ -100,7 +100,7 @@ RajSee.adv.mesh = (() => {
         }
         paints.push(point => material(runs.findLast(([start]) => point[axis] >= start)?.[1] ?? runs[0][1]));
       }
-      if (part.material === "glass") panes.push({ mid, indices });
+      if (RajSee.finishes.isGlass(part.material)) panes.push({ mid, indices });
       else opaque.push(...indices);
       displayed.push({ part, paints });
     }

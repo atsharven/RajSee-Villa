@@ -224,7 +224,7 @@ test("Finish studies override known surfaces and leave the base palette and geom
 });
 
 test("Glazing clears the villa's walls, decks, doors and projecting trim", () => {
-  const panes = parts.filter(p => p.material === "glass");
+  const panes = parts.filter(p => finishes.isGlass(p.material));
   const solidBoxes = parts.filter(p => !p.yaw && !p.tilt && !p.shape && p.material !== "frame");
   for (const pane of panes) for (const solid of solidBoxes) {
     if (pane !== solid) assert.ok(!overlaps(pane, solid), pane.name + " intersects " + solid.name);
@@ -313,6 +313,16 @@ test("The photo reference covers the original files, evidence links and every bu
   assert.equal(photos[plan.image].kind, "drawing");
   for (const [name, photo] of Object.entries(photos)) {
     assert.equal(digest(name), photo.file.sha256, name);
+    assert.ok(photo.area, name);
+    for (const [group, evidence] of Object.entries(photo.dimensionEvidence || {})) {
+      assert.ok(photo.dimensionRefs.includes(group) && evidence.trim(), name + ": " + group);
+    }
+    const gps = photo.file.exif?.gps;
+    if (gps) {
+      assert.equal(typeof gps.hasCoordinates, "boolean", name);
+      assert.ok(Object.keys(gps).every(k => k === "hasCoordinates" || k === "method"), name);
+    }
+    if (photo.derivedFrom) assert.equal(photos[photo.derivedFrom].kind, "site photo", name);
     assert.ok(photo.visible && photo.interpretedView && photo.assumptionsAndLimits, name);
     for (const key of photo.dimensionRefs) assert.ok(key === "plan" || key in dimensions, name + ": " + key);
     if (photo.kind === "concept") assert.deepEqual(photo.dimensionRefs, []);
@@ -320,6 +330,7 @@ test("The photo reference covers the original files, evidence links and every bu
   }
   for (const [key, group] of Object.entries(dimensions)) {
     assert.ok(group.basis && group.definition && Object.values(group.values).every(Number.isFinite), key);
+    assert.ok(group.referenceViews?.length || group.evidenceLimit, key + " needs a source or an explicit limit");
     for (const name of group.referenceViews || []) {
       assert.equal(photos[name].kind, "site photo");
       assert.ok(photos[name].dimensionRefs.includes(key), name + ": " + key);
@@ -349,4 +360,29 @@ test("Changing reference values moves the corresponding floor, bay and kitchen g
   offset("Water tank lid", 0.20);
   offset("Kitchen tap stem", 0.04);
   offset("Drawing soffit", 0);
+});
+
+test("Photographed door clearances, sidelight rails and rear vents survive reconstruction", () => {
+  const part = name => parts.find(p => p.name === name);
+  const partition = part("Servant room south wall");
+  const bathWall = parts.filter(p => p.name === "First bathroom inner partition");
+  const doorClearance = { p: [4.85, levels.first, 14.97], s: [0.05, 2.15, 0.825] };
+  assert.ok([partition, ...bathWall].every(p => !overlaps(p, doorClearance)));
+  assert.ok(end(doorClearance, 2) <= partition.p[2] + 1e-6);
+  const hood = part("Rear entry recess hood"), recess = part("Rear entry recess wall");
+  assert.ok(hood.p[2] >= end(recess, 2) - 1e-6);
+
+  const sidelight = part("Existing right sidelight"), rail = part("Existing right sidelight rail");
+  assert.ok(near(rail.p[0], sidelight.p[0]) && near(end(rail, 0), end(sidelight, 0)));
+  assert.ok(rail.p[1] > 0 && end(rail, 1) < end(sidelight, 1));
+  const dividers = parts.filter(p => /rear bathroom light [12] upper divider/i.test(p.name));
+  assert.equal(dividers.length, 4);
+  for (const divider of dividers) {
+    const name = divider.name.replace(" upper divider", "");
+    const glass = part(name + " glass");
+    assert.equal(glass.material, "frosted");
+    assert.ok(divider.p[1] > glass.p[1] + glass.s[1] / 2);
+    const midZ = solids.center(divider)[2], lowY = glass.p[1] + glass.s[1] / 3;
+    assert.ok(!parts.some(p => p.name.startsWith(name) && p.material === "frame" && hasPoint(p, 2.025, lowY, midZ)));
+  }
 });

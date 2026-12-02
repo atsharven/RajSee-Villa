@@ -52,7 +52,7 @@ RajSee.adv.scene = (() => {
     const part = (name, material, p, s) => ({ name, material, p, s, noBake: true });
     // Upper cabinetry and the immediate street context are schematic render details.
     const cupboards = [
-      ...Array.from({ length: 6 }, (_, i) => [11.37, 1.54, 11.01 + i*.68]),
+      ...Array.from({ length: 4 }, (_, i) => [11.37, 1.54, 10.55 + i*.68]),
       ...Array.from({ length: 3 }, (_, i) => [8.463, 1.54, 12.89 + i*.70]),
     ].flatMap((p, i) => {
       const handleX = p[0] > 10 ? p[0] - .015 : p[0] + .295;

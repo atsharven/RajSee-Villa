@@ -24,7 +24,7 @@ RajSee.finishPanel = onChange => {
           if (!value || typeof value !== "object") continue;
           const { color, rough, sample } = value;
           const valid = {};
-          if (key !== "glass" && typeof sample === "string" && Object.hasOwn(finishes.samples, sample)) valid.sample = sample;
+          if (!finishes.isGlass(key) && typeof sample === "string" && Object.hasOwn(finishes.samples, sample)) valid.sample = sample;
           if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) valid.color = color;
           if (typeof rough === "number" && rough >= .12 && rough <= 1) valid.rough = rough;
           if (Object.keys(valid).length) edits[key] = valid;
@@ -71,7 +71,7 @@ RajSee.finishPanel = onChange => {
     const key = surfaceSelect.value;
     const value = RajSee.adv.surfaces.resolve(key, appearance.colors, appearance.overrides);
     sample.value = value.sample ?? "";
-    sample.disabled = compare.checked || key === "glass";
+    sample.disabled = compare.checked || finishes.isGlass(key);
     color.value = value.color;
     get("real-hex").textContent = color.value.toUpperCase();
     rough.value = value.rough;

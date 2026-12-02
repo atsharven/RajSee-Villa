@@ -39,8 +39,12 @@ globalThis.RajSee = { dimensions: {
     "kitchenHead": 2.14
   },
   "bedroomSide": {
-    "sill": 0.75,
-    "head": 2.35
+    "sill": 0.98,
+    "head": 2.75,
+    "width": 1.25,
+    "cornerGap": 0.1,
+    "nichePlinth": 0.12,
+    "beamDrop": 0.24
   },
   "stairs": {
     "risers": 17,
@@ -81,7 +85,9 @@ globalThis.RajSee = { dimensions: {
   },
   "rightDoor": {
     "leafHeight": 1.95,
-    "openingHeight": 2.35
+    "openingHeight": 2.35,
+    "sidelightWidth": 0.78,
+    "railHeight": 0.75
   },
   "rearEntry": {
     "leafWidth": 0.89,
@@ -103,6 +109,62 @@ globalThis.RajSee = { dimensions: {
   },
   "bedroom3": {
     "openingHeight": 2.46,
-    "doorHeight": 1.93
+    "doorHeight": 1.93,
+    "plinthHeight": 0.13,
+    "beamDrop": 0.38
+  },
+  "diningGlazing": {
+    "leftShare": 0.21,
+    "rightShare": 0.2
+  },
+  "rearBathroom": {
+    "start": 15.86,
+    "width": 0.92,
+    "gap": 0.46,
+    "sill": 1.39,
+    "head": 2.62,
+    "upperBand": 0.46
+  },
+  "courtEntry": {
+    "sidelightRail": 0.76,
+    "doorJambX": 3.64
+  },
+  "rearServiceWindow": {
+    "start": 17.25,
+    "width": 0.9,
+    "sill": 0.8,
+    "head": 2.35,
+    "upperBand": 0.43
+  },
+  "upperCourtWindows": {
+    "smallSill": 1.4,
+    "largeSill": 0.8,
+    "head": 2.65
+  },
+  "historicGate": {
+    "height": 1.47,
+    "bottom": -0.32,
+    "railCount": 8,
+    "wideLeafShare": 0.66
+  },
+  "courtSideDoor": {
+    "leaf": 1.88,
+    "head": 2.43
+  },
+  "servingHatch": {
+    "sill": 0.72,
+    "head": 2.03
+  },
+  "roofGuard": {
+    "height": 0.74,
+    "railCount": 6
+  },
+  "rearRail": {
+    "start": 0.5,
+    "end": 11.98,
+    "posts": 13
+  },
+  "frontTower": {
+    "rise": 0.94
   }
 } };

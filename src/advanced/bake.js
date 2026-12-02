@@ -5,7 +5,7 @@ RajSee.adv.bake = (() => {
   function occluders(parts) {
     const list = [];
     parts.forEach((p, index) => {
-      if (p.material === "glass" || p.shape || p.noBake || p.s.some(v => v < 0.012)) return;
+      if (RajSee.finishes.isGlass(p.material) || p.shape || p.noBake || p.s.some(v => v < 0.012)) return;
       const c = RajSee.solids.center(p), yaw = p.yaw || 0, tilt = p.tilt || 0, hs = p.s.map(v => v / 2);
       let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
       for (let k = 0; k < 8; k++) {
@@ -87,7 +87,7 @@ RajSee.adv.bake = (() => {
   // Flood the air outside a horizontal slice through both doors and windows.
   // A covered porch stays exterior, and a double-height room stays interior.
   function outsideAt(parts, level, height) {
-    const shell = parts.filter(p => p.level === level && ["wall","interior","door","front-door","glass","frame"].includes(p.material)
+    const shell = parts.filter(p => p.level === level && (["wall","interior","door","front-door","frame"].includes(p.material) || RajSee.finishes.isGlass(p.material))
       && p.p[1] <= height && height < p.p[1] + p.s[1]);
     const bounds = p => [p.p[0], p.p[0]+p.s[0], p.p[2], p.p[2]+p.s[2]].map(v => Number(v.toFixed(6)));
     const rectangles = shell.map(bounds);
