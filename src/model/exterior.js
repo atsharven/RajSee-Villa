@@ -39,15 +39,15 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   roofHead.row("Front roof guard post", "metal", [9.75,L.roof,-0.025], [0.035,0.74,0.05], [0.335,0,0], 5);
 
   // Exterior projections and grilles.
-  facade.box("Front stone surround upright", "cream", [1.125, 0, 0.66], [0.65, 5.95, 0.64]);
-  facade.box("Front stone surround top", "cream", [1.125, 5.95, 0.66], [7.375, 0.85, 0.64]);
+  // The master wall steps forward from the ground-floor hall. Stone stops at each exterior face.
+  facade.box("Front stone surround upright", "cream", [1.125, 0, 0.66], [0.65, L.first, 1.17 - 0.66]);
+  facade.box("Front stone surround upright", "cream", [1.125, L.first, 0.66], [0.65, 5.95 - L.first, 1.05 - 0.66]);
+  facade.box("Front stone surround top", "cream", [1.125, 5.95, 0.66], [7.375, 0.85, 1.05 - 0.66]);
+  facade.box("Front stone roof return", "cream", [1.125, L.roof, 1.05], [7.375, 6.80 - L.roof, 0.25]);
   facade.box("Front tower red accent", "red", [11.5, 0, -0.14], [0.25, 7.4, 0.06]);
   facade.box("Front tower above roof", "wall", [11.15, L.roof, -0.08], [0.67, 0.94, 1.33]);
   facade.box("Court pergola side beam", "wall", [1.225, 6.23, 5.455], [0.25, 0.22, 4.67]);
   facade.box("Court pergola support", "wall", [1.275, L.first, 10.075], [0.2, 2.93, 0.175]);
-  facade.box("Master side red window sill", "red", [0.83, 3.84, 2.58], [0.47, 0.2, 2.34]);
-  facade.box("Master side red window canopy", "red", [0.83, 5.72, 2.58], [0.47, 0.18, 2.34]);
-  facade.box("Master side red window return", "red", [0.83, 3.84, 4.75], [0.47, 2.06, 0.17]);
   facade.box("Courtyard canopy red fascia", "red", [1.1, 6.2, 5.455], [0.125, 0.18, 4.67]);
   facade.copies("Rear side window canopy", "red", [[1.77, 2.68, 15.5], [1.77, 5.98, 15.5]], [0.27, 0.16, 3.22]);
   facade.row("Court pergola slat", "rail", [1.475, 6.25, 6.15], [3.245, 0.13, 0.077], [0, 0, 0.57], 7);

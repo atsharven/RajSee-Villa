@@ -35,11 +35,11 @@
   async function prepare() {
     for (const name of scripts) await load("advanced/" + name);
     await load("viewer/finish-panel");
-    const { size, faces, encoded } = RajSee.adv.lightmap;
+    const { width, height, faces, encoded, layout, paintRuns } = RajSee.adv.lightmap;
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
     const buffer = await new Response(stream).arrayBuffer();
-    const lightBytes = size * size * 4;
+    const lightBytes = width * height * 4;
     if (buffer.byteLength !== lightBytes + faces) throw Error("Invalid villa lightmap");
     let images;
     try {
@@ -58,7 +58,7 @@
       details.checked = false;
       details.disabled = true;
     }
-    return { size, layout: RajSee.adv.lightmap.layout, paintRuns: RajSee.adv.lightmap.paintRuns, images, light: new Uint8Array(buffer,0,lightBytes), interior: new Uint8Array(buffer,lightBytes) };
+    return { width, height, layout, paintRuns, images, light: new Uint8Array(buffer,0,lightBytes), interior: new Uint8Array(buffer,lightBytes) };
   }
 
   const realControls = section.querySelectorAll("[inert]");
@@ -106,6 +106,24 @@
       });
       if (projection) roomLabels.draw(projection.project, width, height);
     } catch (error) { fail(error); }
+  }
+  function saveImage() {
+    const note = get("image-status");
+    const light = timeSelect.selectedOptions[0].text.split(" · ")[0].toLowerCase().replaceAll(" ", "-");
+    const filename = ["RajSee", RajSee.controls.view, cameraSelect.value, get("real-palette").value, light].join("-");
+    // Capture in the same task as the draw, before WebGL releases its drawing buffer.
+    draw(canvas.clientWidth, canvas.clientHeight);
+    if (!projection) return;
+    canvas.toBlob(blob => {
+      note.hidden = false;
+      if (!blob) { note.textContent = "Could not create the image. Try again."; return; }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename + ".png";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
+      note.textContent = "Prepared " + link.download;
+    }, "image/png");
   }
   function resetCamera() {
     clearHint();
@@ -174,6 +192,7 @@
     get("real-out").onclick = () => magnify(1/1.18);
     get("real-in").onclick = () => magnify(1.18);
     get("real-reset").onclick = resetCamera;
+    get("real-image").onclick = saveImage;
     cameraSelect.onchange = selectCamera;
     timeSelect.onchange = qualitySelect.onchange = details.onchange = redraw;
   }

@@ -88,7 +88,7 @@ RajSee.adv.bake = (() => {
   // A covered porch stays exterior, and a double-height room stays interior.
   function outsideAt(parts, level, height) {
     const shell = parts.filter(p => p.level === level && ["wall","interior","door","front-door","glass","frame"].includes(p.material)
-      && p.p[1] < height && p.p[1] + p.s[1] > height);
+      && p.p[1] <= height && height < p.p[1] + p.s[1]);
     const bounds = p => [p.p[0], p.p[0]+p.s[0], p.p[2], p.p[2]+p.s[2]].map(v => Number(v.toFixed(6)));
     const rectangles = shell.map(bounds);
     function edges(axis) {
@@ -119,7 +119,7 @@ RajSee.adv.bake = (() => {
   }
 
   function run(parts, atlas) {
-    const data = new Uint8Array(atlas.size ** 2 * 4);
+    const data = new Uint8Array(atlas.width * atlas.height * 4);
     const interior = new Uint8Array(atlas.faces.length);
     data[0] = 255;
     const paintRuns = {};
@@ -172,7 +172,7 @@ RajSee.adv.bake = (() => {
           }
         }
         const sky = Math.max(skyFloor, Math.min(1, ambient / ambientOpen));
-        const pixel = 4 * ((y + j) * atlas.size + x + i);
+        const pixel = 4 * ((y + j) * atlas.width + x + i);
         data[pixel] = Math.round(255 * sky);
         // Square-root encoding gives dark interior bounces more precision.
         bounce.forEach((energy, slot) => { data[pixel + 1 + slot] = Math.round(255 * Math.sqrt(energy / sampleCount)); });
@@ -186,19 +186,19 @@ RajSee.adv.bake = (() => {
             for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
               if (i+dx < 0 || i+dx >= w || j+dy < 0 || j+dy >= h) continue;
               const k = (2-Math.abs(dx)) * (2-Math.abs(dy));
-              sum += data[4*((y+j+dy)*atlas.size + x+i+dx) + channel] * k;
+              sum += data[4*((y+j+dy)*atlas.width + x+i+dx) + channel] * k;
               weight += k;
             }
             smooth[4*(j*w+i)+channel] = Math.round(sum / weight);
           }
         }
-        for (let j = 0; j < h; j++) data.set(smooth.subarray(4*j*w,4*(j+1)*w),4*((y+j)*atlas.size+x));
+        for (let j = 0; j < h; j++) data.set(smooth.subarray(4*j*w,4*(j+1)*w),4*((y+j)*atlas.width+x));
       }
       for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
         if (i >= 0 && i < w && j >= 0 && j < h) continue;
         const sx = Math.min(w - 1, Math.max(0, i)), sy = Math.min(h - 1, Math.max(0, j));
-        const from = 4 * ((y + sy) * atlas.size + x + sx);
-        data.copyWithin(4 * ((y + j) * atlas.size + x + i), from, from + 4);
+        const from = 4 * ((y + sy) * atlas.width + x + sx);
+        data.copyWithin(4 * ((y + j) * atlas.width + x + i), from, from + 4);
       }
       if (part.material !== "wall" || !["ground", "first"].includes(part.level) || Math.abs(n[1]) > 0.15) continue;
       const plan = plans[part.level];

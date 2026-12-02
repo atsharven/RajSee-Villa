@@ -4,6 +4,7 @@ RajSee.finishes = (() => {
     "wall": "#a6b5ba",
     "interior": "#e4dbca",
     "floor": "#e8dfcc",
+    "master-floor": "#b09a81",
     "cream": "#e0ccb0",
     "red": "#aa6d5e",
     "frame": "#f3ebdd",
@@ -33,6 +34,16 @@ RajSee.finishes = (() => {
   };
 
   const facadeStone = "#cdb295";
+  // Indicative renovation samples. Pattern sizes are in metres.
+  const samples = {
+    chalk: { name: "Warm chalk paint", color: "#e6dfcc", rough: .84, metal: 0, pattern: 1, scale: .75 },
+    upvc: { name: "White uPVC", color: "#f2f1ea", rough: .42, metal: 0, pattern: 0 },
+    charcoal: { name: "Charcoal powder coat", color: "#454844", rough: .53, metal: 0, pattern: 0 },
+    stainless: { name: "Satin stainless steel", color: "#c7c8c6", rough: .34, metal: 1, pattern: 0 },
+    granite: { name: "Honed black stone", color: "#373735", rough: .38, metal: 0, pattern: 0 },
+    timber: { name: "Teak veneer", color: "#ae805b", rough: .53, metal: 0, pattern: 5, scale: .75 },
+    tile: { name: "Ivory tile · 600 mm", color: "#ded7c6", rough: .36, metal: 0, pattern: 3, scale: .60 },
+  };
   const choices = {
     base: { name: "Base model" },
     photo: {
@@ -43,6 +54,7 @@ RajSee.finishes = (() => {
         earth: "#85745f",
         paving: "#aea99d",
         interior: "#e9ddc4",
+        "master-floor": "#956c4e",
         counter: "#363331",
         terrace: "#a39e93",
         boundary: "#aea99f",
@@ -86,5 +98,5 @@ RajSee.finishes = (() => {
     return rgb(hex).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   }
 
-  return { choices, palette, rgb, linearRgb };
+  return { choices, samples, palette, rgb, linearRgb };
 })();

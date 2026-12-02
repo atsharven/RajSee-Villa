@@ -26,20 +26,21 @@ RajSee.adv.mesh = (() => {
       [face.w, face.h] = face.size.map(length => Math.min(96, Math.max(1, Math.ceil(length / 0.20))));
     }
     const sorted = [...faces].sort((a, b) => b.h - a.h);
-    for (let size = 256; size <= 2048; size *= 2) {
+    for (let width = 256; width <= 2048; width *= 2) {
       let x = 2, y = 0, row = 0;
       for (const face of sorted) {
-        if (x + face.w + 2 > size) { x = 0; y += row; row = 0; }
+        if (x + face.w + 2 > width) { x = 0; y += row; row = 0; }
         face.x = x + 1; face.y = y + 1;
         x += face.w + 2;
         row = Math.max(row, face.h + 2);
       }
-      if (y + row <= size) {
+      const height = Math.max(1, y + row);
+      if (height <= width) {
         let checksum = 2166136261;
         for (const {part, x, y, w, h} of faces) {
           for (const value of [part, x, y, w, h]) checksum = Math.imul(checksum ^ value, 16777619);
         }
-        return { byPart, faces, size, checksum: checksum >>> 0 };
+        return { byPart, faces, width, height, checksum: checksum >>> 0 };
       }
     }
     throw Error("Villa lightmap exceeds the atlas limit");
@@ -60,9 +61,9 @@ RajSee.adv.mesh = (() => {
       const indices = [];
       function vertex(i, unit, face, paint) {
         const uv = face && view === "villa" ? [
-          (face.x + (unit[face.u] + .5) * face.w) / atlas.size,
-          (face.y + (unit[face.v] + .5) * face.h) / atlas.size,
-        ] : [.5 / atlas.size, .5 / atlas.size];
+          (face.x + (unit[face.u] + .5) * face.w) / atlas.width,
+          (face.y + (unit[face.v] + .5) * face.h) / atlas.height,
+        ] : [.5 / atlas.width, .5 / atlas.height];
         vertices.push(...transform(part, mid, unit), ...rotated(shape.normals.slice(i,i+3), part), materials.indexOf(paint), ...uv);
       }
       if (part.shape === "cylinder") {
@@ -74,7 +75,7 @@ RajSee.adv.mesh = (() => {
         const runs = face && paintRuns[id];
         let paint = part.material;
         if (part.deck && face?.normal[1] < -.99) paint = "ceiling";
-        else if (part.deck && ["floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
+        else if (part.deck && ["floor","master-floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
         else if (face && interior[id]) paint = "interior";
 
         function quad(material, axis, low, high) {

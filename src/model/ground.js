@@ -4,7 +4,10 @@ RajSee.addGround = ground => {
   const fullHeight = [floorY, ceilingY];
   const { casement } = RajSee.builder;
 
-  ground.wall("Front hall wall", "wall", "x", 1.25, [1.25, 6.325], fullHeight, 0.16, [[1.475, 5.5898, 0, 2.5908]]);
+  // Keep the full 13 ft 6 in entrance beside the stone upright. The centre pane is undivided.
+  const entryLeft = 1.79, entryRight = entryLeft + 4.1148, entryHead = 2.5908;
+  const doorLeft = entryRight - 1.0922, doorHead = 2.1336, sideEnd = entryLeft + 1.07;
+  ground.wall("Front hall wall", "wall", "x", 1.25, [1.25, 6.325], fullHeight, 0.16, [[entryLeft, entryRight, 0, entryHead]]);
   ground.wall("Front drawing wall", "wall", "x", 0, [6.325, 11.75], fullHeight, 0.16, [[9.3, 11.05, 0, 2.35]]);
   ground.wall("Front step in wall", "wall", "z", 6.325, [0, 1.25], fullHeight, 0.16);
   ground.wall("Bedroom garden wall", "wall", "z", 0.61, [10.375, 14.875], fullHeight, 0.16, [[12.875, 14.25, 0.75, 2.35]]);
@@ -15,11 +18,17 @@ RajSee.addGround = ground => {
   casement(ground, "Rear bathroom light 2", "z", 2.025, 15.8, 16.55, 1.5, 2.25, [0,0.5,1], [1.5,1.85,2.25]);
 
   // Front doors, sidelights and transoms.
-  ground.box("Existing front glazing", "glass", [1.475, 0, 1.115], [3.0226, 2.1336, 0.06]);
-  ground.box("Existing front door", "front-door", [4.4976, 0, 1.115], [1.0922, 2.1336, 0.06]);
-  ground.box("Existing front transom", "glass", [1.475, 2.1336, 1.115], [4.1148, 0.4572, 0.06]);
-  ground.copies("Existing front upright", "frame", [[1.45875, 0, 1.1], [2.38375, 0, 1.1], [3.55875, 0, 1.1], [4.48135, 0, 1.1], [5.57355, 0, 1.1]], [0.0325, 2.5908, 0.09]);
-  ground.copies("Existing front rail", "frame", [[1.475, -0.025, 1.1], [1.475, 0.745, 1.1], [1.475, 2.1086, 1.1], [1.475, 2.5658, 1.1]], [4.1148, 0.05, 0.09]);
+  ground.box("Existing front glazing", "glass", [entryLeft, 0, 1.115], [doorLeft - entryLeft, doorHead, 0.06]);
+  ground.box("Existing front door", "front-door", [doorLeft, 0, 1.115], [entryRight - doorLeft, doorHead, 0.06]);
+  ground.box("Existing front transom", "glass", [entryLeft, doorHead, 1.115], [entryRight - entryLeft, entryHead - doorHead, 0.06]);
+  for (const x of [entryLeft, sideEnd - 0.02, doorLeft - 0.02, entryRight - 0.04]) {
+    ground.box("Existing front upright", "frame", [x, 0, 1.1], [0.04, entryHead, 0.09]);
+  }
+  for (const y of [0, doorHead - 0.025, entryHead - 0.05]) {
+    ground.box("Existing front rail", "frame", [entryLeft, y, 1.1], [entryRight - entryLeft, 0.05, 0.09]);
+  }
+  ground.box("Entrance sidelight crossbar", "frame", [entryLeft, 0.745, 1.1], [sideEnd - entryLeft, 0.05, 0.09]);
+  ground.box("Entrance sidelight divider", "frame", [entryLeft + 0.51, 0.795, 1.1], [0.05, doorHead - 0.795, 0.09]);
   ground.box("Existing right door", "front-door", [10, 0, -0.135], [1.05, 1.95, 0.06]);
   ground.box("Existing right sidelight", "glass", [9.3, 0, -0.135], [0.7, 1.95, 0.06]);
   ground.box("Existing right transom", "glass", [9.3, 1.95, -0.135], [1.75, 0.4, 0.06]);
@@ -31,7 +40,7 @@ RajSee.addGround = ground => {
   ground.wall("Ground toilet 1 partition", "interior", "x", 14.875, [2.025, 4.75], fullHeight, 0.11, [[3, 3.875, 0, 2.15]]);
   ground.wall("Ground guest WC front wall", "interior", "x", 5.5, [8.375, 11.75], fullHeight, 0.11);
   ground.wall("Courtyard back wall", "wall", "z", 4.75, [5.5, 10.375], fullHeight, 0.16, [[6, 6.925, 0, 2.35], [7.675, 9.875, 0.15, 2.45]]);
-  casement(ground, "Ground courtyard large window", "z", 4.75, 7.675, 9.875, 0.15, 2.45, [0,0.25,0.75,1], [0.15,0.84,2.05,2.45]);
+  casement(ground, "Ground courtyard large window", "z", 4.75, 7.675, 9.875, 0.15, 2.45, [0,0.25,0.75,1], [0.15,0.84,2.05,2.45], [[0,1],[2,1]]);
   ground.box("Ground courtyard side door", "door", [4.69, 0, 6], [0.12, 2.1, 0.925]);
   ground.box("Courtyard door upper glass glazing", "glass", [4.715, 2.1, 6], [0.07, 0.25, 0.925]);
   ground.wall("Kitchen stair enclosure (approximate)", "interior", "x", 10.375, [8.375, 11.75], fullHeight, 0.11);
@@ -64,7 +73,20 @@ RajSee.addGround = ground => {
   ground.box("Court approach step", "trim", [0.86, -0.4, 5.5], [0.32, 0.26, 1.19]);
 
   // Lobby and rooms along the stair.
-  ground.wall("Lobby wall by WC, small room, stair and kitchen", "interior", "z", 8.375, [5.5, 15.375], fullHeight, 0.15, [[5.97, 6.83, 0, 2.12], [7.56, 8.43, 0, 2.12], [9.23, 10.21, 0, 2.7], [10.53, 11.48, 0, 2.14], [11.82, 12.66, 0.84, 2.03]]);
+  const wcDoor = [5.97, 6.83, 0, 2.12], smallRoomDoor = [7.56, 8.43, 0, 2.12], kitchenDoor = [10.53, 11.48, 0, 2.14];
+  ground.wall("Lobby wall by WC, small room, stair and kitchen", "interior", "z", 8.375, [5.5, 15.375], fullHeight, 0.15,
+    [wcDoor, smallRoomDoor, [9.23, 10.21, 0, 2.7], kitchenDoor, [11.82, 12.66, 0.84, 2.03]]);
+  // November shows the two short-room doors closed. The kitchen photo shows its door open into the room.
+  for (const [name, opening] of [["Guest WC",wcDoor], ["Small room",smallRoomDoor], ["Kitchen",kitchenDoor]]) {
+    const [front, rear, , head] = opening, jamb = 0.045, width = rear - front - 2*jamb;
+    ground.copies(name + " lobby jamb", "frame", [[8.30,0,front], [8.30,0,rear-jamb]], [0.15,head,jamb]);
+    ground.box(name + " lobby lintel", "frame", [8.30,head-jamb,front+jamb], [0.15,jamb,width]);
+    if (opening === kitchenDoor) {
+      ground.box("Open kitchen lobby door", "door", [8.42,0,front+jamb], [width,head-jamb,0.04]);
+    } else {
+      ground.box(name + " lobby door", "door", [8.355,0,front+jamb], [0.04,head-jamb,width]);
+    }
+  }
   ground.wall("Small room front wall", "interior", "x", 7.17, [8.375, 10.36], fullHeight, 0.15);
   ground.wall("WC wall and under-stair store door", "interior", "x", 7.17, [10.36, 11.75], fullHeight, 0.15, [[10.71, 11.46, 0, 1.91]]);
   ground.wall("Small room rear and inner stair enclosure", "interior", "x", 9.14, [8.375, 10.54], fullHeight, 0.15);
@@ -72,12 +94,26 @@ RajSee.addGround = ground => {
 
   // Kitchen worktops and rear service access.
   ground.box("Kitchen serving sill", "counter", [8.24, 0.8, 11.79], [0.27, 0.06, 0.9]);
-  ground.box("Kitchen base cabinets", "cabinet", [11.13, 0, 10.55], [0.52, 0.785, 4.72]);
   ground.box("Kitchen base cabinets", "cabinet", [8.46, 0, 12.8], [0.49, 0.785, 2.47]);
-  ground.box("Kitchen worktop", "counter", [11.105, 0.785, 10.55], [0.57, 0.065, 4.72]);
   ground.box("Kitchen worktop", "counter", [8.435, 0.785, 12.8], [0.54, 0.065, 2.47]);
-  ground.box("Kitchen sink rim", "steel", [11.15, 0.85, 14.23], [0.44, 0.018, 0.75]);
-  ground.box("Kitchen sink bowl", "counter", [11.19, 0.868, 14.3], [0.36, 0.01, 0.61]);
+  // The sink by the rear door has one recessed bowl and a drainer toward the kitchen entrance.
+  const bowl = [11.22, 14.55, 11.54, 14.94], basinFloor = 0.675;
+  function aroundBowl(name, material, footprint, bottom, top) {
+    for (const [x,z,right,rear] of RajSee.builder.subtract(footprint, bowl)) {
+      ground.box(name, material, [x,bottom,z], [right-x,top-bottom,rear-z]);
+    }
+  }
+  ground.box("Kitchen base cabinets", "cabinet", [11.13, 0, 10.55], [0.52, basinFloor, 4.72]);
+  aroundBowl("Kitchen base cabinets", "cabinet", [11.13,10.55,11.65,15.27], basinFloor, 0.785);
+  aroundBowl("Kitchen worktop", "counter", [11.105,10.55,11.675,15.27], 0.785, 0.85);
+  aroundBowl("Kitchen sink drainer and rim", "steel", [11.16,14.06,11.60,14.99], 0.85, 0.865);
+  ground.box("Kitchen sink bowl bottom", "steel", [bowl[0],basinFloor,bowl[1]], [bowl[2]-bowl[0],0.012,bowl[3]-bowl[1]]);
+  const inside = [bowl[0]+0.012,bowl[1]+0.012,bowl[2]-0.012,bowl[3]-0.012];
+  for (const [x,z,right,rear] of RajSee.builder.subtract(bowl, inside)) {
+    ground.box("Kitchen sink bowl wall", "steel", [x,basinFloor+0.012,z], [right-x,0.865-basinFloor-0.012,rear-z]);
+  }
+  ground.box("Kitchen tap stem", "steel", [11.57,0.865,14.69], [0.023,0.19,0.023]);
+  ground.box("Kitchen tap spout", "steel", [11.43,1.032,14.69], [0.14,0.023,0.023]);
   ground.wall("Kitchen rear access", "interior", "x", 15.375, [8.375, 11.75], fullHeight, 0.15, [[8.9, 9.52, 0.78, 2.4], [9.54, 10.46, 0, 2.4], [10.47, 11.15, 0.78, 2.4]]);
   ground.box("Kitchen rear light left glazing", "glass", [8.9, 0.78, 15.353], [0.62, 1.62, 0.044]);
   ground.copies("Kitchen rear light left jamb or mullion", "frame", [[8.874, 0.78, 15.3235], [9.494, 0.78, 15.3235]], [0.052, 1.62, 0.103]);

@@ -10,7 +10,7 @@ const { sun, sky, scene, mesh, surfaces, lightmap } = RajSee.adv;
 const parts = scene.parts();
 const atlas = mesh.layout(parts);
 const bytes = gunzipSync(Buffer.from(lightmap.encoded, "base64"));
-const pixelBytes = atlas.size ** 2 * 4;
+const pixelBytes = atlas.width * atlas.height * 4;
 const flags = bytes.subarray(pixelBytes);
 const paint = { interior: flags, paintRuns: lightmap.paintRuns };
 
@@ -29,19 +29,21 @@ test("Lighting uses IST solar directions, with morning east and afternoon west",
 
 test("The lightmap matches current geometry and preserves separate paint and time-dependent bounce", () => {
   assert.equal(lightmap.source, fingerprint(), "Run node tools/bake-light.cjs to update daylight");
-  assert.equal(atlas.size, lightmap.size);
+  assert.equal(atlas.width, lightmap.width);
+  assert.equal(atlas.height, lightmap.height);
+  assert.equal(atlas.height, Math.max(...atlas.faces.map(f => f.y + f.h + 1)));
   assert.equal(atlas.checksum, lightmap.layout);
   assert.equal(atlas.faces.length, lightmap.faces);
   assert.equal(bytes.length, pixelBytes + lightmap.faces);
-  const covered = new Uint8Array(atlas.size ** 2);
+  const covered = new Uint8Array(atlas.width * atlas.height);
   assert.equal(bytes[0], 255, "Shared full-sky texel");
   for (const { x, y, w, h } of atlas.faces) {
-    assert.ok(x >= 1 && y >= 1 && x+w < atlas.size && y+h < atlas.size);
+    assert.ok(x >= 1 && y >= 1 && x+w < atlas.width && y+h < atlas.height);
     for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
-      const index = (y+j)*atlas.size + x+i;
+      const index = (y+j)*atlas.width + x+i;
       assert.ok(!covered[index]++);
       if (i < 0 || i === w || j < 0 || j === h) {
-        const edge = (y + Math.max(0,Math.min(h-1,j))) * atlas.size + x + Math.max(0,Math.min(w-1,i));
+        const edge = (y + Math.max(0,Math.min(h-1,j))) * atlas.width + x + Math.max(0,Math.min(w-1,i));
         assert.equal(bytes.readUInt32LE(index*4), bytes.readUInt32LE(edge*4), "Gutter must extend its own face");
       }
     }
@@ -50,7 +52,7 @@ test("The lightmap matches current geometry and preserves separate paint and tim
   const room = atlas.faces.findIndex(f => isCourt(f) && f.normal[0] === 1);
   const court = atlas.faces.findIndex(f => isCourt(f) && f.normal[0] === -1);
   const { x, y } = atlas.faces[room];
-  const address = 4 * (y*atlas.size+x);
+  const address = 4 * (y*atlas.width+x);
   assert.equal(flags[room],1);
   assert.equal(flags[court],0);
   assert.ok(bytes[address+3] > bytes[address+1], "Afternoon bounce reaches the shaded lounge wall");
@@ -71,6 +73,22 @@ test("Realistic meshes share the model and finish edits pack by material", () =>
   assert.deepEqual(after.A.slice(interior,interior+4), before.A.slice(interior,interior+4));
   assert.deepEqual(after.A.slice(exterior,exterior+3), new Float32Array([1,1,1]));
   assert.notEqual(palette.wall,RajSee.finishes.palette().wall);
+});
+
+test("Material samples switch the shader pattern, scan and metalness independently of tint edits", () => {
+  const palette = RajSee.finishes.palette("chalk");
+  const metal = surfaces.keys.indexOf("metal") * 4;
+  const earth = surfaces.keys.indexOf("earth") * 4;
+  function packed(sample) {
+    return surfaces.pack(palette, { metal: { sample, color: "#ffffff", rough: .5 }, earth: { sample } });
+  }
+  assert.equal(surfaces.pack(palette, {}).B[earth+3], 4, "Soil uses the dry-ground scan");
+  const steel = packed("stainless"), coat = packed("charcoal"), wood = packed("timber");
+  assert.deepEqual([...steel.A.slice(metal,metal+4)], [1,1,1,.5]);
+  assert.equal(steel.B[metal], 1);
+  assert.equal(coat.B[metal], 0, "Paint on iron is a dielectric coating");
+  assert.deepEqual([...wood.B.slice(earth,earth+4)], [0,5,.75,3], "Replacing soil must also replace its scan");
+  assert.equal(surfaces.resolve("wall",palette,{}).color, palette.wall);
 });
 
 test("Paint follows the kitchen wall into the open service bay in both the mesh and picker", () => {
@@ -101,7 +119,8 @@ test("A baked box maps every corner to its corresponding atlas edge", () => {
       const expected = [[face.u, face.x, face.w],[face.v, face.y, face.h]];
       expected.forEach(([axis,start,length], channel) => {
         const unit = shape.positions[vertex*3+axis];
-        assert.equal(result.vertices[vertex*mesh.stride+7+channel],(start+(unit+.5)*length)/atlas.size);
+        const extent = channel === 0 ? atlas.width : atlas.height;
+        assert.equal(result.vertices[vertex*mesh.stride+7+channel], Math.fround((start+(unit+.5)*length)/extent));
       });
     }
   });
