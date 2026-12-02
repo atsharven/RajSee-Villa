@@ -1,4 +1,4 @@
-// Upper rooms, landing and terraces.
+// Upper rooms, landing and terraces. All Y coordinates here start at the finished first floor.
 RajSee.addFirst = (first, facade, loungeVoid) => {
   const { first: elevation, firstCeiling } = RajSee.data.levels;
   const { landing, serviceTerrace, balcony, bedroom3 } = RajSee.dimensions;
@@ -121,10 +121,11 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
     first.box("Master bay head", "wall", [outside, head, front], [depth, surroundHead - head, width]);
     first.box("Master bay front reveal", "wall", [wallFace, sill, front], [0.15, head - sill, frame]);
     first.box("Master bay rear cheek", "wall", [outside, apronBase, rear], [depth, surroundHead - apronBase, 0.16]);
-    const surroundFront = front - 0.16, surroundDepth = wallFace - 0.64, surroundWidth = rear + 0.16 - surroundFront;
-    facade.box("Master side red window sill", "red", [0.64, apronBase - 0.16, surroundFront], [surroundDepth, 0.16, surroundWidth]);
-    facade.box("Master side red window canopy", "red", [0.64, surroundHead, surroundFront], [surroundDepth, 0.18, surroundWidth]);
-    facade.box("Master side red window return", "red", [0.64, apronBase, rear], [outside - 0.64, surroundHead - apronBase, 0.16]);
+    const surroundFace = outside - 0.215, surroundDepth = wallFace - surroundFace;
+    const surroundFront = front - 0.16, surroundWidth = rear + 0.16 - surroundFront;
+    facade.box("Master side red window sill", "red", [surroundFace, apronBase - 0.16, surroundFront], [surroundDepth, 0.16, surroundWidth]);
+    facade.box("Master side red window canopy", "red", [surroundFace, surroundHead, surroundFront], [surroundDepth, 0.18, surroundWidth]);
+    facade.box("Master side red window return", "red", [surroundFace, apronBase, rear], [outside - surroundFace, surroundHead - apronBase, 0.16]);
 
     const name = "Master side ribbon window";
     const face = (label, material, z0, z1, y0, y1, thick) =>

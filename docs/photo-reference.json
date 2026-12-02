@@ -8,9 +8,10 @@
     "gps": "GPS fields are embedded device reports. CELLID is a cell-based position fix. The GPS time is the time of the location fix; altitude is not the height of the camera above a villa floor.",
     "links": "Look up a filename in photos. Open it under sourceFolder and follow dimensionRefs into dimensions, or plan for the drawing. A link means the subject is visible, not that the number can be measured in that image. No reference means no defensible dimensional link. Byte-identical aliases provide only one observation.",
     "units": "Model lengths are metres, except the explicitly named stair and tread counts. X increases from side road to neighbour, Y up from ground finished floor = 0, Z from front to rear. Room-to-room labels and face directions are building-relative.",
-    "editing": "dimensions contains the editable reconstruction controls. basis applies to all values in its group. Change the value and its basis/source when measured; split a group if only one field gains a different basis. Plan inscriptions remain separate. Rebuild with node tools/export-model.cjs. Construction offsets and unmeasured detailing live in src/model.",
+    "editing": "dimensions contains the editable reconstruction controls. basis applies to all values in its group. Change the value and its basis/source when measured; record a field-specific basis and source in fieldEvidence if only one value is measured. Plan inscriptions remain separate. Rebuild with node tools/export-model.cjs. Construction offsets and unmeasured detailing live in src/model.",
     "geometryIndex": "Generated world bounds of every base-model solid, grouped by level and part name. Each row is [minX,minY,minZ,maxX,maxY,maxZ] in metres after rotation. Top minus bottom is vertical extent. One row per instance, rounded to 6 decimals for reproducibility. Calculated model output, never site evidence. Regenerated from the constructors.",
-    "limits": "Photos support counts, adjacency and relative placement. For a dimension, record both physical endpoints, level, unit and measurement source. A known width can constrain points on its own plane; cross-plane scale needs additional geometry and camera calibration. Materials that look alike, temporary damage, people, bricks and standard product sizes are not scale bars."
+    "limits": "Photos support counts, adjacency and relative placement. For a dimension, record both physical endpoints, level, unit and measurement source. A known width can constrain points on its own plane; cross-plane scale needs additional geometry and camera calibration. Materials that look alike, temporary damage, people, bricks and standard product sizes are not scale bars.",
+    "example": "Master side window: IMG-20260226-WA0060.jpg shows the pane arrangement; IMG20261103114816.jpg shows the sill inside; Iphone Front left.jpeg shows the short exterior return. dimensions.masterBay gives the estimated physical endpoints. geometryIndex.first lists the resulting jambs, sills, rails and individual panes."
   },
   "plan": {
     "file": "Map Ansal A-60.pdf",
@@ -19,88 +20,28 @@
     "basis": "written on drawing; as-built match requires checking",
     "units": "metres unless stated; pairs follow drawing dimensions, not XYZ axes",
     "printedSpans": {
-      "site": [
-        14.5,
-        29
-      ],
-      "drawing": [
-        5.22,
-        5.25
-      ],
-      "dining": [
-        4.94,
-        4.05
-      ],
-      "court": [
-        3.43,
-        4.695
-      ],
-      "toilet06": [
-        3,
-        1.635
-      ],
-      "bedroom1": [
-        4,
-        1.35
-      ],
+      "site": [14.5, 29],
+      "drawing": [5.22, 5.25],
+      "dining": [4.94, 4.05],
+      "court": [3.43, 4.695],
+      "toilet06": [3, 1.635],
+      "bedroom1": [4, 1.35],
       "toilet01MarkedSide": 1.84,
-      "bedroom2": [
-        3.5,
-        4.68
-      ],
-      "toilet02": [
-        2.55,
-        1.84
-      ],
-      "kitchen": [
-        3.115,
-        5
-      ],
-      "master": [
-        6.93,
-        4.05
-      ],
-      "dress": [
-        3.115,
-        2.02
-      ],
+      "bedroom2": [3.5, 4.68],
+      "toilet02": [2.55, 1.84],
+      "kitchen": [3.115, 5],
+      "master": [6.93, 4.05],
+      "dress": [3.115, 2.02],
       "toilet05": "3.115 m and 9 ft 10 in",
-      "puja": [
-        1.51,
-        1.865
-      ],
-      "terrace02Opening": [
-        1.335,
-        1.7
-      ],
-      "bedroom3": [
-        3.5,
-        4.43
-      ],
-      "toilet03": [
-        2.55,
-        2.18
-      ],
-      "study": [
-        3.115,
-        3.115
-      ],
-      "serviceTerrace": [
-        2.4,
-        3.25
-      ],
-      "servantRoom": [
-        3.5,
-        2.515
-      ],
-      "toilet04": [
-        2.55,
-        1.5
-      ],
-      "machineRoom": [
-        3.2,
-        1.6
-      ]
+      "puja": [1.51, 1.865],
+      "terrace02Opening": [1.335, 1.7],
+      "bedroom3": [3.5, 4.43],
+      "toilet03": [2.55, 2.18],
+      "study": [3.115, 3.115],
+      "serviceTerrace": [2.4, 3.25],
+      "servantRoom": [3.5, 2.515],
+      "toilet04": [2.55, 1.5],
+      "machineRoom": [3.2, 1.6]
     },
     "conflicts": [
       "Red plot outline proportions conflict with printed 14.50 × 29.00 m. Plot area is labelled 420.50 m², built-up total 3,627 ft². Do not scale setbacks from outline.",
@@ -117,7 +58,12 @@
         "first": 3.3,
         "roof": 6.46,
         "deckThickness": 0.16
-      }
+      },
+      "referenceViews": [
+        "IMG20260910163001.jpg",
+        "IMG20261103114710.jpg",
+        "IMG20261103115125.jpg"
+      ]
     },
     "hallOpening": {
       "basis": "family-reported measurement",
@@ -127,7 +73,11 @@
         "width": 4.1148,
         "height": 2.5908,
         "doorFrameWidth": 1.0922
-      }
+      },
+      "referenceViews": [
+        "IMG20260926121303.jpg",
+        "IMG20261026164244.jpg"
+      ]
     },
     "hallCeilings": {
       "basis": "family-reported measurement",
@@ -136,7 +86,11 @@
       "values": {
         "drawing": 2.8956,
         "dining": 3.048
-      }
+      },
+      "referenceViews": [
+        "IMG20261026164318.jpg",
+        "IMG20261026164342.jpg"
+      ]
     },
     "masterBay": {
       "basis": "model estimate",
@@ -146,7 +100,13 @@
         "projection": 0.32,
         "sillAboveFirst": 0.48,
         "openingHeight": 1.56
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0060.jpg",
+        "IMG20261103114816.jpg",
+        "Iphone Front left.jpeg",
+        "Iphone Side.jpeg"
+      ]
     },
     "frontBathroom": {
       "basis": "model estimate",
@@ -157,7 +117,12 @@
         "openingHeight": 1.47,
         "canopyGap": 0.08,
         "canopyProjection": 0.35
-      }
+      },
+      "referenceViews": [
+        "Front from Road.jpg",
+        "IMG-20260226-WA0050.jpg",
+        "IMG20261103114837.jpg"
+      ]
     },
     "terrace02": {
       "basis": "model estimate",
@@ -167,7 +132,12 @@
         "seatDepth": 0.47,
         "seatBodyHeight": 0.38,
         "seatCap": 0.065
-      }
+      },
+      "referenceViews": [
+        "IMG20261103115012.jpg",
+        "IMG20261103115018.jpg",
+        "Iphone Wide Back Right.jpeg"
+      ]
     },
     "lobby": {
       "basis": "model estimate",
@@ -176,7 +146,12 @@
         "wcHead": 2.12,
         "smallRoomHead": 2.12,
         "kitchenHead": 2.14
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0081.jpg",
+        "IMG-20260226-WA0083.jpg",
+        "IMG20261103114722.jpg"
+      ]
     },
     "bedroomSide": {
       "basis": "model estimate",
@@ -184,7 +159,12 @@
       "values": {
         "sill": 0.75,
         "head": 2.35
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0096.jpg",
+        "IMG20261103114646.jpg",
+        "IMG20261103114656.jpg"
+      ]
     },
     "stairs": {
       "basis": "model estimate",
@@ -192,7 +172,12 @@
       "values": {
         "risers": 17,
         "firstRunRisers": 9
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0029.jpg",
+        "IMG-20260226-WA0047.jpg",
+        "IMG-20260226-WA0092.jpg"
+      ]
     },
     "spiral": {
       "basis": "model estimate",
@@ -200,7 +185,11 @@
       "values": {
         "treads": 18,
         "guardHeight": 0.95
-      }
+      },
+      "referenceViews": [
+        "Iphone Back left.jpeg",
+        "Iphone Wide Back left.jpeg"
+      ]
     },
     "roofHead": {
       "basis": "model estimate",
@@ -212,7 +201,8 @@
         "tankHeight": 1.27,
         "tankDiameter": 1.2,
         "lidThickness": 0.07
-      }
+      },
+      "source": "docs/layout-review.md (Roof), owner account and machine-room plan. No calibrated tank view."
     },
     "landing": {
       "basis": "model estimate",
@@ -220,7 +210,11 @@
       "values": {
         "curbHeight": 0.12,
         "curbWidth": 0.19
-      }
+      },
+      "referenceViews": [
+        "IMG20261103114750.jpg",
+        "IMG20261103115125.jpg"
+      ]
     },
     "boundary": {
       "basis": "model estimate",
@@ -230,7 +224,13 @@
         "sideHeight": 1.6,
         "rearHeight": 1.55,
         "utilityHeight": 1.75
-      }
+      },
+      "referenceViews": [
+        "IMG20260910161538.jpg",
+        "IMG20261026170021.jpg",
+        "IMG20261103114247.jpg",
+        "IMG20261108113109.jpg"
+      ]
     },
     "kitchen": {
       "basis": "model estimate",
@@ -239,21 +239,35 @@
         "worktopHeight": 0.85,
         "topThickness": 0.065,
         "bowlDrop": 0.175
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0079.jpg",
+        "IMG-20260226-WA0081.jpg",
+        "IMG-20260226-WA0090.jpg"
+      ]
     },
     "serviceTerrace": {
       "basis": "model estimate",
       "definition": "Finished service deck to top of modelled parapet on rear and neighbour side.",
       "values": {
         "parapetHeight": 0.97
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0037.jpg",
+        "Iphone Back left.jpeg"
+      ]
     },
     "yard": {
       "basis": "model estimate",
       "definition": "Plan radius of curved bed edge. Photographed enclosure and approach paving do not establish legal plot depth.",
       "values": {
         "gardenRadius": 1.12
-      }
+      },
+      "referenceViews": [
+        "IMG20261028130950.jpg",
+        "IMG20261108113109.jpg",
+        "IMG20261108115332.jpg"
+      ]
     },
     "rightDoor": {
       "basis": "model estimate",
@@ -261,7 +275,11 @@
       "values": {
         "leafHeight": 1.95,
         "openingHeight": 2.35
-      }
+      },
+      "referenceViews": [
+        "IMG20260714105951.jpg",
+        "Photo Side entry.jpg"
+      ]
     },
     "rearEntry": {
       "basis": "model estimate",
@@ -270,7 +288,12 @@
         "leafWidth": 0.89,
         "leafHeight": 2.02,
         "openingHeight": 2.4
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0066.jpg",
+        "IMG-20260226-WA0069.jpg",
+        "Iphone Wide Back left.jpeg"
+      ]
     },
     "court": {
       "basis": "model estimate",
@@ -280,7 +303,12 @@
         "bedThickness": 0.055,
         "largeSill": 0.15,
         "largeHead": 2.45
-      }
+      },
+      "referenceViews": [
+        "IMG20260926121346.jpg",
+        "Iphone Side Porch.jpeg",
+        "Iphone Wide Side Porch.jpeg"
+      ]
     },
     "roofParapet": {
       "basis": "model estimate",
@@ -288,14 +316,23 @@
       "values": {
         "front": 0.75,
         "typical": 0.86
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0034.jpg"
+      ]
     },
     "balcony": {
       "basis": "model estimate",
       "definition": "Front balcony finished deck to top of metal guard posts.",
       "values": {
         "postHeight": 0.92
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0059.jpg",
+        "IMG20261103114800.jpg",
+        "IMG20261103114936.jpg",
+        "Iphone Front left.jpeg"
+      ]
     },
     "bedroom3": {
       "basis": "model estimate",
@@ -303,7 +340,12 @@
       "values": {
         "openingHeight": 2.46,
         "doorHeight": 1.93
-      }
+      },
+      "referenceViews": [
+        "IMG-20260226-WA0044.jpg",
+        "IMG20261103114954.jpg",
+        "IMG20261103114959.jpg"
+      ]
     }
   },
   "photos": {
@@ -311,10 +353,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3899,
-          2356
-        ],
+        "pixels": [3899, 2356],
         "sha256": "44f54a112daeba0e446085b1055807cb0514e799e30af4430d2a3397d06ed7d6",
         "exif": {
           "make": "realme",
@@ -344,10 +383,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "ad4bfc80434323ac4788e1d4435d65ac7f894dddc2654a9dd3473adb8024db7f",
         "exif": {
           "make": "realme",
@@ -362,30 +398,18 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 125,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.8154
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.7292
-            ],
-            "timeUTC": [
-              11.0,
-              13.0,
-              3.0
-            ],
+            "latitudeDMS": [26, 32, 33.8154],
+            "longitudeDMS": [74, 45, 28.7292],
+            "timeUTC": [11, 13, 3],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -404,10 +428,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "bb6b640506b5dc7403e352df04228f7f23e157b2c8bd69613bef142970a8abde",
         "exif": {
           "make": "realme",
@@ -422,30 +443,18 @@
           "exposureSeconds": 0.010005,
           "fNumber": 2.2,
           "iso": 160,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.8291
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.5369
-            ],
-            "timeUTC": [
-              11.0,
-              12.0,
-              25.0
-            ],
+            "latitudeDMS": [26, 32, 33.8291],
+            "longitudeDMS": [74, 45, 28.5369],
+            "timeUTC": [11, 12, 25],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -465,10 +474,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "fd3f46641dd04a276ee69c1b3987625ca1d8afec3d862c38799d8c64098294d7",
         "exif": {
           "make": "realme",
@@ -483,30 +489,18 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 250,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              34.2068
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.5919
-            ],
-            "timeUTC": [
-              11.0,
-              13.0,
-              24.0
-            ],
+            "latitudeDMS": [26, 32, 34.2068],
+            "longitudeDMS": [74, 45, 28.5919],
+            "timeUTC": [11, 13, 24],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -525,10 +519,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "e8c4dbde40439ea1f4cb6172d513bdc34de2b0710f5bdfbda4d412ee71fd6a00",
         "exif": {
           "make": "realme",
@@ -543,30 +534,18 @@
           "exposureSeconds": 0.008211,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.8291
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.5369
-            ],
-            "timeUTC": [
-              11.0,
-              12.0,
-              25.0
-            ],
+            "latitudeDMS": [26, 32, 33.8291],
+            "longitudeDMS": [74, 45, 28.5369],
+            "timeUTC": [11, 12, 25],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -585,10 +564,7 @@
       "kind": "concept",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1195,
-          896
-        ],
+        "pixels": [1195, 896],
         "sha256": "ebc20e572b7f16bcaa49fad4f102e3edc3359f061d3bc1dd93c047cde329ad50",
         "exif": null
       },
@@ -601,10 +577,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "7c432e6c736097c8d27bd4bc05126977431211a4d137b42570b43b56ff53bc85",
         "exif": null
       },
@@ -620,10 +593,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "8911fc5cdcddfdf2b81ba1846fb4363fe0a36f7d63d6a204624763ebc8d0a8d8",
         "exif": null
       },
@@ -640,10 +610,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "3445980de2795b884733e3091be30d2fe1ff380a3f894c4b3fefe9f21fb0f0f6",
         "exif": null
       },
@@ -657,10 +624,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "b696602233e19f3d735e4e711ff9a5f768765fc29b6a068b6631d3cbb0e19835",
         "exif": null
       },
@@ -676,10 +640,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "6036cfdcb57a4bbe8c27bf8144bbbd4a0c45a6a1206e874a1bb11405dd8bb0fb",
         "exif": null
       },
@@ -693,10 +654,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "aa5991aef21bd085fd7c7d2b232eca9cff6a8c5bfba1e6e2691d844318d38244",
         "exif": null
       },
@@ -710,10 +668,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "5a2b67eac1256ae0036f424da37c467f7e5517f1fb614b6535ed27081b17b2fa",
         "exif": null
       },
@@ -727,10 +682,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "bdc7d62bd471dbeff9b7830ba93d6b68c561410340fbcc68bca0d00f227579b9",
         "exif": null
       },
@@ -746,10 +698,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "73fd6458a4c90300c6c74219848f06e7f97c4db53a9b0b547ea291d9f8d7a4dc",
         "exif": null
       },
@@ -763,10 +712,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "bf8cc413fc66f218ab0e0d546c3e1efce01621aa13bd157ed7fffdfe5462be2a",
         "exif": null
       },
@@ -780,10 +726,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "6d30bd90de8a13e1b52033c5e02a7f08931a10dea44d5419915ec3202cf4050c",
         "exif": null
       },
@@ -799,10 +742,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "ac1a64a1c6cd031cfe476f5d3588983090fd0933d2867d8e890cf5693e6645af",
         "exif": null
       },
@@ -818,10 +758,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "67f5e7666f3676a68e3729646639b384432cc0453ef73107178d30b8ccd9a407",
         "exif": null
       },
@@ -838,10 +775,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "eeda5b4f3e62be4e83b2481b16c4f8b0c934848faece6ed995205ecf672baf71",
         "exif": null
       },
@@ -857,10 +791,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "4c26dbab8a18f0a39d7150d96ea588158d58a853793de25d4352c4ef690b92b8",
         "exif": null
       },
@@ -876,10 +807,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "4bbd2815306ca72587a8505f0bbc79b3154dd284a01d52606f2816fd13fa7e8b",
         "exif": null
       },
@@ -895,10 +823,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "0932f88687f05247b9797758c50495c9280f6c01a20e5a64ffc164f9eca05dfe",
         "exif": null
       },
@@ -915,10 +840,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "f52bc083e07b53636bbfdb7ea9d6e25c4023d2dbfdef86fa5fba92ff28662b6c",
         "exif": null
       },
@@ -932,10 +854,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "4afec1fd1dcca2d6068a02552f5b1fab30059242659bc504781add30354fd673",
         "exif": null
       },
@@ -949,10 +868,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "37996d2534604e54f41ded095b874ba82e82f89556a5ecdfb72da8af44768fa9",
         "exif": null
       },
@@ -966,10 +882,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "04c869454c28d8b7092d637143a590f4156bc600dbf890fd4511b9527b9ba5ef",
         "exif": null
       },
@@ -983,10 +896,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "4310a2c9d208ce47ebbe2662ba5110de7464173453eff9d3e701a77b57cccf37",
         "exif": null
       },
@@ -1000,10 +910,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "b28b1f819cd68254a9d84710ed42c89d1292f16384d7cd3cbb3227417ead6869",
         "exif": null
       },
@@ -1017,10 +924,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "6e6892944b0857b1aa63b41a584d545bdc36ea80fb2174eafb0e5191c97c5752",
         "exif": null
       },
@@ -1036,10 +940,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "d5ee815dfab4a14602a8a48ca6387a487e76b6606deb14f8d53639a366a3a39b",
         "exif": null
       },
@@ -1055,10 +956,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "3cd8d52ce37cce729fb7cddd1d738bffc3a1c1ae40011d736b4a66a742940fb0",
         "exif": null
       },
@@ -1072,10 +970,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "66c2ce8ade11c6e56b4d450fb5987a4f40a0ba9cc3a65450bcbf8230a47abb2f",
         "exif": null
       },
@@ -1091,10 +986,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "f1401c63ea6e252bfd9507519580d5bf3de8bbee235b0384bbc90e447608f7f7",
         "exif": null
       },
@@ -1110,10 +1002,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "5459ad35eda9f3970892b34782baa7911c0ba45aaff346364e5c05110eb6f0c6",
         "exif": null
       },
@@ -1127,10 +1016,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "e4b855b08c1db6f49b4ff68b1bdb258763f46ed10410e1db011a916d149100ba",
         "exif": null
       },
@@ -1146,10 +1032,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "2cc7e1a250033514d8b96c806da8cb98fc9ff671b9e34d91c1469432a17aa065",
         "exif": null
       },
@@ -1163,10 +1046,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "fca4d7ae0db09671ae41996ebf23a16475903d6750c9bb2b7fdcb56c198c63b7",
         "exif": null
       },
@@ -1182,10 +1062,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "6674632e6842f9a413896e78995591e3818364886c0bac571ce9b1eb4bedcee5",
         "exif": null
       },
@@ -1199,10 +1076,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "dec60e7a6986a4fbfe5d66956788d29bf36ee18ff23ae0eb74b81cb730b3d281",
         "exif": null
       },
@@ -1218,10 +1092,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "bf0bcc758905304194a177a0c0185797d243cfb22edb5c551e5d7adf38aa6e6e",
         "exif": null
       },
@@ -1237,10 +1108,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "7a1e5700e4c67c4a5808b0d0d4a3c8c32197c1039212e82795225350b6d0ee8e",
         "exif": null
       },
@@ -1254,10 +1122,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "f7ae094cd7b215a57360f22b842e6ffb4a4c221bcf665f496b87de20f7fde169",
         "exif": null
       },
@@ -1271,10 +1136,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "2d431c8e729ec020da27fa35b959f81cee930ed7c2abcd1029b60027d69e833f",
         "exif": null
       },
@@ -1290,10 +1152,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "8df48cef082a569998cc57ebf51837d51335c5b04cd396b24a6ba239bfcaa48d",
         "exif": null
       },
@@ -1309,10 +1168,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "38579288971c0a822b174423b8ad6dcbf4de6dbeae02c5631c560253cd210e7f",
         "exif": null
       },
@@ -1328,10 +1184,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "5216d2e8848f13bfaa98aea8607a4de86a8b08001883cc2f43a437f3e79ac2db",
         "exif": null
       },
@@ -1347,10 +1200,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "e1bc430dc96d7eda369d93675d45d389a14024b2877ab568e46d872f4a743ea1",
         "exif": null
       },
@@ -1367,10 +1217,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "7abb2ab82a9aff353703414436d60945df3beefb3b82000ae4e8227ffdb70d37",
         "exif": null
       },
@@ -1386,10 +1233,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "0276e6e0dfdeda71e5d8f7151417dedf35e5bd5a01f87384c5db8cefb168210a",
         "exif": null
       },
@@ -1403,10 +1247,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "f3e01c06dcee50bed0d42c8bccc65c9dc5db55c2709e8e357c43edbf724007d5",
         "exif": null
       },
@@ -1420,10 +1261,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "702e887d1f82dc8fb44c8927265a9d9e7e33a62b7f9cf43d239506ee1332df9d",
         "exif": null
       },
@@ -1439,10 +1277,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "b4881cf8d86455c5cc1f6ad29707c4ab71c95b3c3daefbe763118e273250a267",
         "exif": null
       },
@@ -1458,10 +1293,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "43cecd4efebee15d5b40099a020e588e9a73f68bcea6bda2a61b264da290b411",
         "exif": null
       },
@@ -1477,10 +1309,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "9fd65e0b039de8e8e3ab52e1ac3fc2b59020ac6028c70f39be3dc4b5571e6610",
         "exif": null
       },
@@ -1494,10 +1323,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "87087e09f77c4428a92f35fc1de89fdaf4c36d7cf55ab8e8b24cb16662a5ac96",
         "exif": null
       },
@@ -1511,10 +1337,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "1b8fd624fb9d82042ddbba8b61c2cc37fc25c2bf2c515becd9f92e5e16f1dc72",
         "exif": null
       },
@@ -1528,10 +1351,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "c8a75244b5651aff855a7a3b7c4cdf47a68f5a9d0b78bff5b887f1a9be072988",
         "exif": null
       },
@@ -1547,10 +1367,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "d595627438d5faec03e0690525e5a97722142eb3b92dcd427eebadf9b0a67ea1",
         "exif": null
       },
@@ -1566,10 +1383,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "aa2395b0956162b714b38ba3e301c408b401a88424446584f86fed7c05e55fea",
         "exif": null
       },
@@ -1585,10 +1399,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "dc22551e09df264592b5afff793ed1a0bc6e9fc02e4622b849d8de10f36cd916",
         "exif": null
       },
@@ -1604,10 +1415,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "1442abad65c1ddcf363093af0e6e7206c66ef30f4c5e708df3343ff28c737228",
         "exif": null
       },
@@ -1624,10 +1432,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "c264a32eda8501de74bb6325ce29368491b83ebd787b4e07f8613af36733a926",
         "exif": null
       },
@@ -1643,10 +1448,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "2ec273a47513a40b1f4de0549d5fcd4201c89e32f2cfca66ed6af9f6a2718766",
         "exif": null
       },
@@ -1662,10 +1464,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "7725639ada74c3c99f574ee3e993d82a50e29f254ed02d44903c43dcbd480c47",
         "exif": null
       },
@@ -1681,10 +1480,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "f9b3eeb059f8b2c5ba1ae31a7268415295513b1f66d552031fd79d59d9a9b340",
         "exif": null
       },
@@ -1700,10 +1496,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "5eab76c78e3ba3522968b5c64817eef176626bfd91a5d678c9b08f2ac60d028c",
         "exif": null
       },
@@ -1717,10 +1510,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4032,
-          3024
-        ],
+        "pixels": [4032, 3024],
         "sha256": "06da5eb07d281190107bfec9f5ba6a0609a06835e2d5e2f2d6f0b710c7c6430f",
         "exif": null
       },
@@ -1734,10 +1524,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "35ff7785917133a5e4e72cafeb45cdd7f7d964528c6e85656452b2176847a42d",
         "exif": null
       },
@@ -1753,10 +1540,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "c3efc7e59074d69182480ba1cc5f8cb1467d2717a1baab35eb5e26e5ac0c67d7",
         "exif": null
       },
@@ -1773,10 +1557,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "805b007334beb5baab0a3d31128460804e470f869a6049463c27b91fdff5aec0",
         "exif": null
       },
@@ -1793,10 +1574,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3024,
-          4032
-        ],
+        "pixels": [3024, 4032],
         "sha256": "727ed61e93ad21000d51b25414b9837eb35ce69aaf6bb1abe060e2422e5bbbca",
         "exif": null
       },
@@ -1813,10 +1591,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "650c0608caf900009eff4f6e88d2d1f1763ba430472b749acfd43bec3285cc33",
         "exif": {
           "make": "realme",
@@ -1831,30 +1606,18 @@
           "exposureSeconds": 0.003094,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.2049
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.9652
-            ],
-            "timeUTC": [
-              5.0,
-              29.0,
-              4.0
-            ],
+            "latitudeDMS": [26, 32, 36.2049],
+            "longitudeDMS": [74, 45, 29.9652],
+            "timeUTC": [5, 29, 4],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -1869,10 +1632,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "007f180dc393cb0e4997246ccf6db3c2c8f9c4cc3844d0313a7f7cddbd59a0e4",
         "exif": {
           "make": "realme",
@@ -1887,30 +1647,18 @@
           "exposureSeconds": 0.002498,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.8685
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.6081
-            ],
-            "timeUTC": [
-              5.0,
-              29.0,
-              42.0
-            ],
+            "latitudeDMS": [26, 32, 35.8685],
+            "longitudeDMS": [74, 45, 29.6081],
+            "timeUTC": [5, 29, 42],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -1925,10 +1673,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "18af6e063768b3972811d65ba4a37475f00df16af54b0ae2c4ff14db29b834d2",
         "exif": {
           "make": "realme",
@@ -1943,30 +1688,18 @@
           "exposureSeconds": 0.009971,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.8959
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.7729
-            ],
-            "timeUTC": [
-              5.0,
-              30.0,
-              25.0
-            ],
+            "latitudeDMS": [26, 32, 35.8959],
+            "longitudeDMS": [74, 45, 29.7729],
+            "timeUTC": [5, 30, 25],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -1981,10 +1714,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "31208b8870c45d26287135f02668f88903cb4271964762c83970dc81176be801",
         "exif": {
           "make": "realme",
@@ -1999,30 +1729,18 @@
           "exposureSeconds": 0.007208,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.7261
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.1412
-            ],
-            "timeUTC": [
-              5.0,
-              31.0,
-              29.0
-            ],
+            "latitudeDMS": [26, 32, 33.7261],
+            "longitudeDMS": [74, 45, 29.1412],
+            "timeUTC": [5, 31, 29],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2037,10 +1755,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "18ba33d2f60720f8c1df404bb34a90aaf2346146e409a1459c388e1750e26436",
         "exif": {
           "make": "realme",
@@ -2055,30 +1770,18 @@
           "exposureSeconds": 0.019997,
           "fNumber": 1.8,
           "iso": 320,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.5252
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.5806
-            ],
-            "timeUTC": [
-              5.0,
-              32.0,
-              11.0
-            ],
+            "latitudeDMS": [26, 32, 35.5252],
+            "longitudeDMS": [74, 45, 29.5806],
+            "timeUTC": [5, 32, 11],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2093,10 +1796,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "948cdbeef72468638dddc4ceec398fe018494448ba0a0412174d415b40d9d960",
         "exif": {
           "make": "realme",
@@ -2111,30 +1811,18 @@
           "exposureSeconds": 0.01,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              34.2205
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.7567
-            ],
-            "timeUTC": [
-              5.0,
-              36.0,
-              46.0
-            ],
+            "latitudeDMS": [26, 32, 34.2205],
+            "longitudeDMS": [74, 45, 28.7567],
+            "timeUTC": [5, 36, 46],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2149,10 +1837,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "00285ed66ac35153a90dad3bfd5513975b7f4e39f75ac794efa8187e54001768",
         "exif": {
           "make": "realme",
@@ -2167,30 +1852,18 @@
           "exposureSeconds": 0.019997,
           "fNumber": 1.8,
           "iso": 200,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              34.2205
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.7567
-            ],
-            "timeUTC": [
-              5.0,
-              36.0,
-              46.0
-            ],
+            "latitudeDMS": [26, 32, 34.2205],
+            "longitudeDMS": [74, 45, 28.7567],
+            "timeUTC": [5, 36, 46],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2203,10 +1876,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "21eaca940da6485472730d45226a792265a2b6c2b2d3076d9531f1de864229ad",
         "exif": {
           "make": "realme",
@@ -2221,30 +1891,18 @@
           "exposureSeconds": 0.003723,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0127
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.7729
-            ],
-            "timeUTC": [
-              5.0,
-              41.0,
-              17.0
-            ],
+            "latitudeDMS": [26, 32, 36.0127],
+            "longitudeDMS": [74, 45, 29.7729],
+            "timeUTC": [5, 41, 17],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2260,10 +1918,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "f5a5d045b86eef1049a2a2aaac76649eab4a566b0766b855f8bed769617fd6d7",
         "exif": {
           "make": "realme",
@@ -2278,30 +1933,18 @@
           "exposureSeconds": 0.004131,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0127
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.7729
-            ],
-            "timeUTC": [
-              5.0,
-              41.0,
-              17.0
-            ],
+            "latitudeDMS": [26, 32, 36.0127],
+            "longitudeDMS": [74, 45, 29.7729],
+            "timeUTC": [5, 41, 17],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2316,10 +1959,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "b91209e44f6d5a40a5a50f41d05df06348619e0604bb96eceefedb118254ce8e",
         "exif": {
           "make": "realme",
@@ -2334,30 +1974,18 @@
           "exposureSeconds": 0.01,
           "fNumber": 1.8,
           "iso": 100,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0127
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.7729
-            ],
-            "timeUTC": [
-              5.0,
-              41.0,
-              17.0
-            ],
+            "latitudeDMS": [26, 32, 36.0127],
+            "longitudeDMS": [74, 45, 29.7729],
+            "timeUTC": [5, 41, 17],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2373,10 +2001,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "74ae927f1e1b2b946417ce90410975fb51752ee1768eda635b8ed019b91e9a8a",
         "exif": {
           "make": "realme",
@@ -2391,30 +2016,18 @@
           "exposureSeconds": 0.01,
           "fNumber": 1.8,
           "iso": 100,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:07:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0127
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.7729
-            ],
-            "timeUTC": [
-              5.0,
-              41.0,
-              17.0
-            ],
+            "latitudeDMS": [26, 32, 36.0127],
+            "longitudeDMS": [74, 45, 29.7729],
+            "timeUTC": [5, 41, 17],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2429,10 +2042,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "8a6424a0fb69ea4a15f633bd7df7279f10d663ed64cda6d19f50d16c5e6239be",
         "exif": {
           "make": "realme",
@@ -2447,30 +2057,18 @@
           "exposureSeconds": 0.000756,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:08:05",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.8092
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.306
-            ],
-            "timeUTC": [
-              11.0,
-              1.0,
-              4.0
-            ],
+            "latitudeDMS": [26, 32, 36.8092],
+            "longitudeDMS": [74, 45, 29.306],
+            "timeUTC": [11, 1, 4],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2487,10 +2085,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "efddce74d887d581569dc3c6d9d594cfe3b3470398ec919d027b5267e22d667a",
         "exif": {
           "make": "realme",
@@ -2505,30 +2100,18 @@
           "exposureSeconds": 0.000756,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:08:05",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.8092
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.306
-            ],
-            "timeUTC": [
-              11.0,
-              1.0,
-              4.0
-            ],
+            "latitudeDMS": [26, 32, 36.8092],
+            "longitudeDMS": [74, 45, 29.306],
+            "timeUTC": [11, 1, 4],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2544,10 +2127,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "0c7468e706cad59147ca26d222ccd3592e1457d6a06a20b9358fa7576acca0c8",
         "exif": {
           "make": "realme",
@@ -2562,30 +2142,18 @@
           "exposureSeconds": 0.000756,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:08:05",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.8092
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.306
-            ],
-            "timeUTC": [
-              11.0,
-              1.0,
-              4.0
-            ],
+            "latitudeDMS": [26, 32, 36.8092],
+            "longitudeDMS": [74, 45, 29.306],
+            "timeUTC": [11, 1, 4],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2601,10 +2169,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "f8c3f4692128488a3717f75e01bc09fd34c8ba203684bdba3811bb239512a247",
         "exif": {
           "make": "realme",
@@ -2619,30 +2184,18 @@
           "exposureSeconds": 0.000756,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:08:05",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.8092
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.306
-            ],
-            "timeUTC": [
-              11.0,
-              1.0,
-              4.0
-            ],
+            "latitudeDMS": [26, 32, 36.8092],
+            "longitudeDMS": [74, 45, 29.306],
+            "timeUTC": [11, 1, 4],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2657,10 +2210,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "5380240290c9f2ef96fc1581ef444a1ac8713f21b0f821423171f057a2894604",
         "exif": {
           "make": "realme",
@@ -2675,30 +2225,18 @@
           "exposureSeconds": 0.000651,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:10",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0951
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.2785
-            ],
-            "timeUTC": [
-              10.0,
-              45.0,
-              21.0
-            ],
+            "latitudeDMS": [26, 32, 36.0951],
+            "longitudeDMS": [74, 45, 29.2785],
+            "timeUTC": [10, 45, 21],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2715,10 +2253,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "b76d73670bf6721361151f26edbdd32060ca5055d88fd876912fa70deca4d635",
         "exif": {
           "make": "realme",
@@ -2733,30 +2268,18 @@
           "exposureSeconds": 0.000693,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:10",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0951
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.2785
-            ],
-            "timeUTC": [
-              10.0,
-              45.0,
-              21.0
-            ],
+            "latitudeDMS": [26, 32, 36.0951],
+            "longitudeDMS": [74, 45, 29.2785],
+            "timeUTC": [10, 45, 21],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2773,10 +2296,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "acc92c2ce6e841e61c12c79eb914ce1a7ac73d7d2fb85f085a53f2b23abdf5da",
         "exif": {
           "make": "realme",
@@ -2791,30 +2311,18 @@
           "exposureSeconds": 0.000693,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:10",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.5277
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.6905
-            ],
-            "timeUTC": [
-              10.0,
-              45.0,
-              34.0
-            ],
+            "latitudeDMS": [26, 32, 36.5277],
+            "longitudeDMS": [74, 45, 29.6905],
+            "timeUTC": [10, 45, 34],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2831,10 +2339,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "44cda8d5c5a8d08a28bed5c3130f8f30ac1bf52b326d3c638f58e30a684de9dc",
         "exif": {
           "make": "realme",
@@ -2849,30 +2354,18 @@
           "exposureSeconds": 0.002197,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:10",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.1706
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.0863
-            ],
-            "timeUTC": [
-              10.0,
-              59.0,
-              48.0
-            ],
+            "latitudeDMS": [26, 32, 36.1706],
+            "longitudeDMS": [74, 45, 29.0863],
+            "timeUTC": [10, 59, 48],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2892,10 +2385,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "ebbfdddc59ba5f7954f2ed212e25bdc1679e8310b85d36223be91d1f026ef177",
         "exif": {
           "make": "realme",
@@ -2910,30 +2400,18 @@
           "exposureSeconds": 0.002119,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:10",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.1706
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.0863
-            ],
-            "timeUTC": [
-              10.0,
-              59.0,
-              48.0
-            ],
+            "latitudeDMS": [26, 32, 36.1706],
+            "longitudeDMS": [74, 45, 29.0863],
+            "timeUTC": [10, 59, 48],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -2951,10 +2429,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "bbe2b8e4baf1a6ad6f850abaf08ac4240c596b85721e426c268260212f51f299",
         "exif": {
           "make": "realme",
@@ -2969,30 +2444,18 @@
           "exposureSeconds": 0.001048,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:23",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.4796
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.3609
-            ],
-            "timeUTC": [
-              9.0,
-              50.0,
-              3.0
-            ],
+            "latitudeDMS": [26, 32, 36.4796],
+            "longitudeDMS": [74, 45, 29.3609],
+            "timeUTC": [9, 50, 3],
             "method": "CELLID",
-            "altitudeM": 432.0
+            "altitudeM": 432
           }
         }
       },
@@ -3009,10 +2472,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "c05e0a20169f87c3149c666f22d482c86b60d1256e9344fc94982c3a47c05157",
         "exif": {
           "make": "realme",
@@ -3027,30 +2487,18 @@
           "exposureSeconds": 0.004182,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.9097
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.3609
-            ],
-            "timeUTC": [
-              6.0,
-              42.0,
-              43.0
-            ],
+            "latitudeDMS": [26, 32, 35.9097],
+            "longitudeDMS": [74, 45, 29.3609],
+            "timeUTC": [6, 42, 43],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3066,10 +2514,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "20f027116de2705d67d73f0c7c19730e9405b390d0ea7da4c8f0a71b5b082efc",
         "exif": {
           "make": "realme",
@@ -3084,30 +2529,18 @@
           "exposureSeconds": 0.01,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.1912
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              30.5145
-            ],
-            "timeUTC": [
-              6.0,
-              43.0,
-              12.0
-            ],
+            "latitudeDMS": [26, 32, 36.1912],
+            "longitudeDMS": [74, 45, 30.5145],
+            "timeUTC": [6, 43, 12],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3123,10 +2556,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "fa5b77541d75835fad75191caecd89722457aa62b0ee209a1ed2674abcb0cc3c",
         "exif": {
           "make": "realme",
@@ -3141,30 +2571,18 @@
           "exposureSeconds": 0.01,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.1912
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              30.5145
-            ],
-            "timeUTC": [
-              6.0,
-              43.0,
-              12.0
-            ],
+            "latitudeDMS": [26, 32, 36.1912],
+            "longitudeDMS": [74, 45, 30.5145],
+            "timeUTC": [6, 43, 12],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3180,10 +2598,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "f3fdaff115372200ff7bc468965383b896afcd4711c45a5bf980fa33af1e7464",
         "exif": {
           "make": "realme",
@@ -3198,30 +2613,18 @@
           "exposureSeconds": 0.003196,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.1912
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              30.5145
-            ],
-            "timeUTC": [
-              6.0,
-              43.0,
-              12.0
-            ],
+            "latitudeDMS": [26, 32, 36.1912],
+            "longitudeDMS": [74, 45, 30.5145],
+            "timeUTC": [6, 43, 12],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3238,10 +2641,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "96da7d6b8231ee8e095f535389621309d062f97e2d919d180b37520779faa0e3",
         "exif": {
           "make": "realme",
@@ -3256,30 +2656,18 @@
           "exposureSeconds": 0.009231,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.1912
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              30.5145
-            ],
-            "timeUTC": [
-              6.0,
-              43.0,
-              12.0
-            ],
+            "latitudeDMS": [26, 32, 36.1912],
+            "longitudeDMS": [74, 45, 30.5145],
+            "timeUTC": [6, 43, 12],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3295,10 +2683,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "120690043ea23ba247cbbd3e1aff975dd9acf12fce4b4f44dafb00fd52bcfdbd",
         "exif": {
           "make": "realme",
@@ -3313,30 +2698,18 @@
           "exposureSeconds": 0.009826,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.2255
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.6081
-            ],
-            "timeUTC": [
-              6.0,
-              43.0,
-              41.0
-            ],
+            "latitudeDMS": [26, 32, 36.2255],
+            "longitudeDMS": [74, 45, 29.6081],
+            "timeUTC": [6, 43, 41],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3354,10 +2727,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "84a6408d8bfa81d72b9f59344ae2cc09f0526853fcd6bcfbded339012f55492b",
         "exif": {
           "make": "realme",
@@ -3372,30 +2742,18 @@
           "exposureSeconds": 0.01,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.7106
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.4708
-            ],
-            "timeUTC": [
-              9.0,
-              30.0,
-              53.0
-            ],
+            "latitudeDMS": [26, 32, 35.7106],
+            "longitudeDMS": [74, 45, 29.4708],
+            "timeUTC": [9, 30, 53],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3412,10 +2770,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "ffab6d54fa8800820af29768c7037dcc2849f106d9cf3c36c336ced40eff531b",
         "exif": {
           "make": "realme",
@@ -3430,30 +2785,18 @@
           "exposureSeconds": 0.006494,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:14",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.9371
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.306
-            ],
-            "timeUTC": [
-              9.0,
-              31.0,
-              13.0
-            ],
+            "latitudeDMS": [26, 32, 35.9371],
+            "longitudeDMS": [74, 45, 29.306],
+            "timeUTC": [9, 31, 13],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -3469,10 +2812,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "5eae5c7ad0722c586f75fa1dd76fa4bd00af704927f2c3a0c5423345a92da3bb",
         "exif": {
           "make": "realme",
@@ -3487,30 +2827,18 @@
           "exposureSeconds": 0.01,
           "fNumber": 1.8,
           "iso": 160,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.8497
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.3447
-            ],
-            "timeUTC": [
-              11.0,
-              12.0,
-              22.0
-            ],
+            "latitudeDMS": [26, 32, 33.8497],
+            "longitudeDMS": [74, 45, 28.3447],
+            "timeUTC": [11, 12, 22],
             "method": "CELLID",
-            "altitudeM": 435.0
+            "altitudeM": 435
           }
         }
       },
@@ -3526,10 +2854,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "e8c4dbde40439ea1f4cb6172d513bdc34de2b0710f5bdfbda4d412ee71fd6a00",
         "exif": {
           "make": "realme",
@@ -3544,30 +2869,18 @@
           "exposureSeconds": 0.008211,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.8291
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.5369
-            ],
-            "timeUTC": [
-              11.0,
-              12.0,
-              25.0
-            ],
+            "latitudeDMS": [26, 32, 33.8291],
+            "longitudeDMS": [74, 45, 28.5369],
+            "timeUTC": [11, 12, 25],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -3586,10 +2899,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "bb6b640506b5dc7403e352df04228f7f23e157b2c8bd69613bef142970a8abde",
         "exif": {
           "make": "realme",
@@ -3604,30 +2914,18 @@
           "exposureSeconds": 0.010005,
           "fNumber": 2.2,
           "iso": 160,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.8291
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.5369
-            ],
-            "timeUTC": [
-              11.0,
-              12.0,
-              25.0
-            ],
+            "latitudeDMS": [26, 32, 33.8291],
+            "longitudeDMS": [74, 45, 28.5369],
+            "timeUTC": [11, 12, 25],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -3647,10 +2945,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "ad4bfc80434323ac4788e1d4435d65ac7f894dddc2654a9dd3473adb8024db7f",
         "exif": {
           "make": "realme",
@@ -3665,30 +2960,18 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 125,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              33.8154
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.7292
-            ],
-            "timeUTC": [
-              11.0,
-              13.0,
-              3.0
-            ],
+            "latitudeDMS": [26, 32, 33.8154],
+            "longitudeDMS": [74, 45, 28.7292],
+            "timeUTC": [11, 13, 3],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -3707,10 +2990,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "ac799aeb4912ed03aa4aed30bf86c63d98294b4a963e46d598c3f1fc602d19dc",
         "exif": {
           "make": "realme",
@@ -3725,30 +3005,18 @@
           "exposureSeconds": 0.010005,
           "fNumber": 2.2,
           "iso": 125,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              34.2068
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.5919
-            ],
-            "timeUTC": [
-              11.0,
-              13.0,
-              24.0
-            ],
+            "latitudeDMS": [26, 32, 34.2068],
+            "longitudeDMS": [74, 45, 28.5919],
+            "timeUTC": [11, 13, 24],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -3765,10 +3033,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "fd3f46641dd04a276ee69c1b3987625ca1d8afec3d862c38799d8c64098294d7",
         "exif": {
           "make": "realme",
@@ -3783,30 +3048,18 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 250,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              34.2068
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.5919
-            ],
-            "timeUTC": [
-              11.0,
-              13.0,
-              24.0
-            ],
+            "latitudeDMS": [26, 32, 34.2068],
+            "longitudeDMS": [74, 45, 28.5919],
+            "timeUTC": [11, 13, 24],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -3825,10 +3078,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "9580bd356fb75f3676da2c7a806f411febabd910b3154c6e4da9aae9894c6e22",
         "exif": {
           "make": "realme",
@@ -3843,30 +3093,18 @@
           "exposureSeconds": 0.004675,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              29.9633
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              25.6805
-            ],
-            "timeUTC": [
-              11.0,
-              30.0,
-              15.0
-            ],
+            "latitudeDMS": [26, 32, 29.9633],
+            "longitudeDMS": [74, 45, 25.6805],
+            "timeUTC": [11, 30, 15],
             "method": "CELLID",
-            "altitudeM": 436.0
+            "altitudeM": 436
           }
         }
       },
@@ -3882,10 +3120,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "419b44c4cdec655df3b91d13b237408a6be38b5a8a4225167fcefd30022fbe5a",
         "exif": {
           "make": "realme",
@@ -3900,30 +3135,18 @@
           "exposureSeconds": 0.004459,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              29.9633
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              25.6805
-            ],
-            "timeUTC": [
-              11.0,
-              30.0,
-              15.0
-            ],
+            "latitudeDMS": [26, 32, 29.9633],
+            "longitudeDMS": [74, 45, 25.6805],
+            "timeUTC": [11, 30, 15],
             "method": "CELLID",
-            "altitudeM": 436.0
+            "altitudeM": 436
           }
         }
       },
@@ -3939,10 +3162,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "f30b574759bad7f96778107ae69a062654786cc8ee1cba936e928646a6b9000a",
         "exif": {
           "make": "realme",
@@ -3957,30 +3177,18 @@
           "exposureSeconds": 0.004459,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              29.9633
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              25.6805
-            ],
-            "timeUTC": [
-              11.0,
-              30.0,
-              15.0
-            ],
+            "latitudeDMS": [26, 32, 29.9633],
+            "longitudeDMS": [74, 45, 25.6805],
+            "timeUTC": [11, 30, 15],
             "method": "CELLID",
-            "altitudeM": 436.0
+            "altitudeM": 436
           }
         }
       },
@@ -3996,10 +3204,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "605a0a6722171357368d9c8db33c024e2aa6edef06f660789da8f90a44df0534",
         "exif": {
           "make": "realme",
@@ -4014,30 +3219,18 @@
           "exposureSeconds": 0.019997,
           "fNumber": 1.8,
           "iso": 250,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:27",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.6968
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              31.0638
-            ],
-            "timeUTC": [
-              12.0,
-              23.0,
-              7.0
-            ],
+            "latitudeDMS": [26, 32, 35.6968],
+            "longitudeDMS": [74, 45, 31.0638],
+            "timeUTC": [12, 23, 7],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -4054,10 +3247,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "da3b0f9bc862ffbe9d290cc9ec777a8b657069c1c34d6fb7f48e2e0eea60a9ff",
         "exif": {
           "make": "realme",
@@ -4072,30 +3262,18 @@
           "exposureSeconds": 0.001309,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:28",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.4178
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.0313
-            ],
-            "timeUTC": [
-              7.0,
-              27.0,
-              52.0
-            ],
+            "latitudeDMS": [26, 32, 36.4178],
+            "longitudeDMS": [74, 45, 29.0313],
+            "timeUTC": [7, 27, 52],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -4111,10 +3289,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "7cc523e33a56922a76ba6b53bea75667c0bcd60e0e617b17fb4edb1ed2f9f17d",
         "exif": {
           "make": "realme",
@@ -4129,30 +3304,18 @@
           "exposureSeconds": 0.001309,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:28",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.7518
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.306
-            ],
-            "timeUTC": [
-              7.0,
-              28.0,
-              21.0
-            ],
+            "latitudeDMS": [26, 32, 35.7518],
+            "longitudeDMS": [74, 45, 29.306],
+            "timeUTC": [7, 28, 21],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -4168,10 +3331,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "f97f90fae75c24b9bf9d3ed309b9acce072feaffd795fc3301d0a39053021a92",
         "exif": {
           "make": "realme",
@@ -4186,30 +3346,18 @@
           "exposureSeconds": 0.001008,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:28",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0813
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              28.7017
-            ],
-            "timeUTC": [
-              7.0,
-              28.0,
-              22.0
-            ],
+            "latitudeDMS": [26, 32, 36.0813],
+            "longitudeDMS": [74, 45, 28.7017],
+            "timeUTC": [7, 28, 22],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -4225,10 +3373,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "c9957615716da0762faf599ccd5c19081b5d506275fa58b232354724dcf2d4ae",
         "exif": {
           "make": "realme",
@@ -4243,30 +3388,18 @@
           "exposureSeconds": 0.001323,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:28",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0813
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              30.1025
-            ],
-            "timeUTC": [
-              7.0,
-              32.0,
-              8.0
-            ],
+            "latitudeDMS": [26, 32, 36.0813],
+            "longitudeDMS": [74, 45, 30.1025],
+            "timeUTC": [7, 32, 8],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -4283,10 +3416,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "f1f317be9052910cc76a27e54fc6d22595035d85c959db5a24c03d1b5d869a64",
         "exif": {
           "make": "realme",
@@ -4301,30 +3431,18 @@
           "exposureSeconds": 0.001126,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:28",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.0813
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              30.1025
-            ],
-            "timeUTC": [
-              7.0,
-              32.0,
-              8.0
-            ],
+            "latitudeDMS": [26, 32, 36.0813],
+            "longitudeDMS": [74, 45, 30.1025],
+            "timeUTC": [7, 32, 8],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -4341,10 +3459,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "5632711764d04c06e9c47c0f38a14c00b6dd87a05d2518585d158208a6d73d4b",
         "exif": {
           "make": "realme",
@@ -4359,30 +3474,18 @@
           "exposureSeconds": 0.000651,
           "fNumber": 2.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:28",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.3535
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              31.5307
-            ],
-            "timeUTC": [
-              7.0,
-              32.0,
-              54.0
-            ],
+            "latitudeDMS": [26, 32, 35.3535],
+            "longitudeDMS": [74, 45, 31.5307],
+            "timeUTC": [7, 32, 54],
             "method": "CELLID",
-            "altitudeM": 435.0
+            "altitudeM": 435
           }
         }
       },
@@ -4399,10 +3502,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "75020684d33b4f20a5fb6c1356ee06560ac9e6e54f8b472afceb527c52860f42",
         "exif": {
           "make": "realme",
@@ -4417,30 +3517,18 @@
           "exposureSeconds": 0.000851,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:10:28",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              36.7474
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.4433
-            ],
-            "timeUTC": [
-              7.0,
-              39.0,
-              41.0
-            ],
+            "latitudeDMS": [26, 32, 36.7474],
+            "longitudeDMS": [74, 45, 29.4433],
+            "timeUTC": [7, 39, 41],
             "method": "CELLID",
-            "altitudeM": 434.0
+            "altitudeM": 434
           }
         }
       },
@@ -4457,10 +3545,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "254363de901be242d7cd7d5e93dbe123220cf46094eb8b493e779dc95ff87a1e",
         "exif": {
           "make": "realme",
@@ -4475,7 +3560,7 @@
           "exposureSeconds": 0.001071,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4494,10 +3579,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "6fc0335aec84344b548563e55af1dfbd5af956fbd577abe74e097f6e6fb70462",
         "exif": {
           "make": "realme",
@@ -4512,7 +3594,7 @@
           "exposureSeconds": 0.000982,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4530,10 +3612,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "89d30eb9c351d0700ef48ca9ebb115604bf94415035910a707311d46ad253c6d",
         "exif": {
           "make": "realme",
@@ -4548,7 +3627,7 @@
           "exposureSeconds": 0.019997,
           "fNumber": 1.8,
           "iso": 200,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4565,10 +3644,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "3175e1a002e3bdf64a2a04518d307dc135606ccc671a02d9b4b34857d10e5d7b",
         "exif": {
           "make": "realme",
@@ -4583,7 +3659,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 200,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4600,10 +3676,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "d7edf6f7d1c644b73a3a73efb8b112806f6c42c667037a58dea444fb34532c0a",
         "exif": {
           "make": "realme",
@@ -4618,7 +3691,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 250,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4636,10 +3709,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "235d6c457fa99cc12e13ade3ec8c5b094692c4d6960d82070e430894f0bdf8e7",
         "exif": {
           "make": "realme",
@@ -4654,7 +3724,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 125,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4674,10 +3744,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "b18e0b9dae01a338a1d396c1a6edd14755b7e4ef9c52766ab45ed5eaea135d68",
         "exif": {
           "make": "realme",
@@ -4692,7 +3759,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 125,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4710,10 +3777,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "283341730db54366b4224705c06eb68960c2d815c633bfc95df7809cb5edf45f",
         "exif": {
           "make": "realme",
@@ -4728,7 +3792,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 160,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4745,10 +3809,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "760a1c6c26087440d5be939e4dac5e6946f830b986fbb7b1eac7e1e81b171838",
         "exif": {
           "make": "realme",
@@ -4763,7 +3824,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 100,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4781,10 +3842,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "c8a06ac9c15992d00335a797b834b199ccd314cfd2c3357f170abfbcb03b688a",
         "exif": {
           "make": "realme",
@@ -4799,7 +3857,7 @@
           "exposureSeconds": 0.010006,
           "fNumber": 2.2,
           "iso": 100,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4816,10 +3874,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "6a4d4cfaac772e07eb97588bc4b630ef43e739c8d418886a12e3122e609b0ef8",
         "exif": {
           "make": "realme",
@@ -4834,7 +3889,7 @@
           "exposureSeconds": 0.010006,
           "fNumber": 2.2,
           "iso": 80,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4852,10 +3907,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "f136eb34199d685db30eff79e65d157454f425a6bb949ff0ca0bf9c505e7ef51",
         "exif": {
           "make": "realme",
@@ -4870,7 +3922,7 @@
           "exposureSeconds": 0.049995,
           "fNumber": 2.2,
           "iso": 500,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4885,10 +3937,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "5acb7356cd0dafa8472ce36c595039b9327e649602dbe150849a1514aa8fb4b6",
         "exif": {
           "make": "realme",
@@ -4903,7 +3952,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 125,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4920,10 +3969,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "681a6b876d2db61678ee08e993a7b6a3740dbc740133ff100d670878e9e8164c",
         "exif": {
           "make": "realme",
@@ -4938,7 +3984,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 200,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4953,10 +3999,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "0f8b07b7a4b45f8347f1774151db06f48b73452794ca5683722651998a6e3bb0",
         "exif": {
           "make": "realme",
@@ -4971,7 +4014,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 200,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -4988,10 +4031,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "dc739cea2b54b63a57c65d223024a331234396232a7ff1a338b3057d5e69435a",
         "exif": {
           "make": "realme",
@@ -5006,7 +4046,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 250,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5021,10 +4061,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "dd049b43461494a3894c6f409ea6a815f50b5dfbb3c84a17b82b3d0889087e92",
         "exif": {
           "make": "realme",
@@ -5039,7 +4076,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 400,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5054,10 +4091,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "9416841e8446c7f9c78e1376e8412114f7777245ab9b8fe818a86af0d2b48f6c",
         "exif": {
           "make": "realme",
@@ -5072,7 +4106,7 @@
           "exposureSeconds": 0.010005,
           "fNumber": 2.2,
           "iso": 160,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5089,10 +4123,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "ea57ff0b14706025d8c136ba26c0d757d7e48b0c02283543ad32ebc69d90a4a8",
         "exif": {
           "make": "realme",
@@ -5107,7 +4138,7 @@
           "exposureSeconds": 0.010006,
           "fNumber": 2.2,
           "iso": 80,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5124,10 +4155,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "2be2623fe0adf8e72c8ceaede5f6f39a0a76e7414f4bcc143329619ba250251d",
         "exif": {
           "make": "realme",
@@ -5142,7 +4170,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 80,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5160,10 +4188,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "1888ae7abde968977a17a07032c9a8642f97c8810b4c034f0a796aa6b63d6f2e",
         "exif": {
           "make": "realme",
@@ -5178,7 +4203,7 @@
           "exposureSeconds": 0.010005,
           "fNumber": 2.2,
           "iso": 160,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5196,10 +4221,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "4b0668616313672e15391c66338c3989fe4496e091ab6d7e014b8dd7721c13bd",
         "exif": {
           "make": "realme",
@@ -5214,7 +4236,7 @@
           "exposureSeconds": 0.019996,
           "fNumber": 2.2,
           "iso": 160,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5231,10 +4253,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "24634f5c98fdf8535689712296581002d287e0427eeeedee5c6ec7c3f525d795",
         "exif": {
           "make": "realme",
@@ -5249,7 +4268,7 @@
           "exposureSeconds": 0.003653,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5266,10 +4285,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "b6e2fba17c3f54f6dfa8e5b51e562057f856324c062a8791376473e87930c8bb",
         "exif": {
           "make": "realme",
@@ -5284,7 +4300,7 @@
           "exposureSeconds": 0.003549,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5301,10 +4317,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "47b9665a3c3f277ad68cfc2bbf87c9a0b0b8f1daf93b4aac141f1a54e7ccf162",
         "exif": {
           "make": "realme",
@@ -5319,7 +4332,7 @@
           "exposureSeconds": 0.010006,
           "fNumber": 2.2,
           "iso": 80,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5338,10 +4351,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "79e45e7a1ac18d8bf26ca339d857f504626c6cd45d6ee37b6bc243cfd14151fa",
         "exif": {
           "make": "realme",
@@ -5356,7 +4366,7 @@
           "exposureSeconds": 0.001388,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5374,10 +4384,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "d852d0792a4bca70115b3f316e0051498f4ccd432f0cfd15edd1bf53c146ae06",
         "exif": {
           "make": "realme",
@@ -5392,7 +4399,7 @@
           "exposureSeconds": 0.001492,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5410,10 +4417,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "f16583c19ac6a29d52559d1b67a084ae56c497f18d0181cad910c38f4b45c568",
         "exif": {
           "make": "realme",
@@ -5428,7 +4432,7 @@
           "exposureSeconds": 0.001155,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5445,10 +4449,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          4096,
-          3072
-        ],
+        "pixels": [4096, 3072],
         "sha256": "7db3b94f8ae6840f0d84f27484ab1e47d45c73ace6d83e57de41c8419e9adf1a",
         "exif": {
           "make": "realme",
@@ -5463,7 +4464,7 @@
           "exposureSeconds": 0.001155,
           "fNumber": 1.8,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5481,10 +4482,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "1643625bff97bd1c22aa073b32aabb433592dd297dcb8d7582b2c9c3f2b88d72",
         "exif": {
           "make": "realme",
@@ -5499,7 +4497,7 @@
           "exposureSeconds": 0.001205,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5518,10 +4516,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "7499436cd3e8d6bdc44a3932b907758468c2dbdfc4156baa203fc199c024a50e",
         "exif": {
           "make": "realme",
@@ -5536,7 +4531,7 @@
           "exposureSeconds": 0.001205,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5554,10 +4549,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "340961527e2a13d547c71de4ed5f0e7ba3c62929fc1cdb25a69821af500262e5",
         "exif": {
           "make": "realme",
@@ -5572,7 +4564,7 @@
           "exposureSeconds": 0.000917,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5590,10 +4582,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3264,
-          2448
-        ],
+        "pixels": [3264, 2448],
         "sha256": "4e629f9e29f0b9e36fa3e102e5f154f1867f0dc56d3cbbad5ef8ee1f3ff2bdf8",
         "exif": {
           "make": "realme",
@@ -5608,7 +4597,7 @@
           "exposureSeconds": 0.000851,
           "fNumber": 2.2,
           "iso": 64,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0
         }
@@ -5626,10 +4615,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "a033b16d2eaddaa81f454684d466f0d1752bcadc68fee0da53de7ad27e2e3c5e",
         "exif": null
       },
@@ -5647,10 +4633,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          960,
-          1280
-        ],
+        "pixels": [960, 1280],
         "sha256": "522827229fe31ecd136338e0bff116b717e1f6277814de94b858987b29774716",
         "exif": null
       },
@@ -5668,10 +4651,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "ba6c186a54e8c71f6bbd756c63c16534690d5d2ab425765d7e9b2c8e8606329c",
         "exif": null
       },
@@ -5689,10 +4669,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "1d950bea39cdaf5b3475ea490c1af1969102ca51fd78217e0909d0544d7e9cb1",
         "exif": null
       },
@@ -5710,10 +4687,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          960,
-          1280
-        ],
+        "pixels": [960, 1280],
         "sha256": "70c055f43f28ca3267ceb8af3ee97c11e9d1758214e00e8aad17c6cbbfd00f15",
         "exif": null
       },
@@ -5730,10 +4704,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "8ea2881306cebd7221313228349818216c6113e400d31fec5c92aefbb86bddb6",
         "exif": null
       },
@@ -5751,10 +4722,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          960,
-          1280
-        ],
+        "pixels": [960, 1280],
         "sha256": "0a0d306141b274a5e2fc1e808022fb9870232042c4a940c8bcc0d3647cde643c",
         "exif": null
       },
@@ -5772,10 +4740,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "010463a288b85b37070b15ecf8b1dd07d128f1dd5ca8d44bfde7e6494ec3aeff",
         "exif": null
       },
@@ -5792,10 +4757,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "59ff9d109f2236447925847e4f540f6f150b68a53b69da5f144fd4004676b0f9",
         "exif": null
       },
@@ -5813,10 +4775,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "21c42dff10f401612cf63955526eb2b81506a7e207c3caef20c7d16b056577c2",
         "exif": null
       },
@@ -5834,10 +4793,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "25d2fd42e978d7741fc60e293dc901466a64b10ba9256797968cc48669eeccfc",
         "exif": null
       },
@@ -5854,10 +4810,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          960,
-          1280
-        ],
+        "pixels": [960, 1280],
         "sha256": "2925ee5787bb00ee80a26aade383c56cdda11a12fda25b26d8ab16fd6643b76d",
         "exif": null
       },
@@ -5874,10 +4827,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          1280,
-          960
-        ],
+        "pixels": [1280, 960],
         "sha256": "8422999e9a4ed882e866704871ad0e2ccb5ca8c52dc9de5f5177c0f15721ef9e",
         "exif": null
       },
@@ -5895,10 +4845,7 @@
       "kind": "drawing",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          2339,
-          1653
-        ],
+        "pixels": [2339, 1653],
         "sha256": "a7a9c4eb25120f59612113abb052b61dabd83bf963daf7899c4f47ff3aeca125",
         "exif": null
       },
@@ -5913,10 +4860,7 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [
-          3072,
-          4096
-        ],
+        "pixels": [3072, 4096],
         "sha256": "2a991e969383fe6e5e6f864dac34389610d47159a6aaa6ab8de96888977b7dfb",
         "exif": {
           "make": "realme",
@@ -5931,30 +4875,18 @@
           "exposureSeconds": 0.005168,
           "fNumber": 1.8,
           "iso": 50,
-          "digitalZoom": 1.0,
+          "digitalZoom": 1,
           "flashCode": 16,
           "whiteBalanceCode": 0,
           "gps": {
             "latitudeRef": "N",
             "longitudeRef": "E",
             "dateUTC": "2026:09:26",
-            "latitudeDMS": [
-              26.0,
-              32.0,
-              35.9097
-            ],
-            "longitudeDMS": [
-              74.0,
-              45.0,
-              29.3609
-            ],
-            "timeUTC": [
-              6.0,
-              42.0,
-              43.0
-            ],
+            "latitudeDMS": [26, 32, 35.9097],
+            "longitudeDMS": [74, 45, 29.3609],
+            "timeUTC": [6, 42, 43],
             "method": "CELLID",
-            "altitudeM": 431.0
+            "altitudeM": 431
           }
         }
       },
@@ -5970,10 +4902,7 @@
       "kind": "concept",
       "file": {
         "format": "PNG",
-        "pixels": [
-          2752,
-          1536
-        ],
+        "pixels": [2752, 1536],
         "sha256": "6600bdc570f38d1dbce567773463d63819f1806387b88cd3bc30c8b636d7d1aa",
         "exif": null
       },
@@ -5983,5 +4912,1536 @@
       "dimensionRefs": []
     }
   },
-  "geometryIndex": {}
+  "geometryIndex": {
+    "ground": {
+      "Ground floor slab": [
+        [6.245, -0.16, -0.08, 11.825, 0, 1.17],
+        [1.175, -0.16, 1.17, 11.825, 0, 5.575],
+        [4.67, -0.16, 5.575, 11.825, 0, 10.3],
+        [-0.02, -0.16, 10.3, 11.825, 0, 14.955],
+        [1.945, -0.16, 14.955, 11.825, 0, 16.95],
+        [1.945, -0.16, 16.95, 8.45, 0, 19.08]
+      ],
+      "Court inner walkway": [
+        [3.81, -0.33, 5.575, 4.67, 0, 10.3]
+      ],
+      "Court dining-side walkway": [
+        [1.18, -0.33, 5.575, 3.81, 0, 6.69]
+      ],
+      "Court bedroom threshold": [
+        [1.12, -0.33, 10.29, 3.81, 0, 10.3]
+      ],
+      "Main stair first flight": [
+        [8.48, 0, 9.26, 8.71, 0.194118, 10.18],
+        [8.71, 0.098235, 9.26, 8.94, 0.388235, 10.18],
+        [8.94, 0.292353, 9.26, 9.17, 0.582353, 10.18],
+        [9.17, 0.486471, 9.26, 9.4, 0.776471, 10.18],
+        [9.4, 0.680588, 9.26, 9.63, 0.970588, 10.18],
+        [9.63, 0.874706, 9.26, 9.86, 1.164706, 10.18],
+        [9.86, 1.068824, 9.26, 10.09, 1.358824, 10.18],
+        [10.09, 1.262941, 9.26, 10.32, 1.552941, 10.18],
+        [10.32, 1.457059, 9.26, 10.55, 1.747059, 10.18]
+      ],
+      "Main stair second flight": [
+        [10.57, 1.691176, 9.02, 11.5, 1.941176, 9.26],
+        [10.57, 1.885294, 8.79, 11.5, 2.135294, 9.02],
+        [10.57, 2.079412, 8.56, 11.5, 2.329412, 8.79],
+        [10.57, 2.273529, 8.33, 11.5, 2.523529, 8.56],
+        [10.57, 2.467647, 8.1, 11.5, 2.717647, 8.33],
+        [10.57, 2.661765, 7.87, 11.5, 2.911765, 8.1],
+        [10.57, 2.855882, 7.64, 11.5, 3.105882, 7.87],
+        [10.57, 3.05, 7.41, 11.5, 3.3, 7.64]
+      ],
+      "Main stair landing": [
+        [10.55, 1.457059, 9.26, 11.55, 1.747059, 10.18]
+      ],
+      "Front hall wall": [
+        [1.25, 0, 1.17, 1.79, 3.14, 1.33],
+        [1.79, 2.5908, 1.17, 5.9048, 3.14, 1.33],
+        [5.9048, 0, 1.17, 6.325, 3.14, 1.33]
+      ],
+      "Front drawing wall": [
+        [6.325, 0, -0.08, 9.3, 3.14, 0.08],
+        [9.3, 2.35, -0.08, 11.05, 3.14, 0.08],
+        [11.05, 0, -0.08, 11.75, 3.14, 0.08]
+      ],
+      "Front step in wall": [
+        [6.245, 0, 0, 6.405, 3.14, 1.25]
+      ],
+      "Bedroom garden wall": [
+        [0.53, 0, 10.375, 0.69, 3.14, 12.875],
+        [0.53, 0, 12.875, 0.69, 0.75, 14.25],
+        [0.53, 2.35, 12.875, 0.69, 3.14, 14.25],
+        [0.53, 0, 14.25, 0.69, 3.14, 14.875]
+      ],
+      "Bedroom side return": [
+        [0.61, 0, 14.795, 2.025, 3.14, 14.955]
+      ],
+      "Bathroom outer wall": [
+        [1.945, 0, 14.875, 2.105, 3.14, 15.8],
+        [1.945, 0, 15.8, 2.105, 1.5, 16.55],
+        [1.945, 2.25, 15.8, 2.105, 3.14, 16.55],
+        [1.945, 0, 16.55, 2.105, 3.14, 17.675],
+        [1.945, 0, 17.675, 2.105, 1.5, 18.425],
+        [1.945, 2.25, 17.675, 2.105, 3.14, 18.425],
+        [1.945, 0, 18.425, 2.105, 3.14, 19]
+      ],
+      "Bedroom side window glass": [
+        [0.575, 0.75, 12.875, 0.645, 2.35, 14.25]
+      ],
+      "Bedroom side window mullion": [
+        [0.555, 0.75, 12.852, 0.665, 2.35, 12.898],
+        [0.555, 0.75, 13.5395, 0.665, 2.35, 13.5855],
+        [0.555, 0.75, 14.227, 0.665, 2.35, 14.273]
+      ],
+      "Bedroom side window rail": [
+        [0.55, 0.728, 12.875, 0.67, 0.772, 14.25],
+        [0.55, 1.928, 12.875, 0.67, 1.972, 14.25],
+        [0.55, 2.328, 12.875, 0.67, 2.372, 14.25]
+      ],
+      "Rear bathroom light 1 glass": [
+        [1.99, 1.5, 17.675, 2.06, 2.25, 18.425]
+      ],
+      "Rear bathroom light 1 mullion": [
+        [1.97, 1.5, 17.652, 2.08, 2.25, 17.698],
+        [1.97, 1.5, 18.027, 2.08, 2.25, 18.073],
+        [1.97, 1.5, 18.402, 2.08, 2.25, 18.448]
+      ],
+      "Rear bathroom light 1 rail": [
+        [1.965, 1.478, 17.675, 2.085, 1.522, 18.425],
+        [1.965, 1.828, 17.675, 2.085, 1.872, 18.425],
+        [1.965, 2.228, 17.675, 2.085, 2.272, 18.425]
+      ],
+      "Rear bathroom light 2 glass": [
+        [1.99, 1.5, 15.8, 2.06, 2.25, 16.55]
+      ],
+      "Rear bathroom light 2 mullion": [
+        [1.97, 1.5, 15.777, 2.08, 2.25, 15.823],
+        [1.97, 1.5, 16.152, 2.08, 2.25, 16.198],
+        [1.97, 1.5, 16.527, 2.08, 2.25, 16.573]
+      ],
+      "Rear bathroom light 2 rail": [
+        [1.965, 1.478, 15.8, 2.085, 1.522, 16.55],
+        [1.965, 1.828, 15.8, 2.085, 1.872, 16.55],
+        [1.965, 2.228, 15.8, 2.085, 2.272, 16.55]
+      ],
+      "Existing front glazing": [
+        [1.79, 0, 1.115, 4.8126, 2.1336, 1.175]
+      ],
+      "Existing front door": [
+        [4.8126, 0, 1.115, 5.9048, 2.1336, 1.175]
+      ],
+      "Existing front transom": [
+        [1.79, 2.1336, 1.115, 5.9048, 2.5908, 1.175]
+      ],
+      "Existing front upright": [
+        [1.79, 0, 1.1, 1.83, 2.5908, 1.19],
+        [2.84, 0, 1.1, 2.88, 2.5908, 1.19],
+        [4.7926, 0, 1.1, 4.8326, 2.5908, 1.19],
+        [5.8648, 0, 1.1, 5.9048, 2.5908, 1.19]
+      ],
+      "Existing front rail": [
+        [1.79, 0, 1.1, 5.9048, 0.05, 1.19],
+        [1.79, 2.1086, 1.1, 5.9048, 2.1586, 1.19],
+        [1.79, 2.5408, 1.1, 5.9048, 2.5908, 1.19]
+      ],
+      "Entrance sidelight crossbar": [
+        [1.79, 0.745, 1.1, 2.86, 0.795, 1.19]
+      ],
+      "Entrance sidelight divider": [
+        [2.3, 0.795, 1.1, 2.35, 2.1336, 1.19]
+      ],
+      "Existing right door": [
+        [10, 0, -0.135, 11.05, 1.95, -0.075]
+      ],
+      "Existing right sidelight": [
+        [9.3, 0, -0.135, 10, 1.95, -0.075]
+      ],
+      "Existing right transom": [
+        [9.3, 1.95, -0.135, 11.05, 2.35, -0.075]
+      ],
+      "Right opening frame": [
+        [9.2825, 0, -0.15, 9.3175, 2.35, -0.06],
+        [9.9825, 0, -0.15, 10.0175, 2.35, -0.06],
+        [11.0325, 0, -0.15, 11.0675, 2.35, -0.06]
+      ],
+      "Right opening frame rail": [
+        [9.3, 1.925, -0.15, 11.05, 1.975, -0.06],
+        [9.3, 2.325, -0.15, 11.05, 2.375, -0.06]
+      ],
+      "Ground bedroom 1 partition": [
+        [4.695, 0, 10.375, 4.805, 3.14, 10.95],
+        [4.695, 2.15, 10.95, 4.805, 3.14, 11.875],
+        [4.695, 0, 11.875, 4.805, 3.14, 14.875]
+      ],
+      "Ground toilet 1 partition": [
+        [2.025, 0, 14.82, 3, 3.14, 14.93],
+        [3, 2.15, 14.82, 3.875, 3.14, 14.93],
+        [3.875, 0, 14.82, 4.75, 3.14, 14.93]
+      ],
+      "Ground guest WC front wall": [
+        [8.375, 0, 5.445, 11.75, 3.14, 5.555]
+      ],
+      "Courtyard back wall": [
+        [4.67, 0, 5.5, 4.83, 3.14, 6],
+        [4.67, 2.35, 6, 4.83, 3.14, 6.925],
+        [4.67, 0, 6.925, 4.83, 3.14, 7.675],
+        [4.67, 0, 7.675, 4.83, 0.15, 9.875],
+        [4.67, 2.45, 7.675, 4.83, 3.14, 9.875],
+        [4.67, 0, 9.875, 4.83, 3.14, 10.375]
+      ],
+      "Ground courtyard large window glass": [
+        [4.715, 0.15, 7.675, 4.785, 2.45, 9.875]
+      ],
+      "Ground courtyard large window mullion": [
+        [4.695, 0.15, 7.652, 4.805, 2.45, 7.698],
+        [4.695, 0.15, 8.202, 4.805, 2.45, 8.248],
+        [4.695, 0.15, 9.302, 4.805, 2.45, 9.348],
+        [4.695, 0.15, 9.852, 4.805, 2.45, 9.898]
+      ],
+      "Ground courtyard large window rail": [
+        [4.69, 0.128, 7.675, 4.81, 0.172, 9.875],
+        [4.69, 0.818, 7.675, 4.81, 0.862, 9.875],
+        [4.69, 2.028, 7.675, 4.81, 2.072, 9.875],
+        [4.69, 2.428, 7.675, 4.81, 2.472, 9.875]
+      ],
+      "Ground courtyard large window sash": [
+        [4.7025, 0.862, 7.698, 4.7975, 0.907, 8.202],
+        [4.7025, 1.983, 7.698, 4.7975, 2.028, 8.202],
+        [4.7025, 0.907, 7.698, 4.7975, 1.983, 7.743],
+        [4.7025, 0.907, 8.157, 4.7975, 1.983, 8.202],
+        [4.7025, 0.862, 9.348, 4.7975, 0.907, 9.852],
+        [4.7025, 1.983, 9.348, 4.7975, 2.028, 9.852],
+        [4.7025, 0.907, 9.348, 4.7975, 1.983, 9.393],
+        [4.7025, 0.907, 9.807, 4.7975, 1.983, 9.852]
+      ],
+      "Ground courtyard side door": [
+        [4.69, 0, 6, 4.81, 2.1, 6.925]
+      ],
+      "Courtyard door upper glass glazing": [
+        [4.715, 2.1, 6, 4.785, 2.35, 6.925]
+      ],
+      "Kitchen stair enclosure (approximate)": [
+        [8.375, 0, 10.32, 11.75, 3.14, 10.43]
+      ],
+      "Rear service side wall": [
+        [8.29, 0, 16.95, 8.45, 3.14, 17.32],
+        [8.29, 0, 17.32, 8.45, 0.8, 18.3],
+        [8.29, 2.35, 17.32, 8.45, 3.14, 18.3],
+        [8.29, 0, 18.3, 8.45, 3.14, 19]
+      ],
+      "Rear service side window": [
+        [8.33, 0.8, 17.32, 8.4, 2.35, 18.3]
+      ],
+      "Rear service side window upright": [
+        [8.31, 0.8, 17.3, 8.42, 2.35, 17.345],
+        [8.31, 0.8, 17.77, 8.42, 2.35, 17.815],
+        [8.31, 0.8, 18.28, 8.42, 2.35, 18.325]
+      ],
+      "Rear service side window rail": [
+        [8.31, 0.78, 17.32, 8.42, 0.825, 18.3],
+        [8.31, 2.33, 17.32, 8.42, 2.375, 18.3]
+      ],
+      "Dining side wall": [
+        [1.175, 0, 1.25, 1.325, 3.14, 1.34],
+        [1.175, 2.54, 1.34, 1.325, 3.14, 1.72],
+        [1.175, 0, 1.72, 1.325, 3.14, 5.5]
+      ],
+      "Dining narrow corner light glazing": [
+        [1.228, 0, 1.34, 1.272, 2.54, 1.72]
+      ],
+      "Dining narrow corner light jamb or mullion": [
+        [1.1985, 0, 1.314, 1.3015, 2.54, 1.366],
+        [1.1985, 0, 1.694, 1.3015, 2.54, 1.746]
+      ],
+      "Dining narrow corner light crossbar": [
+        [1.1985, 0.001, 1.34, 1.3015, 0.045, 1.72],
+        [1.1985, 2.078, 1.34, 1.3015, 2.122, 1.72],
+        [1.1985, 2.495, 1.34, 1.3015, 2.539, 1.72]
+      ],
+      "Neighbour side wall": [
+        [11.675, 0, 0, 11.825, 3.14, 16.95]
+      ],
+      "Hall to entry lobby wall": [
+        [4.75, 0, 5.425, 4.93, 3.14, 5.575],
+        [4.93, 2.19, 5.425, 5.95, 3.14, 5.575],
+        [5.95, 0, 5.425, 6.77, 3.14, 5.575],
+        [6.77, 2.19, 5.425, 7.7, 3.14, 5.575],
+        [7.7, 0, 5.425, 8.375, 3.14, 5.575]
+      ],
+      "Dining soffit": [
+        [1.325, 3.048, 1.33, 6.325, 3.14, 5.425]
+      ],
+      "Drawing soffit": [
+        [6.405, 2.8956, 0.08, 11.675, 3.14, 1.33],
+        [6.325, 2.8956, 1.33, 11.675, 3.14, 5.425]
+      ],
+      "Court facing dining": [
+        [1.25, 0, 5.425, 1.58, 3.14, 5.575],
+        [1.58, 0, 5.425, 4.56, 0.025, 5.575],
+        [1.58, 2.64, 5.425, 4.56, 3.14, 5.575],
+        [4.56, 0, 5.425, 4.75, 3.14, 5.575]
+      ],
+      "Dining glazed court opening glazing": [
+        [1.58, 0.025, 5.478, 4.56, 2.64, 5.522]
+      ],
+      "Dining glazed court opening jamb or mullion": [
+        [1.554, 0.025, 5.4485, 1.606, 2.64, 5.5515],
+        [2.034, 0.025, 5.4485, 2.086, 2.64, 5.5515],
+        [4.094, 0.025, 5.4485, 4.146, 2.64, 5.5515],
+        [4.534, 0.025, 5.4485, 4.586, 2.64, 5.5515]
+      ],
+      "Dining glazed court opening crossbar": [
+        [1.58, 0.026, 5.4485, 4.56, 0.07, 5.5515],
+        [1.58, 2.078, 5.4485, 4.56, 2.122, 5.5515],
+        [1.58, 2.595, 5.4485, 4.56, 2.639, 5.5515]
+      ],
+      "Bedroom court wall": [
+        [0, 0, 10.3, 2.94, 3.14, 10.45],
+        [2.94, 2.54, 10.3, 4.6, 3.14, 10.45],
+        [4.6, 0, 10.3, 4.75, 3.14, 10.45]
+      ],
+      "Bedroom 1 court entry glazing": [
+        [2.94, 0, 10.353, 3.64, 2.54, 10.397]
+      ],
+      "Bedroom 1 court entry door": [
+        [3.64, 0, 10.35, 4.6, 2.03, 10.4]
+      ],
+      "Bedroom 1 court entry transom": [
+        [3.64, 2.03, 10.353, 4.6, 2.54, 10.397]
+      ],
+      "Bedroom 1 court entry jamb or mullion": [
+        [2.914, 0, 10.3235, 2.966, 2.54, 10.4265],
+        [3.614, 0, 10.3235, 3.666, 2.54, 10.4265],
+        [4.574, 0, 10.3235, 4.626, 2.54, 10.4265]
+      ],
+      "Bedroom 1 court entry crossbar": [
+        [2.94, 0.001, 10.3235, 4.6, 0.045, 10.4265],
+        [2.94, 2.008, 10.3235, 4.6, 2.052, 10.4265],
+        [2.94, 2.495, 10.3235, 4.6, 2.539, 10.4265],
+        [2.94, 0.528, 10.3235, 3.64, 0.572, 10.4265]
+      ],
+      "Courtyard sunken bed": [
+        [1.12, -0.37, 6.69, 3.81, -0.315, 10.29]
+      ],
+      "Court approach step": [
+        [0.55, -0.4, 5.5, 0.86, -0.27, 6.69],
+        [0.86, -0.4, 5.5, 1.18, -0.14, 6.69]
+      ],
+      "Lobby wall by WC, small room, stair and kitchen": [
+        [8.3, 0, 5.5, 8.45, 3.14, 5.97],
+        [8.3, 2.12, 5.97, 8.45, 3.14, 6.83],
+        [8.3, 0, 6.83, 8.45, 3.14, 7.56],
+        [8.3, 2.12, 7.56, 8.45, 3.14, 8.43],
+        [8.3, 0, 8.43, 8.45, 3.14, 9.23],
+        [8.3, 2.7, 9.23, 8.45, 3.14, 10.21],
+        [8.3, 0, 10.21, 8.45, 3.14, 10.53],
+        [8.3, 2.14, 10.53, 8.45, 3.14, 11.48],
+        [8.3, 0, 11.48, 8.45, 3.14, 11.82],
+        [8.3, 0, 11.82, 8.45, 0.84, 12.66],
+        [8.3, 2.03, 11.82, 8.45, 3.14, 12.66],
+        [8.3, 0, 12.66, 8.45, 3.14, 15.375]
+      ],
+      "Guest WC lobby jamb": [
+        [8.3, 0, 5.97, 8.45, 2.12, 6.015],
+        [8.3, 0, 6.785, 8.45, 2.12, 6.83]
+      ],
+      "Guest WC lobby lintel": [
+        [8.3, 2.075, 6.015, 8.45, 2.12, 6.785]
+      ],
+      "Guest WC lobby door": [
+        [8.355, 0, 6.015, 8.395, 2.075, 6.785]
+      ],
+      "Small room lobby jamb": [
+        [8.3, 0, 7.56, 8.45, 2.12, 7.605],
+        [8.3, 0, 8.385, 8.45, 2.12, 8.43]
+      ],
+      "Small room lobby lintel": [
+        [8.3, 2.075, 7.605, 8.45, 2.12, 8.385]
+      ],
+      "Small room lobby door": [
+        [8.355, 0, 7.605, 8.395, 2.075, 8.385]
+      ],
+      "Kitchen lobby jamb": [
+        [8.3, 0, 10.53, 8.45, 2.14, 10.575],
+        [8.3, 0, 11.435, 8.45, 2.14, 11.48]
+      ],
+      "Kitchen lobby lintel": [
+        [8.3, 2.095, 10.575, 8.45, 2.14, 11.435]
+      ],
+      "Open kitchen lobby door": [
+        [8.42, 0, 10.575, 9.28, 2.095, 10.615]
+      ],
+      "Small room front wall": [
+        [8.375, 0, 7.095, 10.36, 3.14, 7.245]
+      ],
+      "WC wall and under-stair store door": [
+        [10.36, 0, 7.095, 10.71, 3.14, 7.245],
+        [10.71, 1.91, 7.095, 11.46, 3.14, 7.245],
+        [11.46, 0, 7.095, 11.75, 3.14, 7.245]
+      ],
+      "Small room rear and inner stair enclosure": [
+        [8.375, 0, 9.065, 10.54, 3.14, 9.215]
+      ],
+      "Small room end wall": [
+        [10.285, 0, 7.17, 10.435, 3.14, 9.14]
+      ],
+      "Kitchen serving sill": [
+        [8.24, 0.8, 11.79, 8.51, 0.86, 12.69]
+      ],
+      "Kitchen base cabinets": [
+        [8.46, 0, 12.8, 8.95, 0.785, 15.27],
+        [11.13, 0, 10.55, 11.65, 0.675, 15.27],
+        [11.13, 0.675, 10.55, 11.65, 0.785, 14.55],
+        [11.13, 0.675, 14.94, 11.65, 0.785, 15.27],
+        [11.13, 0.675, 14.55, 11.22, 0.785, 14.94],
+        [11.54, 0.675, 14.55, 11.65, 0.785, 14.94]
+      ],
+      "Kitchen worktop": [
+        [8.435, 0.785, 12.8, 8.975, 0.85, 15.27],
+        [11.105, 0.785, 10.55, 11.675, 0.85, 14.55],
+        [11.105, 0.785, 14.94, 11.675, 0.85, 15.27],
+        [11.105, 0.785, 14.55, 11.22, 0.85, 14.94],
+        [11.54, 0.785, 14.55, 11.675, 0.85, 14.94]
+      ],
+      "Kitchen sink drainer and rim": [
+        [11.16, 0.85, 14.06, 11.6, 0.865, 14.55],
+        [11.16, 0.85, 14.94, 11.6, 0.865, 14.99],
+        [11.16, 0.85, 14.55, 11.22, 0.865, 14.94],
+        [11.54, 0.85, 14.55, 11.6, 0.865, 14.94]
+      ],
+      "Kitchen sink bowl bottom": [
+        [11.22, 0.675, 14.55, 11.54, 0.687, 14.94]
+      ],
+      "Kitchen sink bowl wall": [
+        [11.22, 0.687, 14.55, 11.54, 0.865, 14.562],
+        [11.22, 0.687, 14.928, 11.54, 0.865, 14.94],
+        [11.22, 0.687, 14.562, 11.232, 0.865, 14.928],
+        [11.528, 0.687, 14.562, 11.54, 0.865, 14.928]
+      ],
+      "Kitchen tap stem": [
+        [11.57, 0.865, 14.69, 11.593, 1.055, 14.713]
+      ],
+      "Kitchen tap spout": [
+        [11.43, 1.032, 14.69, 11.57, 1.055, 14.713]
+      ],
+      "Kitchen rear access": [
+        [8.375, 0, 15.3, 8.9, 3.14, 15.45],
+        [8.9, 0, 15.3, 9.52, 0.78, 15.45],
+        [8.9, 2.4, 15.3, 9.52, 3.14, 15.45],
+        [9.52, 0, 15.3, 9.54, 3.14, 15.45],
+        [9.54, 2.4, 15.3, 10.46, 3.14, 15.45],
+        [10.46, 0, 15.3, 10.47, 3.14, 15.45],
+        [10.47, 0, 15.3, 11.15, 0.78, 15.45],
+        [10.47, 2.4, 15.3, 11.15, 3.14, 15.45],
+        [11.15, 0, 15.3, 11.75, 3.14, 15.45]
+      ],
+      "Kitchen rear light left glazing": [
+        [8.9, 0.78, 15.353, 9.52, 2.4, 15.397]
+      ],
+      "Kitchen rear light left jamb or mullion": [
+        [8.874, 0.78, 15.3235, 8.926, 2.4, 15.4265],
+        [9.494, 0.78, 15.3235, 9.546, 2.4, 15.4265]
+      ],
+      "Kitchen rear light left crossbar": [
+        [8.9, 0.781, 15.3235, 9.52, 0.825, 15.4265],
+        [8.9, 1.998, 15.3235, 9.52, 2.042, 15.4265],
+        [8.9, 2.355, 15.3235, 9.52, 2.399, 15.4265]
+      ],
+      "Kitchen door toward service bay door": [
+        [9.54, 0, 15.35, 10.46, 2.02, 15.4]
+      ],
+      "Kitchen door toward service bay transom": [
+        [9.54, 2.02, 15.353, 10.46, 2.4, 15.397]
+      ],
+      "Kitchen door toward service bay jamb or mullion": [
+        [9.514, 0, 15.3235, 9.566, 2.4, 15.4265],
+        [10.434, 0, 15.3235, 10.486, 2.4, 15.4265]
+      ],
+      "Kitchen door toward service bay crossbar": [
+        [9.54, 0.001, 15.3235, 10.46, 0.045, 15.4265],
+        [9.54, 1.998, 15.3235, 10.46, 2.042, 15.4265],
+        [9.54, 2.355, 15.3235, 10.46, 2.399, 15.4265]
+      ],
+      "Kitchen rear light right glazing": [
+        [10.47, 0.78, 15.353, 11.15, 2.4, 15.397]
+      ],
+      "Kitchen rear light right jamb or mullion": [
+        [10.444, 0.78, 15.3235, 10.496, 2.4, 15.4265],
+        [11.124, 0.78, 15.3235, 11.176, 2.4, 15.4265]
+      ],
+      "Kitchen rear light right crossbar": [
+        [10.47, 0.781, 15.3235, 11.15, 0.825, 15.4265],
+        [10.47, 1.998, 15.3235, 11.15, 2.042, 15.4265],
+        [10.47, 2.355, 15.3235, 11.15, 2.399, 15.4265]
+      ],
+      "Bedroom 2 utility-side wall": [
+        [8.3, 0, 15.375, 8.45, 3.14, 16.95]
+      ],
+      "Bedroom 2 lobby wall": [
+        [4.75, 0, 13.095, 4.86, 3.14, 13.245],
+        [4.86, 2.14, 13.095, 5.71, 3.14, 13.245],
+        [5.71, 0, 13.095, 8.375, 3.14, 13.245]
+      ],
+      "Ground bathroom dividing wall": [
+        [2.025, 0, 16.785, 4.75, 3.14, 16.935]
+      ],
+      "Bedroom 2 bathroom wall": [
+        [4.675, 0, 14.875, 4.825, 3.14, 17.34],
+        [4.675, 2.1, 17.34, 4.825, 3.14, 18.13],
+        [4.675, 0, 18.13, 4.825, 3.14, 19]
+      ],
+      "Rear solid exterior wall": [
+        [2.025, 0, 18.92, 7.12, 3.14, 19.08],
+        [7.12, 2.66, 18.92, 8.375, 3.14, 19.08]
+      ],
+      "Rear entry recess wall": [
+        [7.12, 0, 18.485, 7.3, 2.7, 18.635],
+        [7.3, 2.4, 18.485, 8.19, 2.7, 18.635],
+        [8.19, 0, 18.485, 8.375, 2.7, 18.635]
+      ],
+      "Rear entry recess cheek": [
+        [7.055, 0, 18.56, 7.185, 2.66, 19]
+      ],
+      "Rear entry recess hood": [
+        [7.1, 2.64, 18.48, 8.43, 2.82, 19.12]
+      ],
+      "Rear screened bedroom entrance door": [
+        [7.3, 0, 18.535, 8.19, 2.02, 18.585]
+      ],
+      "Rear screened bedroom entrance transom": [
+        [7.3, 2.02, 18.538, 8.19, 2.4, 18.582]
+      ],
+      "Rear screened bedroom entrance jamb or mullion": [
+        [7.274, 0, 18.5085, 7.326, 2.4, 18.6115],
+        [8.164, 0, 18.5085, 8.216, 2.4, 18.6115]
+      ],
+      "Rear screened bedroom entrance crossbar": [
+        [7.3, 0.001, 18.5085, 8.19, 0.045, 18.6115],
+        [7.3, 1.998, 18.5085, 8.19, 2.042, 18.6115],
+        [7.3, 2.355, 18.5085, 8.19, 2.399, 18.6115]
+      ],
+      "Rear bamboo screen slat": [
+        [7.33, 0.07, 18.612, 7.385, 1.96, 18.646],
+        [7.411, 0.07, 18.612, 7.466, 1.96, 18.646],
+        [7.492, 0.07, 18.612, 7.547, 1.96, 18.646],
+        [7.573, 0.07, 18.612, 7.628, 1.96, 18.646],
+        [7.654, 0.07, 18.612, 7.709, 1.96, 18.646],
+        [7.735, 0.07, 18.612, 7.79, 1.96, 18.646],
+        [7.816, 0.07, 18.612, 7.871, 1.96, 18.646],
+        [7.897, 0.07, 18.612, 7.952, 1.96, 18.646],
+        [7.978, 0.07, 18.612, 8.033, 1.96, 18.646],
+        [8.059, 0.07, 18.612, 8.114, 1.96, 18.646],
+        [8.14, 0.07, 18.612, 8.195, 1.96, 18.646]
+      ],
+      "Rear screen crosspiece": [
+        [7.33, 0.16, 18.647, 8.2, 0.208, 18.687],
+        [7.33, 0.91, 18.647, 8.2, 0.958, 18.687],
+        [7.33, 1.78, 18.647, 8.2, 1.828, 18.687]
+      ],
+      "Bedroom 1 projecting court-side pier": [
+        [-0.02, 0, 10.36, 0.61, 3.14, 11.9]
+      ],
+      "Bedroom 1 road-side overhang": [
+        [0.02, 2.81, 11.9, 0.53, 3.14, 14.87]
+      ],
+      "Courtyard door transom jamb": [
+        [4.69, 2.1, 5.977, 4.81, 2.35, 6.023],
+        [4.69, 2.1, 6.902, 4.81, 2.35, 6.948]
+      ],
+      "Courtyard door transom rail": [
+        [4.69, 2.08, 6, 4.81, 2.12, 6.925],
+        [4.69, 2.33, 6, 4.81, 2.37, 6.925]
+      ]
+    },
+    "first": {
+      "Master bedroom floor": [
+        [1.325, 3.14, 1.2, 8.445, 3.3, 5.295]
+      ],
+      "First floor slab": [
+        [8.42, 3.14, -0.08, 11.825, 3.3, 1.05],
+        [1.175, 3.14, 1.05, 11.825, 3.3, 1.2],
+        [1.175, 3.14, 5.295, 11.825, 3.3, 5.455],
+        [1.175, 3.14, 1.2, 1.325, 3.3, 5.295],
+        [8.445, 3.14, 1.2, 11.825, 3.3, 5.295],
+        [4.67, 3.14, 5.455, 11.825, 3.3, 7.24],
+        [4.67, 3.14, 7.24, 4.83, 3.3, 7.41],
+        [6.385, 3.14, 7.24, 11.825, 3.3, 7.41],
+        [4.67, 3.14, 10.23, 4.83, 3.3, 10.375],
+        [6.385, 3.14, 10.23, 11.825, 3.3, 10.375],
+        [4.67, 3.14, 9.25, 4.83, 3.3, 10.23],
+        [6.385, 3.14, 9.25, 9.17, 3.3, 10.23],
+        [11.58, 3.14, 9.25, 11.825, 3.3, 10.23],
+        [4.67, 3.14, 7.41, 4.83, 3.3, 9.25],
+        [6.385, 3.14, 7.41, 10.54, 3.3, 9.25],
+        [11.58, 3.14, 7.41, 11.825, 3.3, 9.25],
+        [4.8, 3.14, 10.375, 11.825, 3.3, 13.655],
+        [4.8, 3.14, 13.655, 9.195, 3.3, 14.795],
+        [1.945, 3.14, 14.795, 9.195, 3.3, 15.955],
+        [1.945, 3.14, 15.955, 8.58, 3.3, 18.85],
+        [1.945, 3.14, 18.85, 4.955, 3.3, 19.08]
+      ],
+      "Terrace 02": [
+        [-0.08, 3.14, 14.795, 1.945, 3.3, 14.955],
+        [-0.08, 3.14, 13.655, 4.8, 3.3, 14.795],
+        [-0.08, 3.14, 10.375, 4.8, 3.3, 13.655],
+        [-0.08, 3.14, 10.125, 4.67, 3.3, 10.375]
+      ],
+      "Service terrace": [
+        [8.58, 3.14, 15.955, 11.825, 3.3, 16.95],
+        [9.195, 3.14, 14.795, 11.825, 3.3, 15.955],
+        [9.195, 3.14, 13.655, 11.825, 3.3, 14.795]
+      ],
+      "Rear stair landing": [
+        [10.79, 3.14, 16.95, 11.325, 3.3, 17.06]
+      ],
+      "Front balcony slab": [
+        [4.625, 3.14, -0.2, 8.5, 3.3, -0.08],
+        [4.625, 3.14, -0.08, 8.42, 3.3, 1.05]
+      ],
+      "Roof over ground-floor setbacks": [
+        [1.175, 3.14, 5.455, 4.67, 3.3, 5.575],
+        [4.955, 3.14, 18.85, 8.45, 3.3, 19.08]
+      ],
+      "Main stair first flight": [
+        [8.48, 3.3, 9.26, 8.71, 3.485882, 10.18],
+        [8.71, 3.381765, 9.26, 8.94, 3.671765, 10.18],
+        [8.94, 3.567647, 9.26, 9.17, 3.857647, 10.18],
+        [9.17, 3.753529, 9.26, 9.4, 4.043529, 10.18],
+        [9.4, 3.939412, 9.26, 9.63, 4.229412, 10.18],
+        [9.63, 4.125294, 9.26, 9.86, 4.415294, 10.18],
+        [9.86, 4.311176, 9.26, 10.09, 4.601176, 10.18],
+        [10.09, 4.497059, 9.26, 10.32, 4.787059, 10.18],
+        [10.32, 4.682941, 9.26, 10.55, 4.972941, 10.18]
+      ],
+      "Main stair second flight": [
+        [10.57, 4.908824, 9.02, 11.5, 5.158824, 9.26],
+        [10.57, 5.094706, 8.79, 11.5, 5.344706, 9.02],
+        [10.57, 5.280588, 8.56, 11.5, 5.530588, 8.79],
+        [10.57, 5.466471, 8.33, 11.5, 5.716471, 8.56],
+        [10.57, 5.652353, 8.1, 11.5, 5.902353, 8.33],
+        [10.57, 5.838235, 7.87, 11.5, 6.088235, 8.1],
+        [10.57, 6.024118, 7.64, 11.5, 6.274118, 7.87],
+        [10.57, 6.21, 7.41, 11.5, 6.46, 7.64]
+      ],
+      "Main stair landing": [
+        [10.55, 4.682941, 9.26, 11.55, 4.972941, 10.18]
+      ],
+      "First floor front bathroom wall": [
+        [8.5, 3.3, -0.08, 9.25, 6.3, 0.08],
+        [9.25, 3.3, -0.08, 11, 4.08, 0.08],
+        [9.25, 5.55, -0.08, 11, 6.3, 0.08],
+        [11, 3.3, -0.08, 11.75, 6.3, 0.08]
+      ],
+      "Upper front right window frame": [
+        [9.25, 4.08, -0.055, 9.3, 5.55, 0.055],
+        [10.47, 4.08, -0.055, 10.52, 5.55, 0.055],
+        [10.95, 4.08, -0.055, 11, 5.55, 0.055]
+      ],
+      "Upper front right window horizontal frame": [
+        [9.3, 4.08, -0.055, 10.47, 4.13, 0.055],
+        [9.3, 4.4, -0.055, 10.47, 4.45, 0.055],
+        [9.3, 4.72, -0.055, 10.47, 4.77, 0.055],
+        [9.3, 5.04, -0.055, 10.47, 5.09, 0.055],
+        [9.3, 5.5, -0.055, 10.47, 5.55, 0.055],
+        [10.52, 4.08, -0.055, 10.95, 4.13, 0.055],
+        [10.52, 5.04, -0.055, 10.95, 5.09, 0.055],
+        [10.52, 5.5, -0.055, 10.95, 5.55, 0.055]
+      ],
+      "Upper front right window glass": [
+        [9.3, 4.13, -0.022, 10.47, 4.4, 0.022],
+        [9.3, 4.45, -0.022, 10.47, 4.72, 0.022],
+        [9.3, 4.77, -0.022, 10.47, 5.04, 0.022],
+        [9.3, 5.09, -0.022, 10.47, 5.5, 0.022],
+        [10.52, 4.13, -0.022, 10.95, 5.04, 0.022]
+      ],
+      "Upper front vent panel": [
+        [10.52, 5.09, -0.03, 10.95, 5.5, 0.03]
+      ],
+      "Upper front vent louvre": [
+        [10.56, 5.17, -0.05, 10.91, 5.2, -0.03],
+        [10.56, 5.235, -0.05, 10.91, 5.265, -0.03],
+        [10.56, 5.3, -0.05, 10.91, 5.33, -0.03],
+        [10.56, 5.365, -0.05, 10.91, 5.395, -0.03],
+        [10.56, 5.43, -0.05, 10.91, 5.46, -0.03]
+      ],
+      "Upper front accent sill": [
+        [9.05, 3.88, -0.43, 11.14, 4.08, -0.08]
+      ],
+      "Upper front accent frame left": [
+        [9.05, 4.08, -0.43, 9.25, 5.63, -0.08]
+      ],
+      "Upper front accent canopy": [
+        [9.05, 5.63, -0.43, 11.14, 5.83, -0.08]
+      ],
+      "First floor front step wall": [
+        [8.42, 3.3, 0, 8.58, 6.3, 1.125]
+      ],
+      "First floor rear bathroom wall": [
+        [1.945, 3.3, 14.875, 2.105, 6.3, 15.75],
+        [1.945, 3.3, 15.75, 2.105, 4.8, 16.5],
+        [1.945, 5.6, 15.75, 2.105, 6.3, 16.5],
+        [1.945, 3.3, 16.5, 2.105, 6.3, 17.75],
+        [1.945, 3.3, 17.75, 2.105, 4.8, 18.5],
+        [1.945, 5.6, 17.75, 2.105, 6.3, 18.5],
+        [1.945, 3.3, 18.5, 2.105, 6.3, 19]
+      ],
+      "Front balcony railing post": [
+        [4.625, 3.3, -0.27, 4.665, 4.22, -0.23],
+        [5.265, 3.3, -0.27, 5.305, 4.22, -0.23],
+        [5.905, 3.3, -0.27, 5.945, 4.22, -0.23],
+        [6.545, 3.3, -0.27, 6.585, 4.22, -0.23],
+        [7.185, 3.3, -0.27, 7.225, 4.22, -0.23],
+        [7.825, 3.3, -0.27, 7.865, 4.22, -0.23],
+        [8.465, 3.3, -0.27, 8.505, 4.22, -0.23]
+      ],
+      "Front balcony side post": [
+        [4.625, 3.3, 0.16, 4.665, 4.22, 0.2],
+        [4.625, 3.3, 0.57, 4.665, 4.22, 0.61],
+        [4.625, 3.3, 0.98, 4.665, 4.22, 1.02]
+      ],
+      "Front balcony railing": [
+        [4.62, 3.44, -0.27, 8.5, 3.458, -0.23],
+        [4.62, 3.59, -0.27, 8.5, 3.608, -0.23],
+        [4.62, 3.74, -0.27, 8.5, 3.758, -0.23],
+        [4.62, 3.89, -0.27, 8.5, 3.908, -0.23],
+        [4.62, 4.04, -0.27, 8.5, 4.058, -0.23],
+        [4.62, 4.2, -0.27, 8.5, 4.24, -0.23]
+      ],
+      "Front balcony left return rail": [
+        [4.62, 3.44, -0.23, 4.66, 3.458, 1.05],
+        [4.62, 3.59, -0.23, 4.66, 3.608, 1.05],
+        [4.62, 3.74, -0.23, 4.66, 3.758, 1.05],
+        [4.62, 3.89, -0.23, 4.66, 3.908, 1.05],
+        [4.62, 4.04, -0.23, 4.66, 4.058, 1.05],
+        [4.62, 4.2, -0.23, 4.66, 4.24, 1.05]
+      ],
+      "Front balcony right return rail": [
+        [8.46, 3.44, -0.23, 8.5, 3.458, -0.08],
+        [8.46, 3.59, -0.23, 8.5, 3.608, -0.08],
+        [8.46, 3.74, -0.23, 8.5, 3.758, -0.08],
+        [8.46, 3.89, -0.23, 8.5, 3.908, -0.08],
+        [8.46, 4.04, -0.23, 8.5, 4.058, -0.08],
+        [8.46, 4.2, -0.23, 8.5, 4.24, -0.08]
+      ],
+      "Front balcony fascia": [
+        [4.625, 3.08, -0.33, 8.5, 3.3, -0.2]
+      ],
+      "Upper rear bathroom light 1 glass": [
+        [1.99, 4.8, 17.75, 2.06, 5.6, 18.5]
+      ],
+      "Upper rear bathroom light 1 mullion": [
+        [1.97, 4.8, 17.727, 2.08, 5.6, 17.773],
+        [1.97, 4.8, 18.102, 2.08, 5.6, 18.148],
+        [1.97, 4.8, 18.477, 2.08, 5.6, 18.523]
+      ],
+      "Upper rear bathroom light 1 rail": [
+        [1.965, 4.778, 17.75, 2.085, 4.822, 18.5],
+        [1.965, 5.178, 17.75, 2.085, 5.222, 18.5],
+        [1.965, 5.578, 17.75, 2.085, 5.622, 18.5]
+      ],
+      "Upper rear bathroom light 2 glass": [
+        [1.99, 4.8, 15.75, 2.06, 5.6, 16.5]
+      ],
+      "Upper rear bathroom light 2 mullion": [
+        [1.97, 4.8, 15.727, 2.08, 5.6, 15.773],
+        [1.97, 4.8, 16.102, 2.08, 5.6, 16.148],
+        [1.97, 4.8, 16.477, 2.08, 5.6, 16.523]
+      ],
+      "Upper rear bathroom light 2 rail": [
+        [1.965, 4.778, 15.75, 2.085, 4.822, 16.5],
+        [1.965, 5.178, 15.75, 2.085, 5.222, 16.5],
+        [1.965, 5.578, 15.75, 2.085, 5.622, 16.5]
+      ],
+      "Master dressing partition": [
+        [8.445, 3.3, 1.125, 8.555, 6.3, 4],
+        [8.445, 5.45, 4, 8.555, 6.3, 5],
+        [8.445, 3.3, 5, 8.555, 6.3, 5.375]
+      ],
+      "Dressing bathroom partition": [
+        [8.5, 3.3, 3.195, 9.625, 6.3, 3.305],
+        [9.625, 5.45, 3.195, 10.55, 6.3, 3.305],
+        [10.55, 3.3, 3.195, 11.75, 6.3, 3.305]
+      ],
+      "First bathroom inner partition": [
+        [4.82, 3.3, 14.955, 4.93, 6.3, 15.25],
+        [4.82, 5.45, 15.25, 4.93, 6.3, 16.075],
+        [4.82, 3.3, 16.075, 4.93, 6.3, 17.3],
+        [4.82, 5.45, 17.3, 4.93, 6.3, 18.125],
+        [4.82, 3.3, 18.125, 4.93, 6.3, 18.69]
+      ],
+      "Upper courtyard back wall": [
+        [4.67, 3.3, 5.375, 4.83, 6.3, 6],
+        [4.67, 3.3, 6, 4.83, 4.7, 6.88],
+        [4.67, 5.95, 6, 4.83, 6.3, 6.88],
+        [4.67, 3.3, 6.88, 4.83, 6.3, 7.75],
+        [4.67, 3.3, 7.75, 4.83, 4.1, 9.875],
+        [4.67, 5.95, 7.75, 4.83, 6.3, 9.875],
+        [4.67, 3.3, 9.875, 4.83, 6.3, 10.375]
+      ],
+      "Upper courtyard large window glass": [
+        [4.715, 4.1, 7.75, 4.785, 5.95, 9.875]
+      ],
+      "Upper courtyard large window mullion": [
+        [4.695, 4.1, 7.727, 4.805, 5.95, 7.773],
+        [4.695, 4.1, 8.25825, 4.805, 5.95, 8.30425],
+        [4.695, 4.1, 9.32075, 4.805, 5.95, 9.36675],
+        [4.695, 4.1, 9.852, 4.805, 5.95, 9.898]
+      ],
+      "Upper courtyard large window rail": [
+        [4.69, 4.078, 7.75, 4.81, 4.122, 9.875],
+        [4.69, 4.633, 7.75, 4.81, 4.677, 9.875],
+        [4.69, 5.528, 7.75, 4.81, 5.572, 9.875],
+        [4.69, 5.928, 7.75, 4.81, 5.972, 9.875]
+      ],
+      "Upper courtyard small window glass": [
+        [4.715, 4.7, 6, 4.785, 5.95, 6.88]
+      ],
+      "Upper courtyard small window mullion": [
+        [4.695, 4.7, 5.977, 4.805, 5.95, 6.023],
+        [4.695, 4.7, 6.5402, 4.805, 5.95, 6.5862],
+        [4.695, 4.7, 6.857, 4.805, 5.95, 6.903]
+      ],
+      "Upper courtyard small window rail": [
+        [4.69, 4.678, 6, 4.81, 4.722, 6.88],
+        [4.69, 5.478, 6, 4.81, 5.522, 6.88],
+        [4.69, 5.928, 6, 4.81, 5.972, 6.88]
+      ],
+      "Upper courtyard small window sash": [
+        [4.7025, 4.722, 6.023, 4.7975, 4.767, 6.5402],
+        [4.7025, 5.433, 6.023, 4.7975, 5.478, 6.5402],
+        [4.7025, 4.767, 6.023, 4.7975, 5.433, 6.068],
+        [4.7025, 4.767, 6.4952, 4.7975, 5.433, 6.5402]
+      ],
+      "Rear bathroom stacked outer wall": [
+        [2.025, 3.3, 14.795, 4.875, 6.3, 14.955]
+      ],
+      "Study wall with terrace door": [
+        [8.5, 3.3, 13.495, 9.675, 6.3, 13.655],
+        [9.675, 5.45, 13.495, 10.575, 6.3, 13.655],
+        [10.575, 3.3, 13.495, 11.75, 6.3, 13.655]
+      ],
+      "Study door to service terrace": [
+        [9.675, 3.3, 13.52, 10.575, 5.45, 13.63]
+      ],
+      "Study terrace door frame": [
+        [9.65, 3.3, 13.5, 9.7, 5.48, 13.65],
+        [10.55, 3.3, 13.5, 10.6, 5.48, 13.65]
+      ],
+      "Study terrace door lintel": [
+        [9.675, 5.43, 13.5, 10.575, 5.48, 13.65]
+      ],
+      "Servant room terrace wall": [
+        [8.42, 3.3, 15.875, 8.58, 6.3, 16],
+        [8.42, 5.45, 16, 8.58, 6.3, 16.875],
+        [8.42, 3.3, 16.875, 8.58, 6.3, 17.15],
+        [8.42, 3.3, 17.15, 8.58, 4.1, 18.45],
+        [8.42, 5.75, 17.15, 8.58, 6.3, 18.45],
+        [8.42, 3.3, 18.45, 8.58, 6.3, 18.77]
+      ],
+      "Servant room door to terrace": [
+        [8.445, 3.3, 16, 8.555, 5.45, 16.875]
+      ],
+      "Servant room south wall": [
+        [4.875, 3.3, 15.795, 8.5, 6.3, 15.955]
+      ],
+      "Lounge void side curb": [
+        [6.385, 3.3, 7.24, 6.575, 3.42, 10.375]
+      ],
+      "Lounge void rear curb": [
+        [4.83, 3.3, 10.375, 6.575, 3.42, 10.565]
+      ],
+      "Lounge guard side post": [
+        [6.452, 3.42, 7.27, 6.508, 4.32, 7.326],
+        [6.452, 3.42, 8.063, 6.508, 4.32, 8.119],
+        [6.452, 3.42, 8.856, 6.508, 4.32, 8.912],
+        [6.452, 3.42, 9.649, 6.508, 4.32, 9.705],
+        [6.452, 3.42, 10.442, 6.508, 4.32, 10.498]
+      ],
+      "Lounge guard rear post": [
+        [4.87, 3.42, 10.442, 4.926, 4.32, 10.498],
+        [5.54, 3.42, 10.442, 5.596, 4.32, 10.498],
+        [6.21, 3.42, 10.442, 6.266, 4.32, 10.498]
+      ],
+      "Lounge guard side rail": [
+        [6.4695, 3.56, 7.24, 6.4905, 3.581, 10.4595],
+        [6.4695, 3.71, 7.24, 6.4905, 3.731, 10.4595],
+        [6.4695, 3.86, 7.24, 6.4905, 3.881, 10.4595],
+        [6.4695, 4.01, 7.24, 6.4905, 4.031, 10.4595],
+        [6.4695, 4.16, 7.24, 6.4905, 4.181, 10.4595],
+        [6.456, 4.3, 7.24, 6.504, 4.348, 10.446]
+      ],
+      "Lounge guard rear rail": [
+        [4.83, 3.56, 10.4595, 6.4905, 3.581, 10.4805],
+        [4.83, 3.71, 10.4595, 6.4905, 3.731, 10.4805],
+        [4.83, 3.86, 10.4595, 6.4905, 3.881, 10.4805],
+        [4.83, 4.01, 10.4595, 6.4905, 4.031, 10.4805],
+        [4.83, 4.16, 10.4595, 6.4905, 4.181, 10.4805],
+        [4.83, 4.3, 10.446, 6.504, 4.348, 10.494]
+      ],
+      "Rear solid exterior wall": [
+        [2.025, 3.3, 18.92, 4.875, 6.3, 19.08]
+      ],
+      "Servant terrace window": [
+        [8.465, 4.1, 17.15, 8.535, 5.75, 18.45]
+      ],
+      "Servant terrace window upright": [
+        [8.44, 4.1, 17.13, 8.55, 5.75, 17.175],
+        [8.44, 4.1, 17.78, 8.55, 5.75, 17.825],
+        [8.44, 4.1, 18.43, 8.55, 5.75, 18.475]
+      ],
+      "Servant terrace window rail": [
+        [8.44, 4.08, 17.15, 8.55, 4.125, 18.45],
+        [8.44, 5.73, 17.15, 8.55, 5.775, 18.45]
+      ],
+      "First floor neighbour wall": [
+        [11.675, 3.3, 0, 11.825, 6.3, 13.575]
+      ],
+      "First floor front master wall": [
+        [1.25, 3.3, 1.05, 4.65, 6.3, 1.2],
+        [4.65, 3.3, 1.05, 5.78, 3.35, 1.2],
+        [4.65, 5.74, 1.05, 5.78, 6.3, 1.2],
+        [5.78, 3.3, 1.05, 6.04, 6.3, 1.2],
+        [6.04, 5.74, 1.05, 8.07, 6.3, 1.2],
+        [8.07, 3.3, 1.05, 8.5, 6.3, 1.2]
+      ],
+      "Master front window group glazing": [
+        [4.65, 3.35, 1.103, 5.78, 5.74, 1.147]
+      ],
+      "Master front window group jamb or mullion": [
+        [4.624, 3.35, 1.0735, 4.676, 5.74, 1.1765],
+        [5.754, 3.35, 1.0735, 5.806, 5.74, 1.1765]
+      ],
+      "Master front window group crossbar": [
+        [4.65, 3.351, 1.0735, 5.78, 3.395, 1.1765],
+        [4.65, 3.878, 1.0735, 5.78, 3.922, 1.1765],
+        [4.65, 5.198, 1.0735, 5.78, 5.242, 1.1765],
+        [4.65, 5.695, 1.0735, 5.78, 5.739, 1.1765]
+      ],
+      "Master balcony access glazing": [
+        [6.04, 3.3, 1.103, 7.18, 5.74, 1.147]
+      ],
+      "Master balcony access door": [
+        [7.18, 3.3, 1.1, 8.07, 5.22, 1.15]
+      ],
+      "Master balcony access transom": [
+        [7.18, 5.22, 1.103, 8.07, 5.74, 1.147]
+      ],
+      "Master balcony access jamb or mullion": [
+        [6.014, 3.3, 1.0735, 6.066, 5.74, 1.1765],
+        [7.154, 3.3, 1.0735, 7.206, 5.74, 1.1765],
+        [8.044, 3.3, 1.0735, 8.096, 5.74, 1.1765]
+      ],
+      "Master balcony access crossbar": [
+        [6.04, 3.301, 1.0735, 8.07, 3.345, 1.1765],
+        [6.04, 5.198, 1.0735, 8.07, 5.242, 1.1765],
+        [6.04, 5.695, 1.0735, 8.07, 5.739, 1.1765],
+        [6.04, 3.878, 1.0735, 7.18, 3.922, 1.1765]
+      ],
+      "Master balcony casement divider": [
+        [5.19, 3.922, 1.0735, 5.24, 5.198, 1.1765],
+        [6.58, 3.922, 1.0735, 6.63, 5.198, 1.1765]
+      ],
+      "First floor master side wall": [
+        [1.175, 3.3, 1.125, 1.325, 6.3, 1.34],
+        [1.175, 3.3, 1.34, 1.325, 3.36, 1.72],
+        [1.175, 5.81, 1.34, 1.325, 6.3, 1.72],
+        [1.175, 3.3, 1.72, 1.325, 6.3, 3.02],
+        [1.175, 3.3, 3.02, 1.325, 3.705, 5.295],
+        [1.175, 5.34, 3.02, 1.325, 6.3, 5.295],
+        [1.175, 3.3, 5.295, 1.325, 6.3, 5.375]
+      ],
+      "Master side corner light glass": [
+        [1.215, 3.36, 1.34, 1.285, 5.81, 1.72]
+      ],
+      "Master side corner light mullion": [
+        [1.195, 3.36, 1.317, 1.305, 5.81, 1.363],
+        [1.195, 3.36, 1.697, 1.305, 5.81, 1.743]
+      ],
+      "Master side corner light rail": [
+        [1.19, 3.338, 1.34, 1.31, 3.382, 1.72],
+        [1.19, 5.788, 1.34, 1.31, 5.832, 1.72]
+      ],
+      "Master bay lower apron": [
+        [0.855, 3.49, 3.02, 1.175, 3.705, 5.295]
+      ],
+      "Master bay interior sill": [
+        [0.855, 3.705, 3.02, 1.45, 3.78, 5.295]
+      ],
+      "Master bay head": [
+        [0.855, 5.34, 3.02, 1.175, 5.55, 5.295]
+      ],
+      "Master bay front reveal": [
+        [1.175, 3.78, 3.02, 1.325, 5.34, 3.09]
+      ],
+      "Master bay rear cheek": [
+        [0.855, 3.49, 5.295, 1.175, 5.55, 5.455]
+      ],
+      "Master side ribbon window jamb": [
+        [0.855, 3.78, 3.02, 0.925, 5.34, 3.09],
+        [0.855, 3.78, 5.225, 0.925, 5.34, 5.295]
+      ],
+      "Master side ribbon window rail": [
+        [0.855, 3.78, 3.09, 0.925, 3.815, 5.225],
+        [0.855, 4.3, 3.09, 0.925, 4.335, 5.225],
+        [0.855, 4.82, 3.09, 0.925, 4.855, 5.225],
+        [0.855, 5.305, 3.09, 0.925, 5.34, 5.225]
+      ],
+      "Master bay return rail": [
+        [0.925, 3.78, 3.02, 1.175, 3.815, 3.09],
+        [0.925, 4.3, 3.02, 1.175, 4.335, 3.09],
+        [0.925, 4.82, 3.02, 1.175, 4.855, 3.09],
+        [0.925, 5.305, 3.02, 1.175, 5.34, 3.09]
+      ],
+      "Master bay return jamb": [
+        [1.14, 3.78, 3.02, 1.175, 5.34, 3.09]
+      ],
+      "Master bay return glass": [
+        [0.925, 3.815, 3.039, 1.14, 4.3, 3.071],
+        [0.925, 4.335, 3.039, 1.14, 4.82, 3.071],
+        [0.925, 4.855, 3.039, 1.14, 5.305, 3.071]
+      ],
+      "Master side ribbon window glass": [
+        [0.874, 3.815, 3.09, 0.906, 4.3, 4.05075],
+        [0.874, 3.87, 4.10575, 0.906, 4.245, 5.17],
+        [0.874, 4.335, 3.09, 0.906, 4.82, 3.4743],
+        [0.874, 4.39, 3.5293, 0.906, 4.765, 4.5722],
+        [0.874, 4.335, 4.6272, 0.906, 4.82, 5.225],
+        [0.874, 4.855, 3.09, 0.906, 5.305, 4.05075],
+        [0.874, 4.91, 4.10575, 0.906, 5.25, 5.17]
+      ],
+      "Master side ribbon window sash stile": [
+        [0.86, 3.815, 4.05075, 0.92, 4.3, 4.10575],
+        [0.86, 3.815, 5.17, 0.92, 4.3, 5.225],
+        [0.86, 4.335, 3.4743, 0.92, 4.82, 3.5293],
+        [0.86, 4.335, 4.5722, 0.92, 4.82, 4.6272],
+        [0.86, 4.855, 4.05075, 0.92, 5.305, 4.10575],
+        [0.86, 4.855, 5.17, 0.92, 5.305, 5.225]
+      ],
+      "Master side ribbon window sash rail": [
+        [0.86, 3.815, 4.10575, 0.92, 3.87, 5.17],
+        [0.86, 4.245, 4.10575, 0.92, 4.3, 5.17],
+        [0.86, 4.335, 3.5293, 0.92, 4.39, 4.5722],
+        [0.86, 4.765, 3.5293, 0.92, 4.82, 4.5722],
+        [0.86, 4.855, 4.10575, 0.92, 4.91, 5.17],
+        [0.86, 5.25, 4.10575, 0.92, 5.305, 5.17]
+      ],
+      "Master wall toward court": [
+        [1.25, 3.3, 5.295, 4.75, 6.3, 5.455]
+      ],
+      "Master bedroom inner wall": [
+        [4.75, 3.3, 5.3, 7.22, 6.3, 5.45],
+        [7.22, 5.46, 5.3, 8.14, 6.3, 5.45],
+        [8.14, 3.3, 5.3, 8.5, 6.3, 5.45]
+      ],
+      "Bedroom 3 and landing terrace wall": [
+        [4.8, 3.3, 10.375, 4.95, 6.3, 11.98],
+        [4.8, 5.76, 11.98, 4.95, 6.3, 14.74],
+        [4.8, 3.3, 14.74, 4.95, 6.3, 14.875]
+      ],
+      "Bedroom 3 terrace opening glazing": [
+        [4.853, 3.3, 11.98, 4.897, 5.76, 13.83]
+      ],
+      "Bedroom 3 terrace opening door": [
+        [4.85, 3.3, 13.83, 4.9, 5.23, 14.74]
+      ],
+      "Bedroom 3 terrace opening transom": [
+        [4.853, 5.23, 13.83, 4.897, 5.76, 14.74]
+      ],
+      "Bedroom 3 terrace opening jamb or mullion": [
+        [4.8235, 3.3, 11.954, 4.9265, 5.76, 12.006],
+        [4.8235, 3.3, 12.864, 4.9265, 5.76, 12.916],
+        [4.8235, 3.3, 13.804, 4.9265, 5.76, 13.856],
+        [4.8235, 3.3, 14.714, 4.9265, 5.76, 14.766]
+      ],
+      "Bedroom 3 terrace opening crossbar": [
+        [4.8235, 3.301, 11.98, 4.9265, 3.345, 14.74],
+        [4.8235, 5.208, 11.98, 4.9265, 5.252, 14.74],
+        [4.8235, 5.715, 11.98, 4.9265, 5.759, 14.74],
+        [4.8235, 3.888, 11.98, 4.9265, 3.932, 13.83]
+      ],
+      "Bedroom 3 landing wall": [
+        [4.875, 3.3, 11.3, 7.37, 6.3, 11.45],
+        [7.37, 5.46, 11.3, 8.35, 6.3, 11.45],
+        [8.35, 3.3, 11.3, 8.5, 6.3, 11.45]
+      ],
+      "Study and bedroom partition": [
+        [8.425, 3.3, 10.375, 8.575, 6.3, 10.43],
+        [8.425, 5.46, 10.43, 8.575, 6.3, 11.32],
+        [8.425, 3.3, 11.32, 8.575, 6.3, 13.575]
+      ],
+      "Study wall along stair": [
+        [8.5, 3.3, 10.3, 11.75, 6.3, 10.45]
+      ],
+      "Bedroom 3 service terrace return": [
+        [9.045, 3.3, 13.575, 9.195, 6.3, 15.875]
+      ],
+      "Recess return at service room": [
+        [8.5, 3.3, 15.795, 9.12, 6.3, 15.955]
+      ],
+      "First bathroom dividing wall": [
+        [2.025, 3.3, 17.05, 4.875, 6.3, 17.2]
+      ],
+      "Service terrace rear parapet": [
+        [8.58, 3.3, 16.81, 10.79, 4.27, 16.95]
+      ],
+      "Puja reveal beside lounge opening": [
+        [4.82, 3.3, 7.175, 6.48, 6.3, 7.305]
+      ],
+      "Terrace 02 opening pier": [
+        [-0.08, 3.3, 10.125, 0.27, 6.18, 10.36],
+        [-0.08, 3.3, 11.54, 0.27, 6.18, 11.78]
+      ],
+      "Terrace 02 seat back wall": [
+        [-0.08, 3.3, 10.36, 0.08, 4.28, 11.54]
+      ],
+      "Terrace 02 masonry seat": [
+        [0.08, 3.3, 10.36, 0.55, 3.68, 11.54]
+      ],
+      "Terrace 02 seat cap": [
+        [0.08, 3.68, 10.36, 0.55, 3.745, 11.54]
+      ],
+      "Terrace 02 road parapet": [
+        [-0.08, 3.3, 11.78, 0.08, 4.28, 14.795]
+      ],
+      "Terrace 02 rear parapet": [
+        [-0.08, 3.3, 14.795, 2.025, 4.28, 14.955]
+      ],
+      "Terrace 02 planter base": [
+        [-0.4, 3.86, 10.125, -0.08, 3.92, 11.78]
+      ],
+      "Terrace 02 planter front": [
+        [-0.4, 3.92, 10.125, -0.34, 4.24, 11.78]
+      ],
+      "Terrace 02 planter end": [
+        [-0.34, 3.92, 10.125, -0.08, 4.24, 10.185],
+        [-0.34, 3.92, 11.72, -0.08, 4.24, 11.78]
+      ],
+      "Terrace 02 court end wall": [
+        [0.27, 3.3, 10.125, 1.275, 4.28, 10.285]
+      ],
+      "Terrace 02 inner guard return": [
+        [4.67, 3.3, 10.125, 4.83, 4.28, 10.295]
+      ],
+      "Terrace 02 guard post": [
+        [1.605, 3.3, 10.18, 1.65, 4.28, 10.23],
+        [2.025, 3.3, 10.18, 2.07, 4.28, 10.23],
+        [2.445, 3.3, 10.18, 2.49, 4.28, 10.23],
+        [2.865, 3.3, 10.18, 2.91, 4.28, 10.23],
+        [3.285, 3.3, 10.18, 3.33, 4.28, 10.23],
+        [3.705, 3.3, 10.18, 3.75, 4.28, 10.23],
+        [4.125, 3.3, 10.18, 4.17, 4.28, 10.23]
+      ],
+      "Terrace 02 guard rail": [
+        [1.475, 3.49, 10.18, 4.67, 3.522, 10.23],
+        [1.475, 3.68, 10.18, 4.67, 3.712, 10.23],
+        [1.475, 3.87, 10.18, 4.67, 3.902, 10.23],
+        [1.475, 4.06, 10.18, 4.67, 4.092, 10.23],
+        [1.475, 4.26, 10.18, 4.67, 4.292, 10.23]
+      ],
+      "Service terrace side parapet": [
+        [11.675, 3.3, 13.575, 11.825, 4.27, 16.95]
+      ],
+      "Service terrace outer stair return": [
+        [11.325, 3.3, 16.8, 11.675, 4.27, 16.95]
+      ],
+      "Upper stair enclosure by flight": [
+        [8.46, 3.3, 9.075, 10.52, 6.3, 9.225]
+      ],
+      "Upper rear window drip hood": [
+        [8.47, 5.8, 16.02, 8.97, 5.97, 18.63]
+      ],
+      "Upper bathroom and dressing rear wall": [
+        [8.5, 3.3, 5.3, 11.75, 6.3, 5.45]
+      ],
+      "Rear upper bedroom face": [
+        [4.875, 3.3, 18.69, 8.5, 6.3, 18.85]
+      ],
+      "Rear upper wall return": [
+        [4.795, 3.3, 18.77, 4.955, 6.3, 19]
+      ],
+      "Rear courtyard corner return": [
+        [4.75, 3.3, 10.295, 4.875, 6.3, 10.455]
+      ]
+    },
+    "roof": {
+      "Roof slab": [
+        [8.42, 6.3, -0.08, 11.825, 6.46, 1.05],
+        [1.175, 6.3, 1.05, 11.825, 6.46, 5.455],
+        [4.67, 6.3, 5.455, 11.825, 6.46, 7.41],
+        [4.67, 6.3, 10.23, 11.825, 6.46, 10.375],
+        [4.67, 6.3, 9.25, 9.17, 6.46, 10.23],
+        [11.58, 6.3, 9.25, 11.825, 6.46, 10.23],
+        [4.67, 6.3, 7.41, 10.54, 6.46, 9.25],
+        [11.58, 6.3, 7.41, 11.825, 6.46, 9.25],
+        [4.8, 6.3, 10.375, 11.825, 6.46, 13.655],
+        [4.8, 6.3, 13.655, 9.195, 6.46, 14.795],
+        [1.945, 6.3, 14.795, 9.195, 6.46, 15.955],
+        [1.945, 6.3, 15.955, 8.58, 6.46, 18.85],
+        [1.945, 6.3, 18.85, 4.955, 6.46, 19.08]
+      ]
+    },
+    "spiral": {
+      "Rear spiral centre pole": [
+        [10.77, -0.07, 17.82, 10.88, 4, 17.93]
+      ],
+      "Rear spiral tread": [
+        [10.753495, -0.07, 17.295158, 11.541333, -0.015, 17.964641],
+        [10.781842, 0.125, 17.512474, 11.63534, 0.18, 17.977658],
+        [10.814664, 0.32, 17.767375, 11.645332, 0.375, 17.980031],
+        [10.782459, 0.515, 17.772189, 11.636371, 0.57, 18.232762],
+        [10.753993, 0.71, 17.785005, 11.543961, 0.765, 18.451057],
+        [10.732888, 0.905, 17.807152, 11.37701, 0.96, 18.609627],
+        [10.721333, 1.1, 17.836333, 11.152827, 1.155, 18.692032],
+        [10.684849, 1.295, 17.860496, 10.930333, 1.35, 18.698756],
+        [10.433201, 1.49, 17.828047, 10.926613, 1.545, 18.678188],
+        [10.222174, 1.685, 17.800466, 10.912358, 1.74, 18.574348],
+        [10.073647, 1.88, 17.780613, 10.889046, 1.935, 18.398],
+        [10.003019, 2.075, 17.770546, 10.859094, 2.13, 18.167428],
+        [9.998907, 2.27, 17.697372, 10.844314, 2.325, 17.980473],
+        [10.031709, 2.465, 17.449999, 10.876265, 2.52, 17.975199],
+        [10.146758, 2.66, 17.24669, 10.902901, 2.715, 17.959535],
+        [10.332127, 2.855, 17.108524, 10.92146, 2.91, 17.935107],
+        [10.568596, 3.05, 17.049825, 10.930019, 3.105, 17.904448],
+        [10.719611, 3.245, 17.048332, 11.039727, 3.3, 17.899082]
+      ],
+      "Rear spiral railing post": [
+        [11.396675, -0.07, 17.399926, 11.442675, 0.88, 17.445926],
+        [11.548996, 0.32, 17.849608, 11.594996, 1.27, 17.895608],
+        [11.399557, 0.71, 18.300257, 11.445557, 1.66, 18.346257],
+        [11.008725, 1.1, 18.569826, 11.054725, 2.05, 18.615826],
+        [10.534384, 1.49, 18.549417, 10.580384, 2.44, 18.595417],
+        [10.16815, 1.88, 18.247276, 10.21415, 2.83, 18.293276],
+        [10.05797, 2.27, 17.785457, 10.10397, 3.22, 17.831457],
+        [10.248352, 2.66, 17.350519, 10.294352, 3.61, 17.396519],
+        [10.662389, 3.05, 17.118162, 10.708389, 4, 17.164162],
+        [10.902834, 3.245, 17.111837, 10.948834, 4.195, 17.157837]
+      ],
+      "Rear spiral handrail": [
+        [11.391389, 0.861357, 17.398319, 11.560798, 1.093643, 17.65995],
+        [11.506357, 1.056357, 17.616495, 11.598152, 1.288643, 17.891457],
+        [11.507948, 1.251357, 17.853896, 11.598081, 1.483643, 18.128834],
+        [11.394285, 1.446357, 18.085605, 11.562304, 1.678643, 18.347773],
+        [11.2216, 1.641357, 18.29548, 11.450084, 1.873643, 18.517696],
+        [11.007796, 1.836357, 18.461759, 11.273057, 2.068643, 18.620985],
+        [10.77504, 2.031357, 18.567205, 11.049575, 2.263643, 18.646931],
+        [10.537707, 2.226357, 18.545846, 10.812567, 2.458643, 18.647881],
+        [10.324475, 2.421357, 18.422871, 10.582532, 2.653643, 18.600763],
+        [10.163138, 2.616357, 18.243094, 10.377636, 2.848643, 18.4784],
+        [10.070421, 2.811357, 18.025153, 10.219122, 3.043643, 18.293477],
+        [10.055938, 3.006357, 17.791644, 10.123425, 3.238643, 18.065166],
+        [10.053969, 3.201357, 17.554861, 10.167688, 3.433643, 17.829057],
+        [10.112326, 3.396357, 17.347792, 10.299712, 3.628643, 17.601188],
+        [10.244572, 3.591357, 17.195383, 10.486199, 3.823643, 17.401707],
+        [10.436997, 3.786357, 17.113437, 10.707811, 4.018643, 17.251297],
+        [10.669649, 3.981357, 17.110448, 10.941574, 4.213643, 17.165551]
+      ]
+    },
+    "facade": {
+      "Master side red window sill": [
+        [0.64, 3.33, 2.86, 1.175, 3.49, 5.455]
+      ],
+      "Master side red window canopy": [
+        [0.64, 5.55, 2.86, 1.175, 5.73, 5.455]
+      ],
+      "Master side red window return": [
+        [0.64, 3.49, 5.295, 0.855, 5.55, 5.455]
+      ],
+      "Terrace 02 planter lintel": [
+        [-0.08, 6.18, 10.125, 0.27, 6.7, 11.78]
+      ],
+      "Terrace 02 pergola beam": [
+        [0.27, 6.18, 10.125, 4.83, 6.38, 10.305],
+        [0.27, 6.18, 11.6, 4.83, 6.38, 11.78]
+      ],
+      "Terrace 02 pergola wall beam": [
+        [4.65, 6.18, 10.305, 4.83, 6.38, 11.6]
+      ],
+      "Terrace 02 pergola slat": [
+        [0.45, 6.24, 10.305, 0.515, 6.35, 11.6],
+        [1, 6.24, 10.305, 1.065, 6.35, 11.6],
+        [1.55, 6.24, 10.305, 1.615, 6.35, 11.6],
+        [2.1, 6.24, 10.305, 2.165, 6.35, 11.6],
+        [2.65, 6.24, 10.305, 2.715, 6.35, 11.6],
+        [3.2, 6.24, 10.305, 3.265, 6.35, 11.6],
+        [3.75, 6.24, 10.305, 3.815, 6.35, 11.6],
+        [4.3, 6.24, 10.305, 4.365, 6.35, 11.6]
+      ],
+      "Front stone surround upright": [
+        [1.125, 0, 0.66, 1.775, 3.3, 1.17],
+        [1.125, 3.3, 0.66, 1.775, 5.95, 1.05]
+      ],
+      "Front stone surround top": [
+        [1.125, 5.95, 0.66, 8.5, 6.8, 1.05]
+      ],
+      "Front stone roof return": [
+        [1.125, 6.46, 1.05, 8.5, 6.8, 1.3]
+      ],
+      "Front tower red accent": [
+        [11.5, 0, -0.14, 11.75, 7.4, -0.08]
+      ],
+      "Front tower above roof": [
+        [11.15, 6.46, -0.08, 11.82, 7.4, 1.25]
+      ],
+      "Court pergola side beam": [
+        [1.225, 6.23, 5.455, 1.475, 6.45, 10.125]
+      ],
+      "Court pergola support": [
+        [1.275, 3.3, 10.075, 1.475, 6.23, 10.25]
+      ],
+      "Courtyard canopy red fascia": [
+        [1.1, 6.2, 5.455, 1.225, 6.38, 10.125]
+      ],
+      "Rear side window canopy": [
+        [1.77, 2.68, 15.5, 2.04, 2.84, 18.72],
+        [1.77, 5.98, 15.5, 2.04, 6.14, 18.72]
+      ],
+      "Court pergola slat": [
+        [1.475, 6.25, 6.15, 4.72, 6.38, 6.227],
+        [1.475, 6.25, 6.72, 4.72, 6.38, 6.797],
+        [1.475, 6.25, 7.29, 4.72, 6.38, 7.367],
+        [1.475, 6.25, 7.86, 4.72, 6.38, 7.937],
+        [1.475, 6.25, 8.43, 4.72, 6.38, 8.507],
+        [1.475, 6.25, 9, 4.72, 6.38, 9.077],
+        [1.475, 6.25, 9.57, 4.72, 6.38, 9.647]
+      ],
+      "Rear vent shaft face": [
+        [1.42, 0, 14.88, 1.56, 2.3, 15.68],
+        [1.42, 2.86, 14.88, 1.56, 6.11, 15.68],
+        [1.42, 6.71, 14.88, 1.56, 7.65, 15.68]
+      ],
+      "Vent shaft jamb": [
+        [1.42, 2.3, 14.88, 1.56, 2.86, 15.01],
+        [1.42, 2.3, 15.55, 1.56, 2.86, 15.68],
+        [1.42, 6.11, 14.88, 1.56, 6.71, 15.01],
+        [1.42, 6.11, 15.55, 1.56, 6.71, 15.68]
+      ],
+      "Vent stack side return": [
+        [1.55, 0, 14.88, 2.03, 7.65, 14.99],
+        [1.55, 0, 15.57, 2.03, 7.65, 15.68]
+      ],
+      "Vent shaft recess backing": [
+        [1.66, 2.3, 14.99, 2.03, 2.86, 15.57],
+        [1.66, 6.11, 14.99, 2.03, 6.71, 15.57]
+      ],
+      "Vent stack cap": [
+        [1.42, 7.62, 14.88, 2.06, 7.71, 15.69]
+      ]
+    },
+    "roof-head": {
+      "Rooftop room back wall": [
+        [8.45, 6.46, 10.23, 11.65, 8.5, 10.35]
+      ],
+      "Rooftop room side wall": [
+        [8.45, 6.46, 6.69, 8.57, 8.5, 10.35],
+        [11.53, 6.46, 6.69, 11.65, 8.5, 10.35]
+      ],
+      "Rooftop room roof": [
+        [8.45, 8.5, 6.69, 11.65, 8.64, 10.35]
+      ],
+      "Water tank platform": [
+        [9.3, 8.64, 7.525, 10.75, 8.82, 8.975]
+      ],
+      "Water tank": [
+        [9.425, 8.82, 7.65, 10.625, 10.09, 8.85]
+      ],
+      "Water tank lid": [
+        [9.805, 10.09, 8.03, 10.245, 10.16, 8.47]
+      ],
+      "Rooftop room front jamb": [
+        [8.45, 6.46, 6.675, 10.48, 8.5, 6.825],
+        [10.48, 8.4, 6.675, 11.42, 8.5, 6.825],
+        [11.42, 6.46, 6.675, 11.65, 8.5, 6.825]
+      ],
+      "Rooftop room door": [
+        [10.48, 6.46, 6.7175, 11.42, 8.4, 6.7825]
+      ],
+      "Roof parapet": [
+        [8.43, 6.46, 0, 8.57, 7.21, 1.125],
+        [8.5, 6.46, -0.07, 9.75, 7.21, 0.07],
+        [11.125, 6.46, -0.07, 11.15, 7.21, 0.07],
+        [11.68, 6.46, 1.25, 11.82, 7.32, 13.575],
+        [9.12, 6.46, 13.505, 11.75, 7.32, 13.645],
+        [9.05, 6.46, 13.575, 9.19, 7.32, 15.875],
+        [8.5, 6.46, 15.805, 9.12, 7.32, 15.945],
+        [8.43, 6.46, 15.875, 8.57, 7.32, 18.77],
+        [4.875, 6.46, 18.7, 8.5, 7.32, 18.84],
+        [4.805, 6.46, 18.77, 4.945, 7.32, 19],
+        [2.025, 6.46, 18.93, 4.875, 7.32, 19.07],
+        [1.955, 6.46, 14.875, 2.095, 7.32, 19],
+        [2.025, 6.46, 14.805, 4.875, 7.32, 14.945],
+        [4.805, 6.46, 10.375, 4.945, 7.32, 14.875],
+        [4.75, 6.46, 10.305, 4.875, 7.32, 10.445],
+        [4.68, 6.46, 5.375, 4.82, 7.32, 10.375],
+        [1.25, 6.46, 5.305, 4.75, 7.32, 5.445],
+        [1.18, 6.46, 1.125, 1.32, 7.32, 5.375]
+      ],
+      "Front roof guard rail": [
+        [9.75, 6.55, -0.02, 11.125, 6.585, 0.02],
+        [9.75, 6.82, -0.02, 11.125, 6.855, 0.02],
+        [9.75, 7.09, -0.02, 11.125, 7.125, 0.02]
+      ],
+      "Front roof guard post": [
+        [9.75, 6.46, -0.025, 9.785, 7.2, 0.025],
+        [10.085, 6.46, -0.025, 10.12, 7.2, 0.025],
+        [10.42, 6.46, -0.025, 10.455, 7.2, 0.025],
+        [10.755, 6.46, -0.025, 10.79, 7.2, 0.025],
+        [11.09, 6.46, -0.025, 11.125, 7.2, 0.025]
+      ]
+    },
+    "site": {
+      "Paved side driveway": [
+        [-2.1, -0.45, -4.9725, 0.15, -0.37, 20.8]
+      ],
+      "Garden boundary path": [
+        [0.9, -0.13, -5.00437, 11.85, -0.07, -4.59]
+      ],
+      "Garden right side path": [
+        [11.35, -0.13, -4.59, 12, -0.07, -0.4]
+      ],
+      "Garden side retaining curb": [
+        [1.13, -0.39, -4.63, 1.29, -0.03, -1.5]
+      ],
+      "Front garden apron curb": [
+        [2.31, -0.37, -0.46, 11.51, 0.01, -0.33]
+      ],
+      "Front entrance steps": [
+        [0.25, -0.4, -0.42, 0.56, -0.27, 1.35],
+        [0.56, -0.4, -0.42, 0.87, -0.14, 1.35],
+        [0.87, -0.4, -0.42, 1.18, -0.01, 1.35]
+      ],
+      "Rear path": [
+        [2.03, -0.25, 19.16, 11.92, -0.07, 20.37]
+      ],
+      "Side road approach paving": [
+        [-0.02, -0.43, 1.35, 1.14, -0.36, 10.37]
+      ],
+      "Rear side paving": [
+        [0.05, -0.43, 14.9, 2.01, -0.35, 20.39]
+      ],
+      "Site soil": [
+        [-2.25, -0.6, -5.1, 12.25, -0.46, 21]
+      ],
+      "Front paved apron": [
+        [1.18, -0.38, -0.4, 11.74, 0, -0.08],
+        [1.18, -0.38, -0.08, 6.245, 0, 1.17]
+      ],
+      "Rear service paving": [
+        [8.38, -0.25, 19.08, 11.88, -0.07, 19.16],
+        [8.45, -0.25, 16.95, 11.88, -0.07, 19.08],
+        [11.825, -0.25, 15.38, 11.88, -0.07, 16.95]
+      ],
+      "Garden soil": [
+        [1.19, -0.43, -4.58, 11.35, -0.09, -1.53],
+        [1.192043, -0.43, -1.53, 11.35, -0.09, -1.394999],
+        [1.208346, -0.43, -1.394999, 11.35, -0.09, -1.261966],
+        [1.240713, -0.43, -1.261966, 11.35, -0.09, -1.132843],
+        [1.288672, -0.43, -1.132843, 11.35, -0.09, -1.00951],
+        [1.351525, -0.43, -1.00951, 11.35, -0.09, -0.893767],
+        [1.428355, -0.43, -0.893767, 11.35, -0.09, -0.787303],
+        [1.51804, -0.43, -0.787303, 11.35, -0.09, -0.691668],
+        [1.619275, -0.43, -0.691668, 11.35, -0.09, -0.608258],
+        [1.730582, -0.43, -0.608258, 11.35, -0.09, -0.538289],
+        [1.850338, -0.43, -0.538289, 11.35, -0.09, -0.482782],
+        [1.976797, -0.43, -0.482782, 11.35, -0.09, -0.442545],
+        [2.108114, -0.43, -0.442545, 11.35, -0.09, -0.418166],
+        [2.242376, -0.43, -0.418166, 11.35, -0.09, -0.41]
+      ],
+      "Curved garden edging": [
+        [1.117643, -0.38, -1.541466, 1.266444, 0.01, -1.383286],
+        [1.125973, -0.38, -1.414504, 1.290718, 0.01, -1.241725],
+        [1.151569, -0.38, -1.289226, 1.329856, 0.01, -1.104367],
+        [1.194058, -0.38, -1.167459, 1.383286, 0.01, -0.973216],
+        [1.25282, -0.38, -1.050979, 1.45023, 0.01, -0.850184],
+        [1.326998, -0.38, -0.941484, 1.529711, 0.01, -0.737066],
+        [1.41551, -0.38, -0.840571, 1.620571, 0.01, -0.63551],
+        [1.517066, -0.38, -0.749711, 1.721484, 0.01, -0.546998],
+        [1.630184, -0.38, -0.67023, 1.830979, 0.01, -0.47282],
+        [1.753216, -0.38, -0.603286, 1.947459, 0.01, -0.414058],
+        [1.884367, -0.38, -0.549856, 2.069226, 0.01, -0.371569],
+        [2.021725, -0.38, -0.510718, 2.194504, 0.01, -0.345973],
+        [2.163286, -0.38, -0.486444, 2.321466, 0.01, -0.337643]
+      ]
+    },
+    "boundary": {
+      "Front utility wall": [
+        [1.25, -0.5, -5.1, 3.15, 1.25, -4.98525]
+      ],
+      "Front compound wall": [
+        [3.15, -0.5, -5.1, 12.25, 1.2, -4.98525]
+      ],
+      "Side compound wall": [
+        [-2.25, -0.5, -4.94063, -2.07, 1.1, -4.4625],
+        [-2.25, -0.5, -4.284, -2.07, 1.1, -1.275],
+        [-2.25, -0.5, -1.0965, -2.07, 1.1, 3],
+        [-2.25, -0.5, 3.28, -2.07, 1.1, 8],
+        [-2.25, -0.5, 8.28, -2.07, 1.1, 13],
+        [-2.25, -0.5, 13.28, -2.07, 1.1, 18],
+        [-2.25, -0.5, 18.28, -2.07, 1.1, 20.75]
+      ],
+      "Rear compound wall": [
+        [0.5, -0.5, 20.82, 12.07, 1.05, 21]
+      ],
+      "Side boundary pier": [
+        [-2.25, -0.5, -4.4625, -1.97, 1.36, -4.284],
+        [-2.25, -0.5, -1.275, -1.97, 1.36, -1.0965],
+        [-2.25, -0.5, 3, -1.97, 1.36, 3.28],
+        [-2.25, -0.5, 8, -1.97, 1.36, 8.28],
+        [-2.25, -0.5, 13, -1.97, 1.36, 13.28],
+        [-2.25, -0.5, 18, -1.97, 1.36, 18.28]
+      ],
+      "Front gate pillar": [
+        [-2.25, -0.5, -5.1, -2, 1.45, -4.94063],
+        [1, -0.5, -5.1, 1.25, 1.45, -4.94063]
+      ],
+      "Front gate horizontal rail": [
+        [-2.05, 0.04, -5.0745, 1.05, 0.075, -5.0235],
+        [-2.05, 0.42, -5.0745, 1.05, 0.455, -5.0235],
+        [-2.05, 0.8, -5.0745, 1.05, 0.835, -5.0235],
+        [-2.05, 1.18, -5.0745, 1.05, 1.215, -5.0235]
+      ],
+      "Front gate upright": [
+        [-2.05, 0, -5.0745, -2.022, 1.2, -5.0235],
+        [-1.77273, 0, -5.0745, -1.74473, 1.2, -5.0235],
+        [-1.49546, 0, -5.0745, -1.46746, 1.2, -5.0235],
+        [-1.21819, 0, -5.0745, -1.19019, 1.2, -5.0235],
+        [-0.94092, 0, -5.0745, -0.91292, 1.2, -5.0235],
+        [-0.66365, 0, -5.0745, -0.63565, 1.2, -5.0235],
+        [-0.38638, 0, -5.0745, -0.35838, 1.2, -5.0235],
+        [-0.10911, 0, -5.0745, -0.08111, 1.2, -5.0235],
+        [0.16816, 0, -5.0745, 0.19616, 1.2, -5.0235],
+        [0.44543, 0, -5.0745, 0.47343, 1.2, -5.0235],
+        [0.7227, 0, -5.0745, 0.7507, 1.2, -5.0235],
+        [0.99997, 0, -5.0745, 1.02797, 1.2, -5.0235]
+      ],
+      "Neighbour boundary wall": [
+        [12.07, -0.5, -4.98525, 12.25, 1.8, -1.1173],
+        [12.07, -0.5, -1.1173, 12.25, 2.6, -0.15032],
+        [12.07, -0.5, -0.15032, 12.25, 7.9, 16.44947],
+        [12.07, -0.5, 16.44947, 12.25, 6.85, 17.96632],
+        [12.07, -0.5, 17.96632, 12.25, 5.1, 19.48316],
+        [12.07, -0.5, 19.48316, 12.25, 3.5, 21]
+      ],
+      "Rear entrance brick pillar": [
+        [-2.25, -0.5, 20.75, -1.93, 1.35, 21.07],
+        [0.18, -0.5, 20.75, 0.5, 1.35, 21.07]
+      ],
+      "Rear boundary rail post": [
+        [0.42, 1.04, 20.86, 0.453, 1.67, 20.9],
+        [1.57, 1.04, 20.86, 1.603, 1.67, 20.9],
+        [2.72, 1.04, 20.86, 2.753, 1.67, 20.9],
+        [3.87, 1.04, 20.86, 3.903, 1.67, 20.9],
+        [5.02, 1.04, 20.86, 5.053, 1.67, 20.9],
+        [6.17, 1.04, 20.86, 6.203, 1.67, 20.9],
+        [7.32, 1.04, 20.86, 7.353, 1.67, 20.9],
+        [8.47, 1.04, 20.86, 8.503, 1.67, 20.9],
+        [9.62, 1.04, 20.86, 9.653, 1.67, 20.9]
+      ],
+      "Rear boundary rail": [
+        [0.42, 1.19, 20.86, 9.66, 1.213, 20.9],
+        [0.42, 1.38, 20.86, 9.66, 1.403, 20.9],
+        [0.42, 1.57, 20.86, 9.66, 1.593, 20.9]
+      ]
+    }
+  }
 }

@@ -7,6 +7,12 @@ The floor buttons, boundary and room names carry across to **Realistic view**. H
 
 The plan and site photos inform the layout. Floor heights, stairs, wall thicknesses and the plot enclosure are approximate. [Model notes and evidence](docs/existing-condition-review.md) · [Original plan](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
 
+## Using the photo reference
+
+Open the [photo and dimension reference](docs/photo-reference.json) and search for a filename, room or part name. Each image records its original file fingerprint, embedded camera data, visible features, interpreted viewpoint and uncertainties. For example, look up `IMG20261103114816.jpg`, follow `masterBay` to the modelled floor-to-sill height and projection, then compare the short return in `Iphone Front left.jpeg`.
+
+Edit a registered value in `dimensions` with its measurement basis and endpoints. `plan` preserves written drawing dimensions and known conflicts. `geometryIndex` gives the calculated bounds of every solid in metres, including trim and repeated panes. The exporter refreshes that index and the compact offline browser input. It leaves photo observations under the original filenames. To inspect one file’s embedded metadata again, run `python tools/photo-metadata.py "path/to/photo.jpg"` with Pillow installed.
+
 ## Where to make a change
 
 | Change | File |
@@ -15,7 +21,8 @@ The plan and site photos inform the layout. Floor heights, stairs, wall thicknes
 | Upper rooms, landing and terraces | [src/model/first.js](src/model/first.js) |
 | Roof structures, facade and grounds | [src/model/exterior.js](src/model/exterior.js) |
 | Footprints, slabs, stairs and model assembly | [src/model/villa.js](src/model/villa.js) |
-| Levels and room labels | [src/model/data.js](src/model/data.js) |
+| Registered dimensions and their evidence | [docs/photo-reference.json](docs/photo-reference.json) |
+| Derived levels and room labels | [src/model/data.js](src/model/data.js) |
 | Colour and finish studies | [src/model/finishes.js](src/model/finishes.js) |
 | Display cuts for both renderers | [src/model/sections.js](src/model/sections.js) |
 | Controls and WebGL drawing | [src/viewer/](src/viewer/) |

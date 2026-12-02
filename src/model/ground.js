@@ -141,10 +141,10 @@ RajSee.addGround = ground => {
   ground.box("Rear screened bedroom entrance transom", "glass", [7.3, rearEntry.leafHeight, 18.538], [rearEntry.leafWidth, rearEntry.openingHeight - rearEntry.leafHeight, 0.044]);
   ground.copies("Rear screened bedroom entrance jamb or mullion", "frame", [[7.274, 0, 18.5085], [7.3 + rearEntry.leafWidth - 0.026, 0, 18.5085]], [0.052, rearEntry.openingHeight, 0.103]);
   ground.copies("Rear screened bedroom entrance crossbar", "frame", [[7.3, 0.001, 18.5085], [7.3, rearEntry.leafHeight - 0.022, 18.5085], [7.3, rearEntry.openingHeight - 0.045, 18.5085]], [rearEntry.leafWidth, 0.044, 0.103]);
-  ground.row("Rear bamboo screen slat", "bamboo", [7.33, 0.07, 18.612], [0.055, 1.89, 0.034], [0.081, 0, 0], 11);
-  ground.copies("Rear screen crosspiece", "bamboo", [[7.33, 0.16, 18.647], [7.33, 0.91, 18.647], [7.33, 1.78, 18.647]], [0.87, 0.048, 0.04]);
+  ground.row("Rear bamboo screen slat", "bamboo", [7.33, 0.07, 18.612], [0.055, rearEntry.leafHeight - 0.13, 0.034], [(rearEntry.leafWidth - 0.08) / 10, 0, 0], 11);
+  ground.copies("Rear screen crosspiece", "bamboo", [[7.33, 0.16, 18.647], [7.33, 0.91, 18.647], [7.33, rearEntry.leafHeight - 0.24, 18.647]], [rearEntry.leafWidth - 0.02, 0.048, 0.04]);
   ground.box("Bedroom 1 projecting court-side pier", "wall", [-0.02, 0, 10.36], [0.63, ceilingY, 1.54]);
-  ground.box("Bedroom 1 road-side overhang", "wall", [0.02, 2.81, 11.9], [0.51, 0.33, 2.97]);
+  ground.box("Bedroom 1 road-side overhang", "wall", [0.02, ceilingY - 0.33, 11.9], [0.51, 0.33, 2.97]);
   ground.copies("Courtyard door transom jamb", "frame", [[4.69,2.1,5.977], [4.69,2.1,6.902]], [0.12,0.25,0.046]);
   ground.row("Courtyard door transom rail", "frame", [4.69,2.08,6], [0.12,0.04,0.925], [0,0.25,0], 2);
 };

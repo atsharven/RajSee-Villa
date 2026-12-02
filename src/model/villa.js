@@ -43,15 +43,18 @@ RajSee.model = (() => {
 
   function mainStair(level, base, top) {
     const rise = (top - base) / stairs.risers;
+    const firstGoing = (10.55 - 8.48) / stairs.firstRunRisers;
+    const secondGoing = 1.84 / (stairs.risers - stairs.firstRunRisers);
     for (let i = 0; i < stairs.risers; i++) {
       const tread = base + rise * (i + 1);
       const depth = Math.min(tread - base, i < stairs.firstRunRisers ? 0.29 : 0.25);
       if (i < stairs.firstRunRisers) {
-        level.box("Main stair first flight", "stair", [8.48 + i * 0.23, tread - depth, 9.26], [0.23, depth, 0.92], { stair: true });
+        level.box("Main stair first flight", "stair", [8.48 + i * firstGoing, tread - depth, 9.26], [firstGoing, depth, 0.92], { stair: true });
       } else {
         // The first tread meets the turning landing at Z = 9.26.
-        const run = i === stairs.firstRunRisers ? 0.24 : 0.23;
-        level.box("Main stair second flight", "stair", [10.57, tread - depth, 9.02 - (i - stairs.firstRunRisers) * 0.23], [0.93, depth, run],
+        const step = i - stairs.firstRunRisers;
+        const run = secondGoing + (step === 0 ? 0.01 : 0);
+        level.box("Main stair second flight", "stair", [10.57, tread - depth, 9.25 - (step + 1) * secondGoing], [0.93, depth, run],
           { stair: true, arrivalFlight: true });
       }
     }
@@ -62,7 +65,7 @@ RajSee.model = (() => {
 
   function rearSpiral() {
     const cx = 10.825, cz = 17.875, steps = spiralDimensions.treads;
-    spiral.box("Rear spiral centre pole", "metal", [cx - 0.055, -0.07, cz - 0.055], [0.11, 4.07, 0.11], { shape: "cylinder" });
+    spiral.box("Rear spiral centre pole", "metal", [cx - 0.055, -0.07, cz - 0.055], [0.11, levels.first + 0.77, 0.11], { shape: "cylinder" });
     let previous;
     for (let i = 0; i < steps; i++) {
       const angle = 0.65 - i * 1.75 * Math.PI / (steps - 1);

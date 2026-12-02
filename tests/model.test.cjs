@@ -301,3 +301,52 @@ test("Missing front tiles leave a continuous lintel and front boundary", () => {
   assert.ok(parts.some(p => p.name === "Front stone surround top" && hasPoint(p,6.55,6.1,.75)));
   assert.ok(!parts.some(p => hasPoint(p,6.55,6.1,.64)), "Face ahead of the lintel must be clear");
 });
+
+test("The photo reference covers the original files, evidence links and every built solid", () => {
+  const { createHash } = require("node:crypto");
+  const { reference, geometryIndex } = require("../tools/model-reference.cjs");
+  const { photos, plan, dimensions } = reference;
+  const folder = path.resolve(__dirname, "..", reference.sourceFolder);
+  assert.deepEqual(fs.readdirSync(folder).sort(), [...Object.keys(photos), plan.file].sort());
+  const digest = name => createHash("sha256").update(fs.readFileSync(path.join(folder, name))).digest("hex");
+  assert.equal(digest(plan.file), plan.sha256);
+  assert.equal(photos[plan.image].kind, "drawing");
+  for (const [name, photo] of Object.entries(photos)) {
+    assert.equal(digest(name), photo.file.sha256, name);
+    assert.ok(photo.visible && photo.interpretedView && photo.assumptionsAndLimits, name);
+    for (const key of photo.dimensionRefs) assert.ok(key === "plan" || key in dimensions, name + ": " + key);
+    if (photo.kind === "concept") assert.deepEqual(photo.dimensionRefs, []);
+    for (const alias of photo.identicalFiles || []) assert.equal(photo.file.sha256, photos[alias].file.sha256);
+  }
+  for (const [key, group] of Object.entries(dimensions)) {
+    assert.ok(group.basis && group.definition && Object.values(group.values).every(Number.isFinite), key);
+    for (const name of group.referenceViews || []) {
+      assert.equal(photos[name].kind, "site photo");
+      assert.ok(photos[name].dimensionRefs.includes(key), name + ": " + key);
+    }
+  }
+  assert.deepEqual(geometryIndex(parts, solids), reference.geometryIndex, "regenerate with node tools/export-model.cjs");
+});
+
+test("Changing reference values moves the corresponding floor, bay and kitchen geometry", () => {
+  const dimensions = structuredClone(RajSee.dimensions);
+  dimensions.levels.first += 0.20;
+  dimensions.levels.roof += 0.20;
+  dimensions.masterBay.sillAboveFirst += 0.05;
+  dimensions.kitchen.worktopHeight += 0.04;
+  const context = vm.createContext({ RajSee: { dimensions } });
+  for (const name of ["data", "build", "ground", "first", "exterior", "villa"]) {
+    vm.runInContext(fs.readFileSync(path.resolve(__dirname, "../src/model", name + ".js"), "utf8"), context);
+  }
+  const revised = context.RajSee.model.parts;
+  function offset(name, delta) {
+    const a = parts.find(p => p.name === name), b = revised.find(p => p.name === name);
+    assert.ok(near(b.p[1] - a.p[1], delta), name);
+  }
+  offset("Master bay interior sill", 0.25);
+  offset("Master side red window canopy", 0.25);
+  offset("Master balcony access glazing", 0.20);
+  offset("Water tank lid", 0.20);
+  offset("Kitchen tap stem", 0.04);
+  offset("Drawing soffit", 0);
+});
