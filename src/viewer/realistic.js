@@ -6,7 +6,7 @@
   const message = status.querySelector("[role=status]"), retry = get("real-retry");
   const comparison = get("photo-comparison"), photo = get("site-photo");
   const cameraSelect = get("real-camera"), timeSelect = get("real-light"), qualitySelect = get("real-quality");
-  const details = get("real-details");
+  const details = get("real-details"), brightness = get("real-brightness");
   const scripts = ["math", "sun", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
   const { floors, labels, boundary } = RajSee.controls;
   const roomLabels = RajSee.roomLabels(get("real-labels"));
@@ -102,7 +102,7 @@
       projection = renderer.draw({
         view: RajSee.controls.view, boundary: boundary.checked,
         camera: cameraPose(width / height),
-        slot: Number(timeSelect.value), quality: qualitySelect.value, appearance,
+        slot: Number(timeSelect.value), exposureStops: Number(brightness.value), quality: qualitySelect.value, appearance,
         details: details.checked,
         floorMirror: camera.floorMirror === true,
       });
@@ -196,7 +196,13 @@
     get("real-reset").onclick = resetCamera;
     get("real-image").onclick = saveImage;
     cameraSelect.onchange = selectCamera;
-    timeSelect.onchange = qualitySelect.onchange = details.onchange = redraw;
+    const syncLight = () => {
+      brightness.disabled = Number(timeSelect.value) < 0;
+      redraw();
+    };
+    timeSelect.onchange = syncLight;
+    brightness.onchange = qualitySelect.onchange = details.onchange = redraw;
+    syncLight();
   }
 
   function initialize() {

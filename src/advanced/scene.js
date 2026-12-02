@@ -6,15 +6,15 @@ RajSee.adv.scene = (() => {
     garden: { label: "From the front garden", photo: "Iphone Wide Front Close.jpeg", eye: [-.15, 1.54, -4.7], target: [5.75, 3.79, 1.0], inside: true, fov: 1.17, exposure: .96 },
     facade: { label: "Front stone and windows", photo: "IMG20261103114234.jpg", eye: [-.65, 1.55, -4.82], target: [5.55, 2.62, 1.05], inside: true, fov: .99, exposure: 1.08 },
     side: { label: "Court-side elevation", photo: "Iphone Side.jpeg", eye: [-14, 1.75, 5.9], target: [2.7, 3.1, 9.2] },
-    master: { label: "Master bedroom · side bay", photo: "IMG20261103114816.jpg", eye: [7.78, 4.84, 3.69], target: [0.89, 4.55, 2.80], inside: true, fov: 1.10, exposure: 2.24 },
-    landing: { label: "First-floor lounge landing", photo: "IMG20261103115125.jpg", eye: [7.62, 4.78, 8.76], target: [4.83, 4.40, 8.62], inside: true, fov: 1.16, exposure: 2.15 },
+    master: { label: "Master bedroom · side bay", photo: "IMG20261103114816.jpg", eye: [7.78, 4.84, 3.69], target: [0.89, 4.55, 2.80], inside: true, fov: 1.10, exposure: 3.05 },
+    landing: { label: "First-floor lounge landing", photo: "IMG20261103115125.jpg", eye: [7.62, 4.78, 8.76], target: [4.83, 4.40, 8.62], inside: true, fov: 1.16, exposure: 2.85 },
     court: { label: "Courtyard", photo: "Iphone Wide Side Porch.jpeg", eye: [-1.55, 1.64, 8.08], target: [4.5, 2.75, 8.08], inside: true, fov: 1.16 },
     terrace: { label: "Terrace 02", photo: "IMG20261103115018.jpg", eye: [4.42, 4.75, 12.93], target: [0.16, 4.45, 10.85], inside: true, fov: 1.12, exposure: 1.38 },
     rear: { label: "Rear overview", eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
     service: { label: "Rear service entrance", photo: "Iphone Wide Back left.jpeg", eye: [8.95, 1.56, 20.7], target: [8.45, 2.53, 16.8], inside: true, fov: 1.34, exposure: 1.05 },
-    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true, fov: 1.14, exposure: 2.36, floorMirror: true },
-    lounge: { label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, floorMirror: true, exposure: 2.55 },
-    kitchen: { label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, floorMirror: true, exposure: 3.08 },
+    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true, fov: 1.14, exposure: 3.1, floorMirror: true },
+    lounge: { label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, floorMirror: true, exposure: 3.3 },
+    kitchen: { label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, floorMirror: true, exposure: 3.85 },
     roof: { label: "Above the villa", eye: [-9.5, 19.6, 14.8], target: [5.2, 4.2, 9.1] },
   };
   const sectionAngles = {
@@ -48,8 +48,56 @@ RajSee.adv.scene = (() => {
     }
     return { eye, target, fov, fitDistance };
   }
+  const part = (name, material, p, s) => ({ name, material, p, s, noBake: true });
+
+  // Roadside positions are illustrative. The drive and balcony photographs confirm the objects.
+  function streetDetails() {
+    const lamps = [-18, 8.5, 36].flatMap(x => [
+      { ...part("Streetlight pole", "steel", [x,-.52,-9.45], [.11,7.2,.11]), shape: "cylinder" },
+      { ...part("Streetlight arm", "steel", [x-.64,6.75,-10.04], [1.38,.055,.055]), yaw: Math.PI/2, tilt: .17 },
+      part("Streetlight head", "metal", [x-.075,6.83,-10.93], [.25,.105,.49]),
+      part("Streetlight lens", "frame", [x-.055,6.817,-10.91], [.21,.013,.44])
+    ]);
+    const cabinets = [3.6, 7.0].flatMap(z => [
+      part("Roadside cabinet plinth", "context-wall", [-3.48,-.52,z], [.62,.43,.86]),
+      part("Roadside utility cabinet", "frame", [-3.46,-.09,z+.025], [.58,.94,.81]),
+      part("Utility cabinet door", "context-wall", [-2.88,-.055,z+.08], [.018,.86,.70]),
+      part("Utility cabinet latch", "metal", [-2.862,.33,z+.59], [.024,.12,.033])
+    ]);
+    return [
+      ...lamps, ...cabinets,
+      part("Block-paved gate approach", "gate-paving", [-2.05,-.52,-10.20], [3.10,.062,5.10]),
+      part("Side drive drainage channel", "shaft-dark", [-1.96,-.370, -4.94], [.058,.004,25.56]),
+      part("Garden inspection cover surround", "trim", [10.94,-.091,-4.61], [.47,.021,.49]),
+      part("Garden inspection cover", "metal", [10.965,-.070,-4.585], [.42,.009,.44])
+    ];
+  }
+
+  // Fit the photographed low timber skirting to finished faces. Door openings split the wall solids.
+  function masterSkirting() {
+    const faces = {
+      "First floor master side wall": [0,1], "Master dressing partition": [0,-1],
+      "First floor front master wall": [2,1], "Master wall toward court": [2,-1], "Master bedroom inner wall": [2,-1]
+    };
+    const floor = RajSee.model.parts.find(p => p.name === "Master bedroom floor");
+    const strips = [], height = .075, depth = .016;
+    for (const wall of RajSee.model.parts) {
+      if (!faces[wall.name] || wall.p[1] !== RajSee.data.levels.first || wall.s[1] < height) continue;
+      const [axis, inward] = faces[wall.name], along = 2 - axis;
+      const inset = along === 0 ? depth : 0;
+      const start = Math.max(wall.p[along], floor.p[along] + inset);
+      const end = Math.min(wall.p[along] + wall.s[along], floor.p[along] + floor.s[along] - inset);
+      if (end <= start) continue;
+      const p = [...wall.p], s = [...wall.s];
+      p[axis] += inward > 0 ? wall.s[axis] : -depth;
+      p[along] = start;
+      s[along] = end - start; s[axis] = depth; s[1] = height;
+      strips.push({ name: "Master bedroom skirting", level: "first", material: "master-floor", p, s });
+    }
+    return strips;
+  }
+
   function parts() {
-    const part = (name, material, p, s) => ({ name, material, p, s, noBake: true });
     // Upper cabinetry and the immediate street context are schematic render details.
     const cupboards = [
       ...Array.from({ length: 4 }, (_, i) => [11.37, 1.54, 10.55 + i*.68]),
@@ -63,6 +111,7 @@ RajSee.adv.scene = (() => {
     });
     return [
       ...RajSee.model.parts,
+      ...masterSkirting(),
       ...cupboards.map(p => ({ ...p, level: "ground" })),
       part("Neighbour volume", "context-wall", [RajSee.dimensions.neighbourWall.x + 0.18,-0.48,1.75], [8.3,7.43,13.5]),
       part("Neighbour front lintel", "cream", [12.3,5.4,1.45], [8.62,.29,.54]),
@@ -74,6 +123,7 @@ RajSee.adv.scene = (() => {
       ...[13.08,19.56].map(x => part("Neighbour balcony column", "context-wall", [x,3.62,.51], [.27,1.79,.28])),
       ...Array.from({ length: 17 }, (_, i) => part("Neighbour baluster", "context-wall", [13.33+i*.38,3.62,.48], [.10,.71,.13])),
       part("Neighbour balcony rail", "context-wall", [13.08,4.33,.44], [6.75,.11,.20]),
+      ...streetDetails(),
       part("Distant street volume", "context-wall", [-16,-.48,34.2], [14,4.6,10.5]),
       part("Distant roof edge", "cream", [-16.12,4.08,34.10], [14.22,.18,10.7]),
       part("Distant street volume", "context-wall", [22,-.48,27.5], [10,5.5,10.5]),

@@ -154,7 +154,7 @@ RajSee.adv.bake = (() => {
       const ambientOpen = samples.reduce((sum, ray) => sum + (ray[1] >= 0 ? 1 : 0.35), 0);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
         const origin = add(pointAt(face, (i + 0.5) / w, (j + 0.5) / h), offset);
-        let ambient = 0;
+        let ambient = 0, proximity = 0;
         const bounce = [0, 0, 0];
         for (let k = 0; k < samples.length; k++) {
           const dir = samples[k];
@@ -163,6 +163,9 @@ RajSee.adv.bake = (() => {
             ambient += dir[1] >= 0 ? 1 : 0.35;
             continue;
           }
+          // Nearby perpendicular surfaces restrict diffuse fill at reveals and room corners.
+          const clearance = Math.max(0, 1 - t / .60);
+          proximity += clearance * clearance;
           if (t > 14) continue;
           const hit = add(origin, mul(dir, t));
           const box = probe.box;
@@ -185,8 +188,11 @@ RajSee.adv.bake = (() => {
           }
         }
         const sky = Math.max(skyFloor, Math.min(1, ambient / ambientOpen));
+        const contact = Math.max(.32, (1 - proximity / sampleCount) ** 2);
+        // Encode sky and near-field occlusion together; direct sun still uses the shadow map.
+        const indirect = (.135 + .865 * sky) * contact;
         const pixel = 4 * ((y + j) * atlas.width + x + i);
-        data[pixel] = Math.round(255 * sky);
+        data[pixel] = Math.round(255 * indirect);
         // Square-root encoding gives dark interior bounces more precision.
         bounce.forEach((energy, slot) => { data[pixel + 1 + slot] = Math.round(255 * Math.sqrt(energy / sampleCount)); });
       }

@@ -23,7 +23,9 @@ RajSee.adv.mesh = (() => {
   function layout(parts) {
     const byPart = parts.map(facesFor), faces = byPart.flat();
     for (const face of faces) {
-      [face.w, face.h] = face.size.map(length => Math.min(96, Math.max(1, Math.ceil(length / 0.20))));
+      const level = parts[face.part].level;
+      const spacing = level === "ground" || level === "first" ? .13 : .20;
+      [face.w, face.h] = face.size.map(length => Math.min(96, Math.max(1, Math.ceil(length / spacing))));
     }
     const sorted = [...faces].sort((a, b) => b.h - a.h);
     for (let width = 256; width <= 2048; width *= 2) {

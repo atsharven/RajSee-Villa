@@ -83,6 +83,9 @@ RajSee.adv.foliage = (() => {
     for (const [x,z,h,w] of [[-27,31,7.4,5.6],[-8,40,8.6,5.9],[11,38,7.3,5.5],[34,19,8.7,5.2],[-23,-5,6.8,4.8]]) {
       tree(x,z,h,w,.42);
     }
+    // The young tree outside the utility pillar has a slender trunk and compact crown.
+    branch([2.45,-.52,-6.00], [2.52,2.25,-6.02], .041, .016);
+    crown([2.52,2.3,-6.02], .86, 160);
     // Sparse grass on the dry street shoulders. Leave the gate approach and garden clear.
     const straw = materials.indexOf("verge");
     for (let i = 0; i < 1400; i++) {

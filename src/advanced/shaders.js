@@ -201,11 +201,11 @@ void main() {
       float mosaic = mix(.91 + .30*stone,.48,mortar);
       base *= mix(mosaic,.94,smoothstep(.12,.80,footprint));
     }
-    if (pattern == 3 || pattern == 4 || pattern == 6) {
-      vec2 units = pattern == 4 ? vec2(.23,.075)/b.z : pattern == 6 ? vec2(1.4,1.) : vec2(1.);
+    if (pattern == 3 || pattern == 4 || pattern == 6 || pattern == 11) {
+      vec2 units = pattern == 4 ? vec2(.23,.075)/b.z : pattern == 6 ? vec2(1.4,1.) : pattern == 11 ? vec2(1.,.5) : vec2(1.);
       vec2 tile = uv / units, pixel = (abs(du) + abs(dv)) / units;
       if (pattern != 3) tile.x += mod(floor(tile.y),2.)*.5;
-      float seam = joint(tile, pixel, pattern == 4 ? vec2(.015,.045) : vec2(.0015) / (b.z * units));
+      float seam = joint(tile, pixel, pattern == 4 ? vec2(.015,.045) : vec2(pattern == 11 ? .004 : .0015) / (b.z * units));
       // Measure the footprint before the discontinuous running-bond offset.
       float detail = 1. - smoothstep(.08,.60,max(pixel.x,pixel.y));
       seam *= detail;
@@ -255,9 +255,13 @@ void main() {
 
   float transfer = baked[uLightSlot + 1];
   // Approximate the remaining diffuse bounces using the current sky and ground colours.
-  vec3 roomBounce = mix(uGnd,uHor,.62) * vec3(1.06,1.0,.90) * (.27 + .43 * sqrt(baked.r));
-  vec3 ambient = diffuse * (max(shIrradiance(normalize(mix(n,normal,.4))), 0.) * baked.r
-    + transfer*transfer*uSunE + mix(roomBounce,vec3(.055),baked.r));
+  vec3 roomBounce = mix(uGnd,uHor,.62) * vec3(1.06,1.0,.90);
+  vec3 skyLight = max(shIrradiance(normalize(mix(n,normal,.4))), 0.);
+  // Light reflected by the pale room finishes loses much of the blue sky tint.
+  vec3 indirectTint = vec3(1.06,1.0,.91) * dot(skyLight,vec3(.2126,.7152,.0722));
+  skyLight = mix(indirectTint, skyLight, smoothstep(.08,.48,baked.r));
+  vec3 ambient = diffuse * ((skyLight + mix(roomBounce,vec3(.055),baked.r)) * baked.r
+    + transfer*transfer*uSunE);
   vec3 reflected = reflect(-view, normal);
   vec3 env = sky(normalize(mix(reflected, normal, micro * .86)));
   vec3 sheen = env * envBRDF(f0, rough, nv) * baked.r;
@@ -275,7 +279,8 @@ void main() {
   float distance = length(vW - uCam);
   light = mix(light, sky(normalize(vec3(-view.x,.02,-view.z))), 1.-exp(-distance*.0012));
   // Neutral comparisons use the selected swatch and a soft visibility cue.
-  o = vec4(outputLight(mix(light, base * (.60 + .40*sqrt(baked.r)), uStudio)), 1.);
+  float studioKey = .90 + .10 * dot(n,normalize(vec3(-.5,.8,-.3)));
+  o = vec4(outputLight(mix(light, base * studioKey * (.60 + .40*sqrt(baked.r)), uStudio)), 1.);
 }`;
 
   const glassFS = count => header + skyCommon + sceneOutput + `

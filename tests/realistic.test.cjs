@@ -69,11 +69,27 @@ test("The lightmap matches current geometry and preserves separate paint and tim
   const isCourt = face => parts[face.part].name === "Courtyard back wall";
   const room = atlas.faces.findIndex(f => isCourt(f) && f.normal[0] === 1);
   const court = atlas.faces.findIndex(f => isCourt(f) && f.normal[0] === -1);
-  const { x, y } = atlas.faces[room];
-  const address = 4 * (y*atlas.width+x);
+  const { x, y, w, h } = atlas.faces[room];
+  const energy = slot => {
+    let sum = 0;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      sum += bytes[4*((y+j)*atlas.width+x+i) + 1 + slot] ** 2;
+    }
+    return sum;
+  };
   assert.equal(flags[room],1);
   assert.equal(flags[court],0);
-  assert.ok(bytes[address+3] > bytes[address+1], "Afternoon bounce reaches the shaded lounge wall");
+  assert.ok(energy(2) > energy(0), "Afternoon bounce reaches the shaded lounge wall");
+});
+
+test("Master wall intersections receive less indirect light than the open wall face", () => {
+  const face = atlas.faces.find(f => parts[f.part].name === "Master dressing partition"
+    && f.normal[0] === -1 && f.size.every(length => length > 2));
+  // The first atlas axis runs from floor to ceiling on this wall.
+  const row = face.y + Math.floor(face.h/2);
+  const indirect = column => bytes[4*(row*atlas.width + face.x + column)];
+  const centre = indirect(Math.floor(face.w/2));
+  assert.ok(indirect(0) < .85*centre && indirect(face.w-1) < .85*centre);
 });
 
 test("Realistic meshes share the model and finish edits pack by material", () => {

@@ -287,7 +287,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     resize(settings.quality, Boolean(plane), wantBloom, wantTransmission);
     if (!mirror) plane = null;
     updateLight(settings.slot);
-    const exposure = lighting.studio ? 1 : (settings.camera.exposure ?? (inside ? 2.14 : .94));
+    const exposure = lighting.studio ? 1 : (settings.camera.exposure ?? (inside ? 2.14 : .94)) * 2 ** (settings.exposureStops ?? 0);
     outputExposure = hdr ? 0 : exposure;
     if (settings.appearance !== paletteRevision) {
       paletteRevision = settings.appearance;
