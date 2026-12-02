@@ -101,7 +101,7 @@ vec3 shIrradiance(vec3 n){
 }`;
 
 
-  const meshFS = (count, floor, leaf, accent, interior, clip) => header + skyCommon + noise + pbr + sceneOutput + `
+  const meshFS = (count, floor, woodFloor, leaf, accent, interior, clip) => header + skyCommon + noise + pbr + sceneOutput + `
 uniform vec4 uMatA[${count}], uMatB[${count}];
 uniform mat4 uSunVP;
 uniform vec3 uCam, uSunE;
@@ -118,13 +118,14 @@ flat in int vMaterial;
 out vec4 o;
 
 float shadow(vec3 wp, vec3 normal, float facing) {
-  vec3 sc = (uSunVP * vec4(wp + normal * (.009 + .025 * (1. - facing)), 1.)).xyz * .5 + .5;
+  vec3 sc = (uSunVP * vec4(wp + normal * (.004 + .016 * (1. - facing)), 1.)).xyz * .5 + .5;
   if (any(lessThan(sc, vec3(0.))) || any(greaterThan(sc, vec3(1.)))) return 1.;
   float visibility = 0.;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-    visibility += texture(uShadow, vec3(sc.xy + vec2(x, y) * uShadowTexel, sc.z - .00023));
+    float weight = float((2 - abs(x)) * (2 - abs(y)));
+    visibility += weight * texture(uShadow, vec3(sc.xy + vec2(x, y) * uShadowTexel * 1.35, sc.z - .00012));
   }
-  return visibility / 9.;
+  return visibility / 16.;
 }
 
 vec2 surfaceUV(vec3 p, vec3 n) {
@@ -132,9 +133,10 @@ vec2 surfaceUV(vec3 p, vec3 n) {
   if (a.y >= max(a.x, a.z)) return p.xz;
   return a.x >= a.z ? p.zy : p.xy;
 }
-float joint(vec2 uv, vec2 pixel, float width) {
+float joint(vec2 uv, vec2 pixel, vec2 halfWidth) {
   vec2 seam = abs(fract(uv - .5) - .5);
-  vec2 coverage = clamp((width - seam) / max(pixel, vec2(.0001)) + .5, 0., 1.);
+  pixel = max(pixel, vec2(.0001));
+  vec2 coverage = clamp((min(seam + .5*pixel, halfWidth) - max(seam - .5*pixel, -halfWidth)) / pixel, 0., 1.);
   return max(coverage.x, coverage.y);
 }
 
@@ -158,6 +160,16 @@ void main() {
     if (pattern == 1 && abs(n.y) < .25 && vMaterial != ${interior} && !kitchenAccent) {
       float wear = smoothstep(.67,.82,vnoise(vW*13.)*.65 + vnoise(vW*2.)*.35);
       base = mix(base, vec3(.34,.29,.21), wear * .07);
+    }
+    if (vMaterial == ${woodFloor} && pattern == 5 && abs(n.y) > .9) {
+      // Sample each board at a different grain offset; preserve derivatives across joints.
+      float course = floor(vW.x / .16);
+      vec2 boardUV = vec2(vW.x / .16, vW.z / 1.18 + h21(vec2(course,7.)));
+      float grain = h21(floor(boardUV));
+      uv += vec2(grain * .67, h21(floor(boardUV) + 9.));
+      vec2 footprint = (abs(px.xz) + abs(py.xz)) / vec2(.16,1.18);
+      float seams = joint(boardUV, footprint, .0012 / vec2(.16,1.18)) * (1. - smoothstep(.15,.8,max(footprint.x,footprint.y)));
+      base *= mix(.89,1.11,grain) * (1. - .22 * seams);
     }
     if (b.w > 0.) {
       float layer = (b.w - 1.) * 2.;
@@ -193,12 +205,19 @@ void main() {
       vec2 units = pattern == 4 ? vec2(.23,.075)/b.z : pattern == 6 ? vec2(1.4,1.) : vec2(1.);
       vec2 tile = uv / units, pixel = (abs(du) + abs(dv)) / units;
       if (pattern != 3) tile.x += mod(floor(tile.y),2.)*.5;
-      float seam = joint(tile, pixel, pattern == 4 ? .038 : .013);
+      float seam = joint(tile, pixel, pattern == 4 ? vec2(.015,.045) : vec2(.0015) / (b.z * units));
       // Measure the footprint before the discontinuous running-bond offset.
       float detail = 1. - smoothstep(.08,.60,max(pixel.x,pixel.y));
       seam *= detail;
       base *= mix(1., .94 + .12*h21(floor(tile)), detail) * mix(1.,pattern == 4 ? 1.55 : .80,seam);
       rough = mix(rough,.90,seam);
+      if (pattern == 6 && detail > .0) {
+        vec2 edge = fract(tile + .5) - .5;
+        vec2 slope = sign(edge) * (1. - smoothstep(vec2(.006),vec2(.044),abs(edge)));
+        vec3 relief = abs(n.y) > .9 ? vec3(slope.x,0.,slope.y)
+          : abs(n.x) > abs(n.z) ? vec3(0.,slope.y,slope.x) : vec3(slope,0.);
+        normal = normalize(normal - relief * (.24 * detail));
+      }
     }
     // Dry soil has broad warm and cool patches between finer aggregate.
     if (pattern == 7 && b.w == 4.) {
@@ -209,9 +228,12 @@ void main() {
         base *= mix(vec3(1.), vec3(.48,.68,.41),grass*.86);
       }
     }
-    if (leaf) base *= .66 + .68*vnoise(vW*9.);
+    if (leaf) {
+      float cluster = vnoise(vW * 1.6);
+      base *= mix(vec3(.61,.71,.62),vec3(1.25,1.17,.91),cluster) * (.87 + .26*vnoise(vW*9.));
+    }
   }
-  vec4 baked = leaf ? vec4(.82, 0., 0., 0.) : texture(uLight, vLightmap);
+  vec4 baked = leaf ? vec4(vLightmap.x, 0., 0., 0.) : texture(uLight, vLightmap);
   float facing = max(dot(n, uSunDir), 0.);
   float nl = max(dot(normal, uSunDir), 0.);
   float nv = max(dot(normal, view), 1e-3);
@@ -226,10 +248,16 @@ void main() {
   micro = sqrt(min(1., micro*micro + min(.5 * (dot(nx,nx) + dot(ny,ny)), .18)));
   vec3 specular = fresnel * D_GGX(max(dot(normal,halfway),0.), micro) * V_Smith(nv,nl,micro);
   vec3 direct = (diffuse*(1.-fresnel)+specular)*uSunE*nl*visible;
-  if (leaf) direct = diffuse*uSunE*max(0.,(.38+dot(n,uSunDir))/1.38)*visible;
+  if (leaf) {
+    float through = pow(max(dot(-view,uSunDir),0.),3.);
+    direct = diffuse * uSunE * visible * (.22 + .60*abs(dot(n,uSunDir)) + through*vec3(.54,.68,.24));
+  }
 
   float transfer = baked[uLightSlot + 1];
-  vec3 ambient = diffuse * (max(shIrradiance(normalize(mix(n,normal,.4))), 0.) * baked.r + transfer*transfer*uSunE + vec3(.058,.054,.048) + (1.-baked.r)*vec3(.105,.084,.058));
+  // Approximate the remaining diffuse bounces using the current sky and ground colours.
+  vec3 roomBounce = mix(uGnd,uHor,.62) * vec3(1.06,1.0,.90) * (.27 + .43 * sqrt(baked.r));
+  vec3 ambient = diffuse * (max(shIrradiance(normalize(mix(n,normal,.4))), 0.) * baked.r
+    + transfer*transfer*uSunE + mix(roomBounce,vec3(.055),baked.r));
   vec3 reflected = reflect(-view, normal);
   vec3 env = sky(normalize(mix(reflected, normal, micro * .86)));
   vec3 sheen = env * envBRDF(f0, rough, nv) * baked.r;
@@ -253,26 +281,39 @@ void main() {
   const glassFS = count => header + skyCommon + sceneOutput + `
 uniform vec4 uMatA[${count}];
 uniform vec3 uCam;
-uniform float uFrontMirror;
+uniform float uFrontMirror, uUseTransmission;
 uniform vec2 uSceneSize;
-uniform sampler2D uReflection;
+uniform sampler2D uReflection, uTransmission;
 in vec3 vW, vNormal;
 flat in int vMaterial;
 out vec4 o;
 void main() {
   vec3 n = normalize(vNormal), view = normalize(uCam-vW);
-  float fresnel = .04 + .96 * pow(1.-max(dot(n,view),0.),5.);
-  float alpha = mix(.10 + .80*fresnel, .17, uStudio);
+  float cosine = clamp(dot(n,view),0.,1.);
+  float fresnel = .04 + .96 * pow(1.-cosine,5.);
+  // Incoherent reflections from both surfaces of a thin pane.
+  fresnel = 2.*fresnel/(1.+fresnel);
   vec3 tint = uMatA[vMaterial].rgb;
+  float haze = smoothstep(.15,.95,uMatA[vMaterial].a);
+  vec2 screen = gl_FragCoord.xy/uSceneSize;
   vec3 environment = sky(reflect(-view,n));
   if (uFrontMirror > .5 && n.z < -.99 && abs(vW.z - 1.115) < .09)
-    environment = texture(uReflection,gl_FragCoord.xy/uSceneSize).rgb;
-  float rough = uMatA[vMaterial].a;
-  environment = mix(environment, sky(n), smoothstep(.12,1.,rough));
-  alpha = min(.98, alpha + .38*smoothstep(.12,1.,rough));
-  vec3 reflectance = environment * fresnel;
-  vec3 radiance = mix(reflectance, vec3(.045), uStudio) / alpha + tint * .5;
-  o = vec4(outputLight(radiance) * alpha, alpha);
+    environment = texture(uReflection,screen).rgb;
+  vec3 daylight = sky(normalize(n + vec3(0.,.65,0.)));
+  environment = mix(environment,daylight,.78*haze);
+  vec3 diffuseLight = daylight * tint;
+  if (uUseTransmission > .5 && haze > .0) {
+    // A nearby pane diffuses a larger patch of the image than a distant one.
+    float radius = uSceneSize.y * .10 * haze / max(1.,length(uCam-vW));
+    vec3 behind = textureLod(uTransmission,screen,log2(max(1.,radius))).rgb;
+    diffuseLight = mix(behind * mix(vec3(1.),tint,.15), diffuseLight, .22);
+  }
+  float scatter = .06 + .85*haze;
+  float alpha = fresnel + (1.-fresnel)*scatter;
+  vec3 radiance = fresnel*environment + (1.-fresnel)*scatter*mix(tint*.48,diffuseLight,haze);
+  vec3 color = mix(radiance / alpha, tint*.70, uStudio);
+  alpha = mix(alpha,.17+.35*haze,uStudio);
+  o = vec4(outputLight(color) * alpha, alpha);
 }`;
   const downFS = header + `
 uniform sampler2D uTex; uniform vec2 uPx; uniform float uFirst, uThr, uKnee; in vec2 vUV; out vec4 o;

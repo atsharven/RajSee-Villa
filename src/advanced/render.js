@@ -18,7 +18,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     return own(gpu.program(gl, vertex, fragment), p => gl.deleteProgram(p.id));
   }
   const sceneProgram = clip => makeProgram(s.meshVS, s.meshFS(keys.length, keys.indexOf("floor"),
-    keys.indexOf("leaf"), keys.indexOf("kitchen-accent"), keys.indexOf("interior"), clip));
+    keys.indexOf("master-floor"), keys.indexOf("leaf"), keys.indexOf("kitchen-accent"), keys.indexOf("interior"), clip));
   let programs, empty, vao, vertices, indices, lightmap, detail, emptyColor, shadow;
   const renderbufferMax = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
   try {
@@ -87,16 +87,16 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     shadowSlot = lightSlot = -2;
   }
 
-  let image, mirror, levels = [], lighting, palette, paletteRevision, shadowSlot = -1;
+  let image, mirror, transmission, levels = [], lighting, palette, paletteRevision, shadowSlot = -1;
   let lightSlot = -1, paneEye;
 
   function releaseTargets() {
-    image?.dispose(); mirror?.dispose();
+    image?.dispose(); mirror?.dispose(); transmission?.dispose();
     levels.forEach(level => level.dispose());
-    image = mirror = null; levels = [];
+    image = mirror = transmission = null; levels = [];
   }
 
-  function resize(quality, wantMirror, wantBloom) {
+  function resize(quality, wantMirror, wantBloom, wantTransmission) {
     const limit = quality === "detail" ? 2_200_000 : 850_000;
     const cssW = Math.max(canvas.clientWidth, 2), cssH = Math.max(canvas.clientHeight, 2);
     const dpr = Math.min(devicePixelRatio || 1, quality === "detail" ? 1.8 : 1.05, Math.sqrt(limit/(cssW*cssH)), renderbufferMax/Math.max(cssW,cssH));
@@ -113,6 +113,10 @@ RajSee.adv.createRenderer = (canvas, assets) => {
       image ??= gpu.target(gl, w, h, hdr, true);
       if (wantMirror && !mirror) mirror = gpu.target(gl, Math.max(2,w>>1), Math.max(2,h>>1), hdr, true);
       if (!wantMirror && mirror) { mirror.dispose(); mirror = null; }
+      if (wantTransmission && !transmission) {
+        transmission = gpu.target(gl, Math.max(2,w>>1), Math.max(2,h>>1), hdr);
+      }
+      if (!wantTransmission && transmission) { transmission.dispose(); transmission = null; }
       if (wantBloom && !levels.length) {
         for (const shift of [1,2,3]) levels.push(gpu.target(gl, Math.max(2,w>>shift), Math.max(2,h>>shift), hdr));
       }
@@ -212,6 +216,15 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     }
 
     if (!mirrored && glassOrder.length) {
+      // Sample the opaque scene behind privacy glass. Keep the source separate from the active draw target.
+      if (transmission) {
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, transmission.fbo);
+        gl.blitFramebuffer(0,0,w,h, 0,0,transmission.w,transmission.h, gl.COLOR_BUFFER_BIT,gl.LINEAR);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+        gpu.bind(gl,4,transmission.tex);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      } else gpu.bind(gl,4,emptyColor);
       gl.bindVertexArray(vao);
       if (!paneEye || eye.some((value, i) => value !== paneEye[i])) {
         const dist = pane => pane.mid.reduce((total,v,i) => total + (v-eye[i])**2, 0);
@@ -227,7 +240,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       skyUniforms(programs.glass.use()).mat("uVP", vp).v3("uCam", eye)
         .v4("uMatA[0]", palette.A)
-        .v2("uSceneSize",[w,h]).f("uFrontMirror",Number(plane === glassPlane)).i("uReflection",3);
+        .v2("uSceneSize",[w,h]).f("uFrontMirror",Number(plane === glassPlane)).i("uReflection",3)
+        .i("uTransmission",4).f("uUseTransmission",Number(Boolean(transmission)));
       gpu.bind(gl,3,plane === glassPlane ? mirror.tex : emptyColor);
       drawElements(glassOrder.length, glassOffset);
       gl.disable(gl.BLEND);
@@ -269,7 +283,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
       if (settings.floorMirror) plane = floorPlane;
       else if (settings.quality === "detail" && eye[2] < -.5 && target[2] > eye[2]) plane = glassPlane;
     }
-    resize(settings.quality, Boolean(plane), wantBloom);
+    const wantTransmission = hdr && currentView === "villa" && settings.quality === "detail" && settings.slot >= 0 && glassOrder.length > 0;
+    resize(settings.quality, Boolean(plane), wantBloom, wantTransmission);
     if (!mirror) plane = null;
     updateLight(settings.slot);
     const exposure = lighting.studio ? 1 : (settings.camera.exposure ?? (inside ? 2.14 : .94));

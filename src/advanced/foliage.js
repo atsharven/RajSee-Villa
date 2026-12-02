@@ -9,9 +9,9 @@ RajSee.adv.foliage = (() => {
     }
     const vertices = [], indices = [], cards = [];
     const bark = materials.indexOf("trunk"), green = materials.indexOf("leaf");
-    const vertex = (point, normal, material) => {
+    const vertex = (point, normal, material, skyVisibility = 1) => {
       const index = vertices.length / 9;
-      vertices.push(...point, ...normal, material, 0, 0);
+      vertices.push(...point, ...normal, material, skyVisibility, 0);
       return index;
     };
     function branch(a, b, width, tip) {
@@ -36,17 +36,18 @@ RajSee.adv.foliage = (() => {
         const r = Math.cbrt(random()) * size, xy = Math.sqrt(1 - z*z);
         const offset = [Math.cos(a)*r*xy, z*r*0.64, Math.sin(a)*r*xy];
         const p = add(center, offset);
-        const n = norm([offset[0]*0.45, Math.abs(offset[1])*0.22 + 0.7, offset[2]*0.45]);
+        const n = norm([offset[0]/size, .52 + offset[1]/size, offset[2]/size]);
+        const skyVisibility = .42 + .48*(r/size) + .10*z;
         const right = norm(cross(n, [Math.cos(a), 0, Math.sin(a)]));
         const up = cross(n, right);
         const length = 0.11 + random()*0.18, width = length * (0.37 + random()*0.18);
         const angle = random()*6.28;
         const x = add(mul(right, Math.cos(angle)), mul(up, Math.sin(angle)));
         const y = cross(n, x);
-        const first = vertex(add(p, mul(x, -length)), n, green);
-        vertex(add(p, mul(y, width)), n, green);
-        vertex(add(p, mul(x, length)), n, green);
-        vertex(add(p, mul(y, -width)), n, green);
+        const first = vertex(add(p, mul(x, -length)), n, green, skyVisibility);
+        vertex(add(p, mul(y, width)), n, green, skyVisibility);
+        vertex(add(p, mul(x, length)), n, green, skyVisibility);
+        vertex(add(p, mul(y, -width)), n, green, skyVisibility);
         cards.push(first, first+1, first+2, first, first+2, first+3);
       }
     }
@@ -62,13 +63,20 @@ RajSee.adv.foliage = (() => {
         const tip = add(base, [Math.cos(a)*r, height*(0.6 + random()*0.34), Math.sin(a)*r]);
         const trunk = add(shoulder, mul(sub(top, shoulder), random()*0.53));
         branch(trunk, tip, 0.045 + random()*0.027, 0.008);
-        crown(tip, width*(0.24 + random()*0.14), 135*density);
+        const fork = add(trunk, mul(sub(tip,trunk), .55));
+        const twig = add(fork,[Math.cos(a+.8)*width*.28, height*.12, Math.sin(a+.8)*width*.28]);
+        branch(fork, twig, .026, .007);
+        crown(twig, width*.23, 50*density);
+        crown(tip, width*(0.24 + random()*0.14), 85*density);
       }
     }
     tree(-3.7, 0.3, 7.9, 3.6);
     tree(-5.1, 23.5, 9.1, 4.5);
     tree(23, 28, 8.2, 4.2);
     tree(15.4, -.38, 5.8, 2.75);
+    // Across the side road, the master bay looks onto tree cover at window height.
+    tree(-21, .5, 7.7, 4.9, .62);
+    tree(-28, 5.8, 6.4, 4.2, .48);
     tree(-19, 12.4, 8.1, 4.8);
     tree(-18, 35, 7.1, 4.2);
     tree(2.8, 36.6, 8.3, 4.6);
