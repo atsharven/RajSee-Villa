@@ -64,9 +64,9 @@ RajSee.adv.scene = (() => {
     return [
       ...RajSee.model.parts,
       ...cupboards.map(p => ({ ...p, level: "ground" })),
-      part("Neighbour volume", "context-wall", [12.32,-0.48,1.75], [8.3,7.73,13.5]),
+      part("Neighbour volume", "context-wall", [RajSee.dimensions.neighbourWall.x + 0.18,-0.48,1.75], [8.3,7.43,13.5]),
       part("Neighbour front lintel", "cream", [12.3,5.4,1.45], [8.62,.29,.54]),
-      part("Neighbour roof coping", "cream", [12.23,7.23,1.59], [8.55,.14,13.82]),
+      part("Neighbour roof coping", "cream", [12.23,6.93,1.59], [8.55,.14,13.82]),
       part("Neighbour recessed window", "context-shadow", [15.24,4.12,1.732], [2.06,1.19,.024]),
       part("Neighbour recessed window", "context-shadow", [18.4,4.12,1.732], [1.17,1.19,.024]),
       // The next house shows a deep shaded opening and a pale balcony from the garden.

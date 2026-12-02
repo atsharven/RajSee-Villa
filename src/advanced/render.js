@@ -9,20 +9,51 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   let model, pick, solidCount, leafCount, glassOrder, glassOffset, currentView, currentBoundary;
   const plants = foliage.build(keys);
   let hdr = Boolean(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
-  const sceneProgram = clip => gpu.program(gl, s.meshVS, s.meshFS(keys.length, keys.indexOf("floor"),
+  const resources = [];
+  function own(value, release) {
+    resources.push(() => release(value));
+    return value;
+  }
+  function makeProgram(vertex, fragment) {
+    return own(gpu.program(gl, vertex, fragment), p => gl.deleteProgram(p.id));
+  }
+  const sceneProgram = clip => makeProgram(s.meshVS, s.meshFS(keys.length, keys.indexOf("floor"),
     keys.indexOf("leaf"), keys.indexOf("kitchen-accent"), keys.indexOf("interior"), clip));
-  const programs = {
-    depth: gpu.program(gl, s.depthVS, s.depthFS),
-    scene: sceneProgram(false),
-    glass: gpu.program(gl, s.meshVS, s.glassFS(keys.length)),
-    sky: gpu.program(gl, s.fullVS, s.skyFS),
-    down: hdr ? gpu.program(gl, s.fullVS, s.downFS) : null,
-    up: hdr ? gpu.program(gl, s.fullVS, s.upFS) : null,
-    post: gpu.program(gl, s.fullVS, s.postFS),
-  };
-  const empty = gl.createVertexArray();
-  const vao = gl.createVertexArray();
-  const vertices = gl.createBuffer(), indices = gl.createBuffer();
+  let programs, empty, vao, vertices, indices, lightmap, detail, emptyColor, shadow;
+  const renderbufferMax = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+  try {
+    programs = {
+      depth: makeProgram(s.depthVS, s.depthFS),
+      scene: sceneProgram(false),
+      glass: makeProgram(s.meshVS, s.glassFS(keys.length)),
+      sky: makeProgram(s.fullVS, s.skyFS),
+      down: hdr ? makeProgram(s.fullVS, s.downFS) : null,
+      up: hdr ? makeProgram(s.fullVS, s.upFS) : null,
+      post: makeProgram(s.fullVS, s.postFS),
+    };
+    const array = () => own(gl.createVertexArray(), a => gl.deleteVertexArray(a));
+    const buffer = () => own(gl.createBuffer(), b => gl.deleteBuffer(b));
+    empty = array(); vao = array();
+    vertices = buffer(); indices = buffer();
+    const texture = (...args) => own(gpu.texture(gl, ...args), t => gl.deleteTexture(t));
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+    let offset = 0;
+    [3, 3, 1, 2].forEach((width, index) => {
+      gl.enableVertexAttribArray(index);
+      gl.vertexAttribPointer(index, width, gl.FLOAT, false, mesh.stride * 4, offset);
+      offset += width * 4;
+    });
+
+    lightmap = texture(atlas.width, atlas.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, assets.light);
+    detail = own(gpu.textureArray(gl, assets.images), t => gl.deleteTexture(t));
+    emptyColor = texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
+    const shadowSize = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    shadow = own(gpu.target(gl, shadowSize, shadowSize, false, false, true), t => t.dispose());
+  } catch (error) {
+    resources.reverse().forEach(release => release());
+    throw error;
+  }
   const drawElements = (count, offset = 0) => gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, offset);
 
   // Reuse the same buffers. Floor changes are infrequent and only the visible mesh is resident.
@@ -56,21 +87,6 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     shadowSlot = lightSlot = -2;
   }
 
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-  let offset = 0;
-  [3, 3, 1, 2].forEach((width, index) => {
-    gl.enableVertexAttribArray(index);
-    gl.vertexAttribPointer(index, width, gl.FLOAT, false, mesh.stride * 4, offset);
-    offset += width * 4;
-  });
-
-  const lightmap = gpu.texture(gl, atlas.width, atlas.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, assets.light);
-  const detail = gpu.textureArray(gl, assets.images);
-  const renderbufferMax = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
-  const emptyColor = gpu.texture(gl, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
-  const shadowSize = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
-  const shadow = gpu.target(gl, shadowSize, shadowSize, false, false, true);
   let image, mirror, levels = [], lighting, palette, paletteRevision, shadowSlot = -1;
   let lightSlot = -1, paneEye;
 
@@ -84,7 +100,11 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     const limit = quality === "detail" ? 2_200_000 : 850_000;
     const cssW = Math.max(canvas.clientWidth, 2), cssH = Math.max(canvas.clientHeight, 2);
     const dpr = Math.min(devicePixelRatio || 1, quality === "detail" ? 1.8 : 1.05, Math.sqrt(limit/(cssW*cssH)), renderbufferMax/Math.max(cssW,cssH));
-    const w = Math.max(2, Math.round(cssW*dpr)), h = Math.max(2, Math.round(cssH*dpr));
+    function dimension(css) {
+      const pixels = css * dpr;
+      return pixels < 16 ? Math.max(2, Math.round(pixels)) : Math.floor(pixels / 16) * 16;
+    }
+    const w = dimension(cssW), h = dimension(cssH);
     if (!image || w !== image.w || h !== image.h) {
       releaseTargets();
       canvas.width = w; canvas.height = h;
@@ -260,7 +280,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     }
 
     const { w, h } = image;
-    const aspect = w/h;
+    const aspect = canvas.clientWidth / canvas.clientHeight;
     const forward = m.norm(m.sub(target,eye)), right = m.norm(m.cross(forward,[0,1,0])), up = m.cross(right,forward);
     // The plan stores +X on the right when looking from the street toward +Z.
     const near = inside ? .055 : .25;
@@ -299,11 +319,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
 
   function dispose() {
     releaseTargets();
-    shadow.dispose();
-    for (const tex of [detail, lightmap, emptyColor]) gl.deleteTexture(tex);
-    for (const buffer of [vertices, indices]) gl.deleteBuffer(buffer);
-    for (const array of [empty, vao]) gl.deleteVertexArray(array);
-    for (const program of Object.values(programs)) if (program) gl.deleteProgram(program.id);
+    resources.splice(0).reverse().forEach(release => release());
   }
   return { draw, dispose };
 };

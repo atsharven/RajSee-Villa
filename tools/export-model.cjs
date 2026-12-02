@@ -37,6 +37,10 @@ function exportModel(villa) {
       indices: data(Uint16Array.from(shape.indices), "SCALAR", 34963)
     };
   }
+  // Split the unit box at its last face so the painted wall exports as one solid.
+  const boxIndices = solids.shapes.box.indices;
+  const bodyIndices = data(Uint16Array.from(boxIndices.slice(0,-6)), "SCALAR", 34963);
+  const frontIndices = data(Uint16Array.from(boxIndices.slice(-6)), "SCALAR", 34963);
   const palette = finishes.palette();
   const colors = Object.keys(palette);
   const round = values => values.map(value => Number(value.toFixed(7)));
@@ -50,10 +54,15 @@ function exportModel(villa) {
       roots.set(part.level, nodes.length);
       nodes.push({ name: part.level, children: [] });
     }
-    const shape = part.shape || "box", key = shape + "/" + part.material;
+    const shape = part.shape || "box", key = [shape, part.material, part.frontPaint].filter(Boolean).join("/");
     if (!meshIndex.has(key)) {
       meshIndex.set(key, meshes.length);
-      meshes.push({ name: key, primitives: [{ ...geometry[shape], material: colors.indexOf(part.material) }] });
+      const body = { ...geometry[shape], material: colors.indexOf(part.material) };
+      const primitives = part.frontPaint ? [
+        { ...body, indices: bodyIndices },
+        { ...body, indices: frontIndices, material: colors.indexOf(part.frontPaint) }
+      ] : [body];
+      meshes.push({ name: key, primitives });
     }
     const node = { name: part.name, mesh: meshIndex.get(key), translation: round(solids.center(part)), scale: round(part.s) };
     if (part.yaw || part.tilt) node.rotation = round(solids.rotation(part));

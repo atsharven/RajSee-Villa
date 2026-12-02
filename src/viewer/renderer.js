@@ -70,7 +70,7 @@ RajSee.createRenderer = canvas => {
         const [x, y, z] = rotate(sx * positions[i], sy * positions[i+1], sz * positions[i+2], yaw, tilt);
         const [nx, ny, nz] = rotate(normals[i], normals[i+1], normals[i+2], yaw, tilt);
         const light = Math.max(0, -0.53*nx + 0.8*ny - 0.28*nz);
-        const material = part.cutFace && ny > 0.99 ? cutFace : materialIds.get(part.material);
+        const material = part.cutFace && ny > 0.99 ? cutFace : materialIds.get(RajSee.solids.faceMaterial(part, Math.floor(i / 12)));
         vertices.set([x + mid[0], y + mid[1], z + mid[2], material, 0.72 + 0.32*light], v);
       }
       for (const index of indices) {

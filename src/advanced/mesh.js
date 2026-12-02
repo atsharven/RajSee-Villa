@@ -37,6 +37,15 @@ RajSee.adv.mesh = (() => {
       const height = Math.max(1, y + row);
       if (height <= width) {
         let checksum = 2166136261;
+        // Hidden and rotated parts can change occlusion even when the atlas rectangles still fit.
+        for (const part of parts) {
+          for (const value of [...part.p, ...part.s, part.yaw || 0, part.tilt || 0]) {
+            checksum = Math.imul(checksum ^ Math.round(value * 1e6), 16777619);
+          }
+          for (const letter of [part.level, part.material, part.shape, +!!part.noBake].join("/")) {
+            checksum = Math.imul(checksum ^ letter.charCodeAt(0), 16777619);
+          }
+        }
         for (const {part, x, y, w, h} of faces) {
           for (const value of [part, x, y, w, h]) checksum = Math.imul(checksum ^ value, 16777619);
         }
@@ -73,7 +82,8 @@ RajSee.adv.mesh = (() => {
       } else for (let side=0; side<6; side++) {
         const face = faces[side], id = firstFace + side;
         const runs = face && paintRuns[id];
-        let paint = part.material;
+        const exterior = RajSee.solids.faceMaterial(part, side);
+        let paint = exterior;
         if (part.deck && face?.normal[1] < -.99) paint = "ceiling";
         else if (part.deck && ["floor","master-floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
         else if (face && interior[id]) paint = "interior";
@@ -94,7 +104,7 @@ RajSee.adv.mesh = (() => {
         }
         const axis = face.u === 1 ? face.v : face.u;
         const unit = edge => (edge-part.p[axis])/part.s[axis] - .5;
-        const material = inside => inside ? "interior" : part.material;
+        const material = inside => inside ? "interior" : exterior;
         for (const [i,[start,inside]] of runs.entries()) {
           quad(material(inside), axis, unit(start), i+1 < runs.length ? unit(runs[i+1][0]) : .5);
         }

@@ -51,5 +51,9 @@ RajSee.data = (() => {
     ],
   };
 
-  return { levels, labels, labelHeights };
+  // Shared contact plane for the window jamb, its surround and the front roof guard.
+  const frontWallZ = -0.08, rightWallX = 11.825;
+  const tower = RajSee.dimensions.frontTower;
+  const frontCorner = { frontWallZ, rightWallX, innerX: rightWallX - tower.width, noseZ: frontWallZ - tower.projection };
+  return { levels, labels, labelHeights, frontCorner };
 })();

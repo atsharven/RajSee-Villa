@@ -54,5 +54,9 @@ RajSee.solids = (() => {
     return part.p.map((value, axis) => value + part.s[axis] / 2);
   }
 
-  return { shapes: { box, cylinder }, center, rotate, rotation };
+  // Box faces are ordered +X, -X, +Y, -Y, +Z, -Z. The street faces -Z.
+  function faceMaterial(part, face) {
+    return face === 5 && part.frontPaint ? part.frontPaint : part.material;
+  }
+  return { faceMaterial, shapes: { box, cylinder }, center, rotate, rotation };
 })();

@@ -14,6 +14,24 @@ const pixelBytes = atlas.width * atlas.height * 4;
 const flags = bytes.subarray(pixelBytes);
 const paint = { interior: flags, paintRuns: lightmap.paintRuns };
 
+test("The neighbour envelope is lower and separate in both renderers", () => {
+  const model = RajSee.model.parts;
+  const right = Math.max(...model.filter(p => !["site", "boundary"].includes(p.level)).map(p => p.p[0] + p.s[0]));
+  const parapet = Math.max(...model.filter(p => p.name === "Roof parapet").map(p => p.p[1] + p.s[1]));
+  const neighbour = parts.filter(p => p.noBake && p.name.startsWith("Neighbour "));
+  assert.ok(neighbour.length > 3);
+  for (const p of neighbour) {
+    assert.ok(p.p[0] - right >= .4 && p.p[1] + p.s[1] < parapet, p.name);
+  }
+});
+
+test("Lightmap layout detects moved and rotated solids of the same size", () => {
+  const part = { ...parts[0], p: [0,0,0] };
+  const checksum = change => mesh.layout([{ ...part, ...change }]).checksum;
+  assert.notEqual(checksum({}), checksum({ p: [0.02,0,0] }));
+  assert.notEqual(checksum({}), checksum({ yaw: 0.1 }));
+});
+
 test("Lighting uses IST solar directions, with morning east and afternoon west", () => {
   const deg = y => Math.asin(y) * 180 / Math.PI;
   const middayWinter = sun.direction(12.5, 355), middaySummer = sun.direction(12.5, 172);
@@ -124,6 +142,23 @@ test("A baked box maps every corner to its corresponding atlas edge", () => {
       });
     }
   });
+});
+
+test("The right front wall has a red street face and a blue window return in both viewers", () => {
+  require("../src/viewer/inspect.js");
+  const wall = parts.find(p => p.name === "Projecting right front wall");
+  const [x,,z] = wall.p;
+  const geometry = mesh.build([wall], surfaces.keys, mesh.layout([wall]), { interior: [], paintRuns: {} });
+  const {vertices} = geometry;
+  for (let i = 0; i < vertices.length; i += mesh.stride) {
+    const material = surfaces.keys[vertices[i + 6]];
+    assert.equal(material, vertices[i + 5] === -1 ? "red" : "wall");
+  }
+  for (const display of [[{ part: wall }], geometry.displayed]) {
+    const pick = RajSee.makePicker(display);
+    assert.equal(pick([x + wall.s[0]/2, 5, z - 1], [0,0,1]).material, "red");
+    assert.equal(pick([x - 1, 5, z + wall.s[2]/2], [1,0,0]).material, "wall");
+  }
 });
 
 test("The photo-linked cameras and texture pack resolve offline", () => {

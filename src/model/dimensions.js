@@ -85,7 +85,7 @@ globalThis.RajSee = { dimensions: {
   },
   "rightDoor": {
     "leafHeight": 1.95,
-    "openingHeight": 2.35,
+    "openingHeight": 2.55,
     "sidelightWidth": 0.78,
     "railHeight": 0.75
   },
@@ -105,7 +105,8 @@ globalThis.RajSee = { dimensions: {
     "typical": 0.86
   },
   "balcony": {
-    "postHeight": 0.92
+    "postHeight": 0.92,
+    "fasciaDepth": 0.45
   },
   "bedroom3": {
     "openingHeight": 2.46,
@@ -156,7 +157,7 @@ globalThis.RajSee = { dimensions: {
     "head": 2.03
   },
   "roofGuard": {
-    "height": 0.74,
+    "height": 0.9,
     "railCount": 6
   },
   "rearRail": {
@@ -165,6 +166,21 @@ globalThis.RajSee = { dimensions: {
     "posts": 13
   },
   "frontTower": {
-    "rise": 0.94
+    "rise": 2.7,
+    "width": 0.675,
+    "projection": 0.65
+  },
+  "frontStone": {
+    "bottom": 5.95,
+    "top": 7.5
+  },
+  "neighbourWall": {
+    "x": 12.25,
+    "frontTop": 1.8,
+    "sideTop": 2.6,
+    "flankTop": 6,
+    "rearFlankTop": 5.5,
+    "rearStepTop": 5.1,
+    "rearTop": 3.5
   }
 } };

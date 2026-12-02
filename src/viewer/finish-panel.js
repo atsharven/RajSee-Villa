@@ -43,7 +43,8 @@ RajSee.finishPanel = onChange => {
     try {
       const saved = readSaved();
       for (const [preset, surfaces] of pending) {
-        const edits = { ...saved[preset] };
+        const current = saved[preset];
+        const edits = current && typeof current === "object" && !Array.isArray(current) ? { ...current } : {};
         for (const key of surfaces) {
           if (overrides[preset][key]) edits[key] = overrides[preset][key];
           else delete edits[key];
@@ -64,7 +65,6 @@ RajSee.finishPanel = onChange => {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveStudies, 300);
   }
-  window.addEventListener("pagehide", saveStudies);
 
   let appearance;
   function showSurface() {
@@ -93,6 +93,9 @@ RajSee.finishPanel = onChange => {
     updateAppearance();
   }
 
+  paletteSelect.replaceChildren();
+  surfaceSelect.replaceChildren();
+  sample.length = 1; // Keep the built-in palette finish option on retry.
   for (const [id, choice] of Object.entries(finishes.choices)) paletteSelect.add(new Option(choice.name, id));
   for (const [id, label] of Object.entries(RajSee.adv.surfaces.names)) surfaceSelect.add(new Option(label, id));
   for (const [id, entry] of Object.entries(finishes.samples)) sample.add(new Option(entry.name, id));
@@ -105,6 +108,7 @@ RajSee.finishPanel = onChange => {
   rough.oninput = () => edit({ rough: Number(rough.value) });
   reset.onclick = () => edit(null);
   updateAppearance();
+  window.addEventListener("pagehide", saveStudies);
   return material => {
     if (!Object.hasOwn(RajSee.adv.surfaces.names,material)) return;
     surfaceSelect.value = material;

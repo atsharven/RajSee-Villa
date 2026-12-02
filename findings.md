@@ -1,475 +1,609 @@
-# Photo reference audit
+# Findings
 
-Audit date 2026-12-02. Repository state: `main` at `ba17da6` (pull requests 6 and 7 merged). The audit changed nothing in the repository except adding this file. It checks `docs/photo-reference.json` (the photo-to-metadata mapping file), `tools/photo-metadata.py`, `tools/model-reference.cjs`, and every photo's link to the model dimensions.
+**Implementation status, 2 December 2026.** Section 10 records the recheck and edits in the active checkout on `AAA_v6` (starting at `f186162`). Sections 1 to 9 reproduce the incoming audit and its proposed values. Use sections 10 and 11 for current dispositions.
 
-## 1. Verdict
 
-- The metadata half of the mapping file is correct. All 167 entries (163 distinct images plus 4 byte-identical aliases) match a fresh extraction with `tools/photo-metadata.py`: format, pixel size, SHA-256 and every EXIF field. The folder holds 168 files: the 167 images plus the plan PDF, which the file records under `plan`.
-- The dimension half is mostly unconfirmed, as the file itself says. 20 of 22 groups have the basis "model estimate". Only `hallOpening` and `hallCeilings` are family-reported. None is measured with a tape.
-- Reading every photo against the current model: 61 entries are fine, 102 need a text, link or note change (163 distinct images). The model agrees with the photos in many places, including the areas rebuilt in the recent commits, and disagrees in a smaller set (section 5).
-- Your earlier observation, the upper front right window glass above the red canopy, is fixed in the committed model. `first.js` now puts the glass top at 5.50 m, the window head at 5.55 m and the canopy underside at 5.63 m (`canopyGap` 0.08). Photos in seven batches (for example `IMG20261103114234`, `Front from Road`, `IMG20261108120539`) show the glass inside the red surround with the canopy above it. The window size is still disputed (section 5, item 5). The earlier review's section 3 (`docs/realistic-view-review.md`) still describes the old numbers and is out of date.
-- Three repository problems need fixing before anything else (section 3). A fresh clone cannot open the viewer. Two generated files are stale. GPS data from 51 photos is published in a public repository.
+This file is the one findings log for the villa model, the photo reference and the realistic view. Add new findings here instead of creating new report files.
 
-## 2. How this was checked, and its limits
 
-Machine checks (reproducible):
-- Hash, pixel size and EXIF of all 167 entries against the files: 167 of 167 match.
-- Folder list against the mapping file: only `Map Ansal A-60.pdf` is not a photo entry.
-- Duplicates: four byte-identical pairs (`Hall Back`, `Hall Left`, `Hall Red`, `Hall Right` equal `IMG20261026164318`, `…164257`, `…164342`, `…164244`).
-- `node --test` in the repository as pulled: 23 of 25 pass. Test 1 fails because `src/model/dimensions.js` is missing. Test 17 fails because the lightmap is stale. In a scratch copy, after `node tools/export-model.cjs` and `node tools/bake-light.cjs`, 25 of 25 pass.
-- Window numbers in section 1 read from the regenerated geometry index and `src/model/first.js:158-191`.
+Working rule: the reviewer changes no model, tool, test or generated file. The reviewer writes findings and the exact edits here. Another AI model applies them. The reviewer then takes a fresh pull and rechecks (section 7).
 
-Agent checks (a reading of each photo, not a measurement):
-- 11 agents each took about 15 distinct photos and viewed every one. For each they judged the text fields, the dimension links and the model-versus-photo match, using the current model source, the regenerated geometry index, and headless renders at the photo's approximate viewpoint (software GL).
-- All ratios are same-plane ratios or counts. No photo has a calibrated camera, so no metre value from a photo is a measurement. Quoted metre values are indicative to about ±0.1 m at best.
-- Where batches disagree, this file says so rather than choosing. Claims checked by the lead against source and git are marked "verified".
-- One agent claim was wrong and is corrected: that commit `f6cb771` moved the upper courtyard small window sill from 1.12 m to 1.40 m. It was 4.70 m absolute (1.40 m above the 3.3 m floor) before, and the same after. The commit only made it floor-relative.
-- Not checked: the realistic renderer's lighting, a real GPU or phone, capture time of the 82 photos without EXIF, and anything that needs a tape measure.
 
-## 3. Repository problems found
+How to read it:
+- Every finding has an ID, evidence, a status and, when needed, an owner measurement.
+- Status: `proposed` (edit written below, not applied), `fixed` (verified in the repository), `open`, `disputed` (photos disagree), `needs tape` (only a measurement settles it).
+- The previous contents of this file (the photo-by-photo audit of 2 December 2026) are in git history: `git show f186162:findings.md`.
 
-1. **The viewer does not load from a fresh clone.** `index.html` loads `src/model/dimensions.js`. The file is written by `node tools/export-model.cjs` and was never committed (`git ls-tree -r HEAD` has no such file, and `.gitignore` does not exclude it). The repository rule is that `index.html` opens by double-click with no build. Fix: commit the generated file, or load the values another way. Test 1 of `node --test` fails for the same reason.
-2. **Generated data is stale in the repository.**
-   - The committed `geometryIndex` in `docs/photo-reference.json` lacks 311 part-name groups that exist in the current model (200,646 bytes committed, 244,913 regenerated). Re-run `node tools/export-model.cjs` and commit.
-   - `src/advanced/light-data.js` no longer matches the geometry, so test 17 fails. Re-run `node tools/bake-light.cjs` (about 44 s here) and commit.
-   - `AGENTS.md` already requires both commands after a geometry change. Evidently neither was run after the last model edits in `f6cb771`.
-3. **Location data is public.** The repository (`atsharven/RajSee-Villa`) is public. 51 of the 167 photos carry a GPS block (a cell-tower fix, with altitude, UTC date and time). `tools/photo-metadata.py` copies those values into `docs/photo-reference.json`, so they are now also plain text in the file and its history. The original images contain the same data. This audit does not repeat any coordinate. Decision for the owner: keep, round, or remove the coordinates from the JSON; and whether to strip the GPS block from the committed image copies. `AGENTS.md` says to keep the original photos intact, so stripping needs an explicit decision. Git history keeps old versions either way.
-4. **No test guards the mapping file.** Nothing checks that every folder image has an entry, that hashes match, that `dimensionRefs` resolve to a group, or that every group is used. `roofHead` is linked to no photo; 32 photos have no dimension link. A small test over the JSON and the folder would catch all of this.
-5. **`docs/realistic-view-review.md` section 3 is out of date** (it describes glass 4.15–5.65 m against canopy 5.35–5.55 m). Update or remove it.
 
-## 4. Review of the mapping file against the requested split
+Last updated 2 December 2026 against `main` at `cd93117`. The repository is unchanged apart from this file; `node --test` on that commit passes 28 of 28.
 
-The request: confirmed metadata (area, subject, date and time, device, aperture) separate from unconfirmed items (assumed dimensions).
 
-What the file already does well:
-- `file` holds only machine-read facts (format, pixels, hash, EXIF), and its `howToRead` text says a missing tag means unknown.
-- Photos without EXIF say so (`filenameHint`: 66 "WhatsApp-style filename; capture date unknown", 13 "Iphone in supplied filename; device and capture time unknown"). 69 photos carry a `visibleStamp` (text burned into the picture). Where both exist, stamp and EXIF agree to the minute in the five cases the lead compared.
-- `visible` (what is in the picture), `interpretedView` (which room and direction) and `assumptionsAndLimits` are separate fields.
-- Each dimension group has a `basis` and a `definition`, and photos link to groups by `dimensionRefs`.
+## 1. Summary
 
-Gaps against your split:
-1. Confirmed and unconfirmed facts are not split at the top level of a photo entry. `file` is confirmed. `visible` is an observation. `interpretedView` and the room name are interpretation. They sit side by side, so a reader cannot tell the strength of "which room". Suggested shape: `confirmed` (file and EXIF), `observed` (what is visible, no room names), `interpreted` (room, direction, with a `confidence` and the evidence), `dimensionLinks`.
-2. Only 85 of 167 photos have EXIF. Of those, 84 have aperture and exposure; the 82 others (WhatsApp and phone exports) have none. The "date, device, aperture" half of the request cannot be met for them. A visible stamp or file name is not a capture time.
-3. "Area" and "object" exist only as free text. Add an `area` field from a fixed list (for example: front exterior, side drive, court, hall, kitchen, lobby, stair, master, dress, bath-front, bath-rear, bedroom 1/2/3, terrace 02, service terrace, rear, roof) so photos can be filtered and counted. This audit's per-photo notes give a suggested room and subject for each photo.
-4. `dimensionRefs` is a link, not a verdict. Add per link a verdict and the evidence ("supported by count", "contradicted: ratio 0.63 vs 0.84", "not measurable"). The per-photo notes in Appendix A are in that form.
-5. The "basis" vocabulary has only two values in use. Use at least: `owner tape`, `family-reported`, `plan printed`, `photo ratio`, `model estimate`.
-6. The per-group `values` mix the numbers the model uses with numbers still waiting for a measurement. Add a `status` (`unconfirmed`, `photo-consistent`, `photo-contradicted`, `measured`) per value.
-7. Many model numbers are not in any group, so no photo can check them (section 7). The file's own rule says to keep editable controls in one place.
 
-## 5. Where the model and the photos disagree
+- The repository problems from the earlier audit are fixed on `main`: `src/model/dimensions.js` is committed, the lightmap and geometry index are current, the photo reference has a test, photos carry an `area` field, GPS coordinates are no longer in the JSON, and groups name their reference photos or state an evidence limit. GPS is still inside the image files (F-30).
+- Most dimension changes suggested by the earlier photo audit were applied correctly (section 4). A few were not applied and four stay disputed.
+- Your latest review points are written up as proposed edits in section 2: the neighbour's wall and house are higher than our roofline and stand 0.25 m from our right side, the stone portal top is about 0.7 m too low, and the red tower is far too short. The edits were tried on a scratch copy of the repository and then discarded: with them applied, the export and the lightmap bake run and `node --test` passes 29 of 29 (the 28 existing tests plus one new test).
+- The front accent canopy stays as it is for now (your decision, 2 December). F-05 is kept below only as a record.
+- A second review pass (section 8) found no new floating parts, nothing outside the plot and nothing below ground, but it did find room sizes that differ from the printed drawing by up to 0.23 m (N-01), a few deep overlaps and a cutaway artefact (N-02, N-03), and ten code issues from the repository audit that are still present on `cd93117` with their fixes written out (C-01 to C-10).
 
-Ordered by how many independent photos support the finding. "B" is the batch of photos in Appendix A. None of these is a measurement; each needs a tape or a decision from the owner.
 
-1. **Dining glazed court opening** (`ground.js:62-64`, jambs at x 1.554, 2.034, 4.094, 4.534). Model light widths 0.45 / 2.06 / 0.45 m (shares 0.16:0.70:0.15). Four photos in two batches (B06, B08), including the hall photo that the realistic "hall" camera was fitted to, give shares near 0.21 : 0.59 : 0.20, a centre light of about 1.6–1.8 m and sides of about 0.6–0.7 m. No dimension group holds these numbers.
-2. **Bedroom 1 road-side window** (`bedroomSide` sill 0.75, head 2.35, `ground.js:14,17`). Three photos (B04 WA0075, B09 114635 and 114646) put the sill at about 0.30–0.36 of ceiling height and the head at about 0.90–0.92. That is roughly 0.95–1.0 m and 2.7–2.8 m. The window also touches the rear corner in the photos (gap about 0.05 m) where the model leaves 0.55 m. Same-room check: the window head should sit slightly above the court door head; the model puts it 0.19 m below.
-3. **Rear bathroom windows**, ground and first floor (`ground.js:18-19` and the first-floor equivalents: 0.75 × 0.75 m, 1.125 m apart, head 2.25 m, 0.43 m under the canopy). At least six photos in three batches (B04, B05, B09) show larger, closer windows: width about 0.9–1.0 m, height about 1.1–1.5 m, gap about 0.2–0.5 window widths, heads tucked under the canopy. The top row in the photos is a vent and a small casement over one undivided lower pane; the model has a mullion in both rows. No group.
-4. **Door side lights and rails.** Bedroom 1 court entry sidelight rail: model 0.528 m, photo about 0.8 m (B07). Right door ("Existing right sidelight") has no rail in the model; four batches show a rail at about 0.72–0.8 m and a side light of 0.75–0.88 m (model 0.70) next to a leaf of about equal width (B01, B06, B07, B08). The hall side light rail (0.745 m) matches.
-5. **Upper front right window size** (`frontBathroom`: glass 1.75 × 1.47 m in a red surround 2.09 m wide). Window rows, vent, divider and glass-under-canopy now match many photos. The overall size is not settled: B06 reads the glass at about 1.33 × 1.2 m (two same-plane ratios, box ratio 0.63); B09 reads about 62% of the box width and thicker cheeks (0.22 vs 0.10 of box width); B11 reads the box at 1.9–2.0 m wide and 1.96 m high against the model's 2.09 and 1.95, which agree. The surround trim looks thicker than the model's 0.20 m in three photos (B01, B07, B09). Owner to tape glass width and surround width.
-6. **Master front window widths** (`first.js:65-73`: group 1.13 m, pair 1.14 m, door 0.89 m; lower : casement : transom 0.40:1:0.38). B03 (WA0059, plus the plan strip and `Front from Road`) gives group 1.25, pier 0.25, pair 0.97 and lower:casement:transom about 0.56:1:0.50. B10 (three photos) and B07 find the same openings consistent. Unresolved; plan strip scale and an owner tape decide it. No group.
-7. **Court-side door heads and leaf heights.** Court side door: model leaf 2.10 m with a 0.25 m transom; B05 reads the leaf at about 1.85–1.9 m and B08 reads the transom block at 0.32 of leaf height against 0.13. Bedroom 1 court entry: transom block 0.35 of leaf height against 0.25 (B08). Hall entry 0.28 against 0.21 (B08). Bedroom 3: B02 reads a transom of 0.42–0.49 of leaf height against the model's 0.275, while B01, B10 and B11 find the leaf/opening ratio 0.73–0.77 against 0.785. Rear entry: transom about 0.31 inside and 0.20 outside against 0.19 (B03). Right door leaf/opening 0.75–0.78 against 0.83 (B06, B07). One owner measurement of the leaf height and the opening head in each of these doors settles all of them.
-8. **Upper courtyard windows** (`first.js:29-31`: large sill 0.8, small sill 1.4, head 2.65). Interior photos (B05 WA0098, B10 photo 4) put the small window sill at about 0.75–1.0 m; B07's exterior fit puts both sills about 0.8 m lower than the model; B05's exterior photos support the model. Unresolved. The value is not in any group.
-9. **Front boundary changes over time.** In the 10 and 23 September photos (B07) a low wall (about +0.5 m, about 0.4 of the utility pillar) carries a red post-and-rail fence. From 26 October the wall is level with the utility pillar within about 3% (B01, B09, B11). The model's wall (`frontHeight` 1.7 from y −0.5, top +1.2 m) matches the October–November state. The wall appears to have been built up between those dates, so the September photos show an earlier state and are not a defect in the model. The undated WhatsApp photos (B01 `WA0017`, `WA0018`) show the low state. The fence is not modelled in either state.
-10. **Gate.** Model: one 3.1 m leaf, 4 rails, 12 uprights, pillars 0.35 m above the side wall (`exterior.js:102-104`). Photos (B01, B06, B09, B11): two leaves, about 8–9 thin horizontals at about 0.13 m, 2–3 uprights per leaf, clear width about 2.4–2.5 m, pillars flush with the wall and stone-clad. The gate is an owner proposal; gate width and leaf height are not stored anywhere.
-11. **Side wall.** The model's four brick piers (z 3, 8, 13, 18, plus two at the gate) are absent in `IMG-20260226-WA0033` (B01). The exposed wall height looks about 0.9 m in two photos against 1.47 m in the model (B07, low confidence).
-12. **Front tower and roof guard** (`exterior.js:38-48`). The tower rises 0.94 m above the roof in the model. Three photos (B05) show about 1.4–2.0 guard heights above it (1.27 in the model). The roof guard has 3 rails in the model and 6 horizontals and 5 post groups in the photos. Neither is in a group.
-13. **Rear boundary rail** (`exterior.js:114-115`: 9 posts over x 0.42–9.66). Photos (B05, B06) show about 13–14 posts running past the spiral to the east end, with the model's rail ending 1.2–2.4 m short. The rail left of the spiral may belong to the neighbour.
-14. **Guards and posts.** Balcony, landing, Terrace 02 and fence posts are paired flat bars in the photos (about 9–10 positions on the balcony against 7 single posts at 0.64 m), the balcony fascia reads about 0.5 m deep against 0.22 m, and the Terrace 02 end posts are red (B01, B06, B09, B10, B11).
-15. **Unmodelled or different features** (each seen in at least one photo). Interior: wall niche with beam and raised plinth in Bedroom 3 and a 1.6 m open niche in Bedroom 1 where the model has a solid pier; a stair-landing window; hatch sill about 0.63 m against 0.84 m; a ceiling downstand beam on the Bedroom 1 partition; kitchen upper cabinets in `scene.js` that over-extend (six, where the photo ends about 1 m before the tap), no return worktop under the rear window, no heater, fan, backsplash or sanitary fittings anywhere; dress room floor is wood-look in the photos but outside the master floor deck (x ≤ 8.445); a second door in the dress/master wall. Exterior: meter niche in the utility pillar, stone ornament patch above the upper windows, drain strip beside the side wall, razor wire on the roof, small dark openings in the front tower, frosted glass (the model glass is clear), and a rear service side window with a different division (extra upright, no transom, about 0.9 window widths from the corner against 0.19 in the model).
-16. **Part-level logic problems of the kind you flagged** (parts that float, cross or hide each other):
-    - "Rear entry recess hood" (y 2.64–2.82, z from 18.48) reads from inside Bedroom 2 as a dark bar above the recess wall; the photo has none (B04).
-    - The Toilet 03 door opening (z 15.25–16.075) straddles the Bedroom 3 / servant-room wall at z 15.875 by about 0.2 m (B11).
-    - "Court inner walkway" starts at x 3.81, but the platform corner is at the door jamb near x 3.64 (B08).
-    - A 0.5 m wall return between the lounge window and the Bedroom 1 corner (z 9.875–10.375) that the photo does not show (B07).
-    - Full hall and window geometry was not scanned for new overlaps by this audit; the generic geometry test in the earlier review (section 8.1) still applies.
+## 2. Proposed edits (not applied)
 
-What agrees (keep): hall opening (seven or more photos, ratios within 2–10%: door share 0.26 against 0.265, crossbar 0.745), hall ceiling step at x 6.325, master side bay (2185cd2, five photos), balcony counts (7 posts, 6 rails), court window grids and sashes, upper courtyard window grids, 7 court pergola slats, 9 risers in the first stair run, lobby door order and heads, sink and drainer layout, Bedroom 3 opening layout, front bathroom window layout (rows, vent, divider, width shares within about 4%), toilet 1 door position, and the plan's printed spans (re-read from the drawing: all match).
 
-Recent commits: the areas changed by `567e5d5`, `2185cd2`, `fad5205` and `f6cb771` (hall opening, master bay and balcony dividers, front bathroom window, lobby jambs and leaves, kitchen sink, sashes) agree with the photos. Nearly all disagreements above sit in older geometry (`56ccb28` and earlier) that no recent commit touched, or in parts that no dimension group covers.
+Apply in this order: JSON (2.5), `exterior.js` (2.1, 2.3), `scene.js` (2.2), tests (2.6), then run the three commands in 2.7.
 
-## 6. Photo links and text to correct
 
-The per-photo notes in Appendix A give the exact suggested edit for each photo. Highest value first:
+### 2.1 P-01 and P-02: neighbour wall lower than our roof and clear of our right wall
 
-- Wrong statements: `IMG-20260226-WA0089` shows the villa's own front-right corner, not a neighbour. `IMG20261028130210` was taken looking toward the front gate, not at the rear wall, and shows no entrance. `IMG20261028125821`: "low sun" is wrong (12:58, high sun). `IMG20261103114234` and `IMG20261027175309`: the balcony projects, it is not recessed; "loose pavers" are bricks and slats. `IMG-20260226-WA0021`: no spiral stair is visible. `IMG-20260226-WA0055`: no basin edge. `IMG-20260226-WA0060`: the bay is a recess from inside.
-- Wrong dimension links: `bedroomSide` on the court-door photos (`IMG20260926121346`, `IMG20261014150105`, `IMG-20260226-WA0071`, `IMG20260714111133`) and on the toilet-door photo `WA0076`; `rearEntry` on `IMG20261028130210` and `WA0065`; `yard` on `IMG-20260226-WA0033` and `IMG20261103114247`; `court` where the photo shows the dining glazing or Bedroom 1 door; `roofParapet` on `WA0034`; `spiral` on `WA0021`.
-- Missing links: `rightDoor` on the hall photos that show it, `frontBathroom`, `balcony`, `hallOpening` on most front photos, `boundary` on side-flank photos.
-- Room identity firmed by evidence: aqua bath = Bedroom 2 bath; pink bath = Bedroom 1 bath; Toilet 03 = the bath beside the Bedroom 3 terrace door; `WA0038` is probably the first-floor Study; `Front from Road.jpg` is a pixel crop of `IMG20260910161540.jpg` at (0, 0) (mean difference 0.2/255).
-- Still unidentified (ask the owner): `WA0028` (blue and red walls), `WA0034` (terrace and window), `WA0021` (door and element behind), `WA0020` (fine slat screen, about 30 slats), `WA0056`/`WA0057` (recess and pilaster), `WA0064` (stair end-wall window), `WA0072`.
 
-## 7. Dimension groups
+Evidence. The "Neighbour boundary wall" is a blade 7.9 m high (profile height 8.4 from y −0.5) over z −0.15 to 16.45. Our roof parapet top is 7.32 m, our red tower top is 7.40 m and our roof slab is 6.46 m, so the wall stands higher than the whole building. In renders from the right-front it runs straight into the red tower strip. Our right side reaches x 11.825 (parapet and tower box) and the wall face is at x 12.07, a 0.25 m slit that reads as contact from every front angle. In the photos the boundary wall at the right of the facade reaches only about the balcony deck, and the neighbour house behind it is lower than our red window box (`IMG20261103114234`, `IMG20261108113120`, `IMG20261026170030`). The plot is 14.50 m wide (x −2.25 to 12.25), so the wall can stand on the plot line at x 12.25.
 
-Verdict per group, from the photos (none is measured):
 
-| Group | Photos support | Photos disagree or cannot test |
+Edit `src/model/exterior.js`, line 5, add the two new groups:
+
+
+```js
+  const { roofGuard, frontTower, rearRail, frontStone, neighbourWall } = RajSee.dimensions;
+```
+
+
+Edit `src/model/exterior.js`, replace the `neighbourProfile` block (lines 120 to 127). Heights are from y −0.5, so the tops are 1.8, 2.6, 6.0, 5.5, 5.1 and 3.5 m:
+
+
+```js
+  // The neighbour's wall stays on the plot line and below our roof. Heights are absolute; the boxes start at y = -0.5.
+  const neighbourProfile = [
+    [-4.98525, neighbourWall.frontTop + 0.5], [-1.1173, neighbourWall.sideTop + 0.5], [-0.15032, neighbourWall.flankTop + 0.5],
+    [16.44947, neighbourWall.flankTop], [17.96632, 5.6], [19.48316, 4], [21, 0]
+  ];
+  for (let i = 0; i < neighbourProfile.length - 1; i++) {
+    const [front, height] = neighbourProfile[i], [rear] = neighbourProfile[i + 1];
+    boundary.box("Neighbour boundary wall", "boundary", [neighbourWall.x, -0.5, front], [0.18, height, rear - front]);
+  }
+```
+
+
+### 2.2 P-03: the realistic scene's neighbour house must not be higher than our parapet
+
+
+Evidence. `src/advanced/scene.js` lines 67 to 69: "Neighbour volume" top is −0.48 + 7.73 = 7.25 m and "Neighbour roof coping" top is 7.37 m, above our parapet top (7.32 m). Replace those lines (the lintel is unchanged). New tops are 6.95 m and 7.07 m. The house face stays at x 12.32 and the coping at x 12.23, both at least 0.4 m from our right side (x 11.825):
+
+
+```js
+      // The next house stays below our parapet (7.32 m) and clear of our right wall.
+      part("Neighbour volume", "context-wall", [12.32,-0.48,1.75], [8.3,7.43,13.5]),
+      part("Neighbour front lintel", "cream", [12.3,5.4,1.45], [8.62,.29,.54]),
+      part("Neighbour roof coping", "cream", [12.23,6.93,1.59], [8.55,.14,13.82]),
+```
+
+
+### 2.3 P-04: stone portal top
+
+
+Evidence. The band is 0.85 m thick (5.95 to 6.80 m). The photos show a band about 1.3 to 1.7 m thick whose top stands above the roof parapet:
+- `Front from Road.jpg` (crop of `IMG20260910161540.jpg`): camera fitted with the lens data (5.59 mm, 24 mm equivalent) gives the top edge at 7.78 m at the band end and its inner edge at 5.96 m.
+- `IMG20261103114234.jpg`: a second fit gives 7.66 m and 5.91 m.
+- A reading against the roof guard base gave 7.2 m.
+- The model's facade camera (`scene.js`, fitted to the garden photo) renders the band top corner at 0.107 of the image height with the proposed 7.5 m; the photo shows 0.108 (the current 6.80 m renders it about 0.04 lower).
+- The inner edge (5.95 m) agreed with both fits and is kept.
+
+
+Edit `src/model/exterior.js`, lines 49 to 51, replace with:
+
+
+```js
+  facade.box("Front stone surround upright", "cream", [1.125, L.first, 0.66], [0.65, frontStone.bottom - L.first, 1.05 - 0.66]);
+  facade.box("Front stone surround top", "cream", [1.125, frontStone.bottom, 0.66], [7.375, frontStone.top - frontStone.bottom, 1.05 - 0.66]);
+  facade.box("Front stone roof return", "cream", [1.125, L.roof, 1.05], [7.375, frontStone.top - L.roof, 0.25]);
+```
+
+
+The first upright (line 48, ground to `L.first`) is unchanged.
+
+
+### 2.4 P-05: tower, roof guard and right door values
+
+
+Evidence.
+- Tower. The model rise is 0.94 m (top 7.40 m). In `IMG20261103114234` the tower top stands about 1.1 m above the stone top (about 9.2 m). A gridded comparison of the fitted facade camera's render against the photo shows the render tower about 1.4 m too low. An earlier reading against the roof guard gave only 1.4 to 1.7 m; that reading assumed the guard height.
+- Guard. In `IMG20260910161540` and `Front from Road` the guard reads 0.9 to 0.97 m against the right-door opening. The model has 0.74 m.
+- Right door. Both front photos give leaf/opening 0.75 to 0.78 where the model has 1.95/2.35 = 0.83. The transom reads about 0.55 m against 0.40 m.
+
+
+Values to change in `docs/photo-reference.json`, `dimensions`:
+
+
+| Group | Value | Now | New |
+|---|---|---|---|
+| `frontTower` | `rise` | 0.94 | 2.7 |
+| `roofGuard` | `height` | 0.74 | 0.9 |
+| `rightDoor` | `openingHeight` | 2.35 | 2.55 |
+
+
+Also change the two `definition` strings so the next reader sees why:
+- `frontTower.definition`: "Tower top above roof. Raised from 0.94 m to 2.7 m: in the photo taken from the front garden the tower top stands about 1.1 m above the stone portal top, and a camera fitted to that photo puts it near 9.2 m. Earlier readings against the roof guard gave a lower value. The small dark recesses are of unknown depth. Measure it from the roof."
+- `roofGuard.definition`: append " Height raised from 0.74 m to 0.9 m: against the 2.55 m right-door opening the guard reads 0.9 to 0.97 m in two front photos."
+
+
+No code changes are needed for these three; `exterior.js` and `ground.js` already read them. `ground.js:39` makes the right transom `openingHeight − leafHeight` = 0.6 m.
+
+
+### 2.5 JSON: two new groups and their photo links
+
+
+Add under `dimensions` in `docs/photo-reference.json`. The test "The photo reference covers…" requires every group to have `basis`, `definition`, numeric `values`, and either `referenceViews` or `evidenceLimit`; every reference view must be a site photo whose `dimensionRefs` includes the group.
+
+
+```json
+"frontStone": {
+  "basis": "photo estimate",
+  "definition": "Absolute heights of the cream stone portal's top band on the front face (ground = 0). The inner edge sits just above the first-floor door heads. Estimated from IMG20261103114234.jpg and Front from Road.jpg with a fitted camera; the two fits gave 7.2 to 7.8 m for the top edge. Needs a tape measure.",
+  "values": { "bottom": 5.95, "top": 7.5 },
+  "referenceViews": ["IMG20261103114234.jpg", "Front from Road.jpg", "IMG20260910161540.jpg"],
+  "evidenceLimit": "No tape measure. Two fitted cameras (IMG20261103114234 and Front from Road) put the band's inner edge at about 5.9 m, matching the model, and its top edge at 7.2 to 7.8 m. The model uses 7.5 m, above the 7.32 m roof parapet and below the tower. Measure the top edge from the roof."
+},
+"neighbourWall": {
+  "basis": "photo estimate",
+  "definition": "The neighbouring plot's wall along the right boundary. frontTop and sideTop are absolute heights of the low wall beside the street (ground = 0); flankTop is the neighbour's flank seen behind our roof. It must stay below our roof slab and tower. x is the face nearest our villa, on the plot line, which leaves a clear gap beside our right wall. Photos show the wall at about first-floor balcony height near the front.",
+  "values": { "x": 12.25, "frontTop": 1.8, "sideTop": 2.6, "flankTop": 6.0 },
+  "referenceViews": ["IMG20261103114234.jpg", "IMG20261108113120.jpg", "IMG20261026170030.jpg"],
+  "evidenceLimit": "Heights are read against the first-floor balcony and our red tower in three photos. The wall near the street reaches about the balcony deck. The neighbour's flank behind it is lower than our red box window top. Its exact top is unmeasured; it must stay below our roof."
+}
+```
+
+
+Add the group name to `dimensionRefs` of these photos (keep any refs already there):
+- `frontStone`: `IMG20261103114234.jpg`, `Front from Road.jpg`, `IMG20260910161540.jpg`, `IMG20260910161538.jpg`, `IMG20260910161543.jpg`, `IMG20261108120539.jpg`, `IMG20261108120618.jpg`
+- `neighbourWall`: `IMG20261103114234.jpg`, `IMG20261108113120.jpg`, `IMG20261108115332.jpg`, `IMG20261026170030.jpg`, `IMG20261103114247.jpg`
+- `frontTower`: `IMG-20260226-WA0089.jpg`, `Iphone Front.jpeg`, `Iphone Front left.jpeg`
+- `rightDoor`: `Photo Side entry.jpg`, `IMG20260714105951.jpg`
+
+
+Add `dimensionEvidence` text (a group must also be in that photo's `dimensionRefs`):
+- `IMG20261103114234.jpg`: `frontStone` "The portal's inner edge sits about 0.1 to 0.2 m above the balcony door heads. Its top band is about 1.7 m thick at the right end, far thicker than the 0.65 m pier."; `neighbourWall` "The grey boundary wall at right reaches about the balcony deck. The neighbour house behind it is lower than our red box window top."
+- `Front from Road.jpg`: `frontStone` "Top edge at the band end sits just below the roof guard top. A camera fitted to the right door and hall corners puts it at 7.2 to 7.8 m."
+- `IMG20260910161540.jpg`: `frontStone` "Full frame of Front from Road. Band thickness is about 1.7 m against a 2.35 m right-door opening."
+- `IMG20261108113120.jpg`: `neighbourWall` "Stepped plastered wall with the neighbour balustrade above it, well below our roof."
+- `IMG20261026170030.jpg`: `neighbourWall` "The neighbour structure at right is taller than the front wall and lower than our tower."
+
+
+`node tools/export-model.cjs` rewrites the JSON layout and `src/model/dimensions.js`; do not hand-edit `dimensions.js`.
+
+
+### 2.6 Tests
+
+
+In `tests/model.test.cjs`, in "The photographed lobby openings, rear recess and service return stay in place", replace the line that asserts the neighbour wall is higher than the parapets (`assert.ok(Math.max(...neighbour.map(p => end(p, 1))) > Math.max(...parapets.map(p => end(p, 1))));`) with:
+
+
+```js
+  // The neighbour's wall must not rise above our roof slab or tower, and must leave a gap beside our right wall.
+  assert.ok(Math.max(...neighbour.map(p => end(p, 1))) < levels.roof, "neighbour wall higher than our roof");
+  assert.ok(Math.max(...neighbour.map(p => end(p, 1))) < Math.max(...parapets.map(p => end(p, 1))));
+  const ours = parts.filter(p => p.level !== "boundary" && p.level !== "site" && p.p[0] < 12.07);
+  const gap = Math.min(...neighbour.map(p => p.p[0])) - Math.max(...ours.map(p => end(p, 0)));
+  assert.ok(gap >= 0.4, "neighbour wall is stuck to our right wall (gap " + gap.toFixed(2) + " m)");
+  const stone = parts.filter(p => p.name.startsWith("Front stone"));
+  assert.ok(Math.max(...stone.map(p => end(p, 1))) > Math.max(...parapets.map(p => end(p, 1))), "stone portal top must clear the roof parapet");
+```
+
+
+In `tests/realistic.test.cjs`, add before "Realistic cutaways use the planning solids and omit scenery":
+
+
+```js
+test("The neighbouring house never rises above our parapet and keeps a gap beside our right wall", () => {
+  const top = Math.max(...RajSee.model.parts.filter(p => p.name === "Roof parapet").map(p => p.p[1] + p.s[1]));
+  const next = parts.filter(p => /^Neighbour/.test(p.name));
+  assert.ok(next.length > 3);
+  for (const p of next) assert.ok(p.p[1] + p.s[1] < top, p.name + " is higher than our parapet");
+  const ours = Math.max(...RajSee.model.parts.filter(p => p.level !== "boundary" && p.level !== "site" && p.p[0] < 12.1).map(p => p.p[0] + p.s[0]));
+  for (const p of next) if (p.s[0] > 1) assert.ok(p.p[0] - ours >= 0.4, p.name + " is stuck to our right wall");
+});
+```
+
+
+### 2.7 Commands, in this order
+
+
+```sh
+node tools/export-model.cjs
+node tools/bake-light.cjs
+node --test
+```
+
+
+Expected: 951 parts, a new `rajsee-villa.glb`, a new `light-data.js`, and 29 of 29 tests passing.
+
+
+Expected values to read back afterwards: neighbour wall tops 1.8, 2.6, 6.0 (z −0.15 to 16.45), 5.5, 5.1, 3.5 m; wall face x 12.25, gap to our right side 0.425 m; "Front stone surround top" y 5.95 to 7.50; "Front tower red accent" top 9.16 m; "Existing right transom" height 0.60 m; "Neighbour roof coping" top 7.07 m.
+
+
+## 3. Related edits left undone because the photos disagree
+
+
+- F-05 front accent canopy and the right wall. The red surround's top slab ends at x 11.14 m and the red tower strip starts at 11.50 m, a 0.36 m gap in the model. From any camera on the front-left the slab's end overlaps the strip and looks joined, and the photos show the same overlap (the real slabs run into the strip). I could not tell which change you want. Options: (a) leave it, since it matches the photos; (b) shorten the surround so the slab ends 0.5 m or more before the strip (`first.js:187`, `trim`/`surroundWidth`); (c) move the strip (`exterior.js:52`). Tell me which and I will write the exact edit here.
+
+
+## 4. Check of the earlier photo findings
+
+
+Values read from `src/model/dimensions.js` and the built parts at `cd93117`.
+
+
+| Earlier finding | Status | What the model has now |
 |---|---|---|
-| levels | stacking | no tape for 3.3 / 6.46 |
-| hallOpening | confirmed, 7+ photos | none |
-| hallCeilings | step at x 6.325 seen, 5 photos | the 0.152 m step is not measurable |
-| masterBay | confirmed, 5 photos | projection and sill not measurable from inside |
-| frontBathroom | rows, vent, divider, width shares, head under canopy | overall glass size and trim (item 5) |
-| terrace02 | rail count, seat proportion, guard posts | seat depth, rail count in two photos |
-| lobby | door order and heads, stair opening ratio | none |
-| bedroomSide | window layout | sill, head, corner gap (item 2); linked to wrong photos |
-| stairs | first run 9 risers | total 17 not seen; flights unidentified |
-| spiral | form and position | 18 treads, 0.95 guard not countable |
-| roofHead | none | no photo linked |
-| landing | post and rail arrangement | curb 0.12 / 0.19 not separable (photos suggest 0.14–0.18) |
-| boundary | order, utility vs wall (Oct–Nov) | heights not measurable; gate, piers, rear rail (items 9–13) |
-| kitchen | sink and drainer layout, door group proportions | fittings missing |
-| serviceTerrace | parapet and drip hood present | not measurable |
-| yard | 3 steps, raised bed, curved edge | radius 1.12 not measurable |
-| rightDoor | order, leaf and side-light layout | side light width and rail, leaf/opening 0.75–0.78 vs 0.83 |
-| rearEntry | door, recess, hood, screen present | transom ratio, door position in pier (weak) |
-| court | grid, sashes, bed drop, door:window:gap | side door head, walkway, wall return |
-| roofParapet | not testable | no suitable photo |
-| balcony | 7 posts and 6 rails counts | post height 0.92 not measurable; posts paired |
-| bedroom3 | opening layout, three batches 0.73–0.77 vs 0.785 | transom ratio from one batch (item 7) |
-
-New groups worth adding so photos can check them (all currently literals in the model): `diningGlazing`, `rearBathroom` (per floor), `masterFront`, `courtEntry` (Bedroom 1 door, sidelight, rail), `courtSideDoor`, `upperCourtWindows`, `kitchenRear`, `servingHatch`, `rearServiceWindow`, `gate`, `utilityWall`, `neighbourWall` (profile 2.3 / 3.1 / 8.4), `frontTower`, `roofGuard`, `terrace02Pergola`, `interiorDoors` (2.16 m), `rearRail`.
-
-## 8. Needs an owner measurement
-
-Each of these removes a disputed or untested number: leaf height and opening head of the court side door, Bedroom 1 court entry, hall entry, right door, Bedroom 3 terrace door and rear entry; Bedroom 1 road-side window (sill, head, width, distance to the rear wall); rear bathroom windows (width, height, sill, spacing, per floor); dining glazing jamb positions; master front window widths; upper front right window glass and surround widths; puja and upper courtyard window sills and the first-floor level; gate width and leaf height; side wall exposed height; balcony fascia depth and post pitch; front tower height above the roof; landing curb; Terrace 02 seat depth; garden bed radius. Also: which rooms `WA0028`, `WA0056`, `WA0057`, `WA0034` show, and whether to keep GPS coordinates public.
-
-## 9. Suggested order
-
-1. Run `node tools/export-model.cjs` and `node tools/bake-light.cjs`, commit `dimensions.js`, the regenerated JSON and the new lightmap; confirm `node --test` passes 25 of 25. (Section 3.1, 3.2.)
-2. Decide about GPS (3.3) before more photos are added.
-3. Correct the text, links and room names in the mapping file (section 6, Appendix A).
-4. Add the mapping-file test (3.4) and the split fields (4).
-5. Collect the owner measurements (section 8), then add the new groups and move the disputed literals into them (section 7).
-6. Then change the model where a measurement confirms a photo (sections 5.1–5.4 and 5.12–5.13 first, since several independent photos agree).
-7. Update or remove the stale section 3 of the earlier review (3.5).
-
-## Appendix A. Per-photo notes
-
-Each batch is about 15 photos taken in capture order. Each note gives what the photo shows, which text fields need correcting, the verdict on each dimension link, the model comparison and the suggested edit. Verdicts: CONFIRMED means a count, order or ratio in the photo agrees with the model number; CONTRADICTED means it disagrees; NOT MEASURABLE means the photo cannot test the number. The batch headers preserve the agents' own counts. The four hall aliases are audited once, under their longer names.
-
-### Batch 01 (15 photos): 6 OK, 9 need edits, 2 dimension contradictions (both group "boundary": WA0017 front wall height, WA0033 brick piers). Renders (Tag p01): r1_street, r2_yard, r3_court, r4_bed3, r5_drive. No EXIF in any WA photo; guessed fov 1.2-1.45 rad vertical, layout and counts only.
-
-1. Gemini_Generated_Image_ou1xxyou1xxyou1x.png  AI render (design target, not site evidence). All text OK, no dim refs correct. Same massing as model; boundary is LOW with one stone pier, unlike model "Front compound wall" (top +1.2 m). none. high.
-2. IMG-20260226-WA0017  across front road. text OK. boundary CONTRADICTED: model "Front compound wall" x 3.15..12.25 is one uniform solid, frontHeight 1.7 from y -0.5 (top +1.2 m); in render r1 it hides the lower 60% of hall glazing and base of right door. In the photo the wall beyond the gate pier is lower than the door base, hall glass clear to its sill; fence of ~14 paired posts with 3 rails on the garden edge not modelled. balcony CONFIRMED by count (7 post positions, 6 rails, bottom gap = pitch) but posts are PAIRED bars 0.05-0.1 m apart vs single 0.04. Window box "Upper front right window" (first.js:158-191) CONFIRMED by count (left light 4 stacked panes, top larger 1.43x pitch vs model 1.6; right vent 4-5 louvres vs 5 above 1 light). Glass top within ~10 px of canopy soffit/wall junction: canopyGap 0.08 plausible and photo does NOT show glass above the canopy. Red trim looks thicker than model 0.20 m (left 0.23 of width vs 0.11; top 0.18 of height vs 0.14; low-medium). "Existing right sidelight" one plain pane; photo shows crossbar and lower pane at ~0.38 of leaf height. Razor wire not modelled. Edit dimensionRefs -> boundary, balcony, frontBathroom, rightDoor, hallOpening; limits: wall steps down beside the gate pier, separate paired-post fence, doubled bars. medium.
-3. WA0018  side drive toward house front. text OK. yard CONFIRMED (3 steps, quarter-circle bed); balcony CONFIRMED (6 rails, 7 front posts, 3-4 left return, short right return; doubled posts). r2 (eye -1.2,1.55,-4.2 target 5,2,0.2 fov 1.3) matches closely. Difference: right-hand front wall solid in model, low with a brown rail in photo. Bay and balcony changed in 2185cd2/f6cb771, agree. Edit dimensionRefs -> yard, balcony, boundary, masterBay, frontBathroom, hallOpening, rightDoor. high.
-4. WA0020  deep plastered reveal toward two-leaf dark timber slat screen (~15 slats per leaf, centre stile, 2 cross rails). visible/view PARTIAL ("looking up" not demonstrable). Nothing in model matches; not the court pergola (7 bars) or Terrace 02 pergola (8 bars) at 0.55-0.57 m pitch. Edit view + limits: do not link. medium.
-5. WA0021  dark door leaf with mesh-covered glazed insert; beyond railed banded element. visible WRONG ("spiral" not supported: parallel bands, no centre pole, ~6 bands vs 18 modelled treads). spiral NOT MEASURABLE; rearEntry only if rear screened door (model has bamboo slat screen, 11 slats, not mesh). Edit visible/view, dimensionRefs -> []. medium.
-6. WA0022  bathroom through teal doorway, window with wide lower pane and two small upper panes (one with fan). text OK. Model bathroom windows (first.js:22-23, ground.js:18-19) use casement() 2 columns x 2 equal rows; differs, room not identified. Edit limits. medium-low.
-7. WA0023  bathroom corner, window wide lower + small upper. OK. Same window note; model has no tiles, towel rail, wiring. none. medium.
-8. WA0025  room with orange-brown board-like floor, wall jog, panelled door ajar, peeling plaster. text OK. "master-floor" (2185cd2) covers only x 1.325..8.445, z 1.20..5.295; dressing area (x 8.5..11.75) outside it. none. low (identity).
-9. WA0026  yellow room, window wall 3 columns (2 sidelights, white panelled door) under transom row, narrow doorway in end wall. bedroom3 CONFIRMED (sidelights 0.88 and 0.97 + door 0.91; transom 3 panes; door/opening height 0.73 (495/675 px) vs 1.93/2.46 = 0.785). Agrees (r4). Far doorway = Toilet 03 door (x 4.875, z 15.25..16.075), 0.51 m pier as in photo. f6cb771 identical absolute numbers (2.46; crossbars 0.588/1.908/2.415). Door brown in model, white in photo. Optional limits edit. high.
-10. WA0027  plastered niche under beam soffit drop with raised rough-concrete plinth edged by metal strip; matt grey floor. visible PARTIAL ("floor and skirting meet its three sides" wrong). No niche/plinth modelled. Floor matt grey vs glossy cream in WA0026, so "Likely Bedroom 3" not supported by the floor. Edit visible + limits. medium.
-11. WA0028  small room blue left wall, red right wall, grey floor; door left (arched upper panel), 2-light sidelight with crossbar ~0.3 up, 2-pane transom, marble threshold. limits PARTIAL. Candidates "Bedroom 1 court entry" (door 0.96 + 0.7 sidelight, crossbar 0.528) or "Existing right door" (door 1.05 + 0.7), neither's walls fit. Hall Red.jpg red wall must not be assumed to be this room. Edit limits. low.
-12. WA0029  narrow enclosed flight, 4 risers below landing, window above landing, panelled door upper left. stairs NOT MEASURABLE. Model has no window at any stair landing (ground.js "Small room rear and inner stair enclosure", first.js "Upper stair enclosure by flight"). Flight unidentified. Edit limits. medium-low.
-13. WA0030  from side drive into courtyard. court CONFIRMED for arrangement (3 risers drive to walkway, step tops -0.27, -0.14, 0 in model; large window left, door right; rows ~0.38/1/0.68 vs 0.33/1/0.57). bedBase -0.37 and sill/head NOT MEASURABLE (tree). Bay lights staggered ~68/32, 30/70, 75/25 vs model 45/55, 18/54/28, 45/55 (oblique, low confidence). Upper small window (6.00..6.88, sill 4.70, 2x2, upper row shorter) matches; changed 2185cd2/fad5205. Edit dimensionRefs -> court, masterBay. medium-high.
-14. WA0033  along side drive toward road. boundary CONTRADICTED for piers: model has 4 brick piers at z 3, 8, 13, 18 plus 2 near gate, 1.86 tall vs 1.6 wall (0.26 proud); photo wall top is a smooth line over ~20 m with none. sideHeight NOT MEASURABLE. yard NOT SUPPORTED. Model has no drain strip, cabinets, meter hut. Edit dimensionRefs -> boundary; limits: plain wall, flat cap, no piers, drain strip. medium-high.
-15. WA0034  from window over mosaic-tiled terrace with L-jogged parapets, unfinished brick building. roofParapet NOT MEASURABLE and probably wrong group (lower terrace). Resembles service terrace rear (z 16.81/16.95) but no model window faces it at that height. Edit dimensionRefs -> []; limits: likely first-floor terrace, window and terrace unidentified. low.
-
-CROSS-PHOTO
-1. Front compound wall (boundary.frontHeight 1.7, x 3.15..12.25) too high and uniform: WA0017, WA0018 and the Gemini concept show a step down to a low wall with separate railing (~14 paired posts). Needs owner measurement of wall height, pier size, fence position.
-2. Side compound wall brick piers (z 3, 8, 13, 18, plus 2 at gate) not in WA0033. Delete or owner confirms.
-3. Model gate: 12 single uprights, 4 rails between two pillars; WA0017 shows red gate ~3 pairs of uprights, 5-6 rails, second small gate, stone block ~3.2 m wide vs 1.9 m (not measured exactly). Low priority.
-4. Balcony and fence posts are doubled bars (0.05-0.1 m apart); model single 0.04. Counts still match (7 and 6).
-5. WA0017 shows no glass above the canopy on the front-right window; canopyGap 0.08 consistent. Red trim looks thicker than 0.20 m.
-6. Strong confirmations: Bedroom 3 opening (WA0026) and court wall, steps, upper small window (WA0030) agree with post-f6cb771 model; WA0018 matches r2.
-7. Missing from model: stair-landing window (WA0029), wardrobe niche with raised plinth (WA0027), roof razor wire (WA0017/18), drain strip, bathroom window layout (WA0022/23).
-8. Unresolved owner questions: which room is WA0028; which terrace and window is WA0034; whether WA0021 shows the rear spiral; what WA0020 is.
-9. Link hygiene: add frontBathroom, masterBay, rightDoor, hallOpening to WA0017/18/30; drop yard from WA0033, spiral from WA0021, roofParapet from WA0034.
-
-### Batch 02 (15 photos): 6 OK, 9 need edits, 2 listed-dimension contradictions (bedroom3 in WA0044, WA0045) plus 3 unlinked model discrepancies (rear-bathroom window, study door assembly, Bedroom 3 to Toilet 03 door gap). Renders (Tag p02): stair47, bed3, bath43, terr37b, bed1, study38.
-
-Recent commits for these areas: numbers unchanged since 56ccb28; 2185cd2 and f6cb771 only moved literals into dimensions.js (17 and 9 risers, 2.46 and 1.93 m, parapet 0.97 m); fad5205 added jamb, lintel and door boxes to the three ground lobby openings. Bedroom 3 opening has no sashes (plain boxes).
-
-1. IMG-20260226-WA0035  stair foot looking up, 7 risers + landing, turn at top right. limits PARTIAL (turn visible, "inferred" too weak). stairs NOT MEASURABLE (7 of 9 first-run risers visible). Model stair villa.js mainStair x 8.48+i*0.23, landing 1.0x0.92 at x 10.55, agrees. Edit limits: "Seven risers of the first run and the turning landing are visible; next flight starts top right; lower steps hidden by camera." medium.
-2. WA0036  same flight; stairs NOT MEASURABLE; nosing overlap 0.06 m agrees in kind. none. medium.
-3. WA0037  through fly screen along service terrace. visible/limits PARTIAL (thin verticals not clearly "curved"; hood at left not mentioned). serviceTerrace NOT MEASURABLE (parapet-to-wall gap ratio ~0.36 vs 0.38-0.44); spiral NOT MEASURABLE. Render from study terrace door (10.15, 4.55, 13.75) looking +z reproduces frame: servant-room wall + "Upper rear window drip hood", "Service terrace rear parapet" z 16.81, spiral guard post. Agrees. Edit limits: taken through a screen from the study's terrace door looking rear. medium-high.
-4. WA0038  portrait wide, blue wall, door with sidelight + 3-pane transom, red far/right walls, open white leaf right. dimensionRefs empty is correct. Best fit: first-floor Study (3.115 sq) seen from door in x=8.5 partition looking +x; Bedroom 1 rejected (it has a far-wall window). Model has only plain 0.9x2.15 "Study door to service terrace", no sidelight/transom. visible PARTIAL. Edit limits: probably the Study; terrace door has sidelight and transom, model has door only; suggest new group. medium.
-5. WA0039  bathroom corner, basin shelf, hook. OK. Toilet 03 (z 14.955-17.125, 2.55x2.18) modelled with walls only: no basin/WC, plain tile. Gap not contradiction. none. medium.
-6. WA0040  tiled wall, WC cistern, heater, shower valve; shower is on right return wall. view PARTIAL. Edit view: Toilet 03 facing WC/heater wall, shower on right return wall; limits: Toilet 03 inferred from WA0045. medium.
-7. WA0041  looking up, heater, window with small casement upper left, exhaust fan upper right, one wide lower pane. "Upper rear bathroom light 2" casement() gives 2x2 equal lights 0.75x0.8 m; photo 3 lights (2 upper, 1 wide lower), lower pane taller. visible PARTIAL. Missing a window group for rear bathroom. Edit visible: add exhaust fan and single wide lower light. medium.
-8. WA0042  inside Toilet 03 along to window. OK. Far window close to right wall in photo; model window z 15.75-16.5 near centre (margins 0.8 and 0.63); camera obliquity not ruled out. none. low-medium.
-9. WA0043  through open door; far window small and centred in render vs photo window ~1.0 m wide, ~1.3 m tall, sill ~1.3 m vs model 0.75 wide, 0.8 tall, sill 1.5 (low confidence). Edit limits: Toilet 03 off Bedroom 3 (door beside terrace door in WA0045). low-medium.
-10. WA0044  timber-framed glazed wall: 2 casement leaves, 2 fixed lower panes, 3-light transom, arched panel door right, marble threshold step. bedroom3 CONTRADICTED: transom band ~0.42 of door leaf (470/1125 px) vs model (2.46-1.93)/1.93 = 0.275; lower pane/door 0.31-0.36 vs 0.305, casement/door 0.62 vs 0.68 (scale checks out). Either openingHeight or doorHeight wrong. Layout and counts agree (bed3.png). Mismatches: transom proportion, no sash profile/handles, glass runs to y=0 with no threshold. Edit visible: counts (2 leaves, 2 lower panes, 3 transom lights, threshold); limits: transom ~0.4 of leaf, model 0.275; measure leaf and head height. medium.
-11. WA0045  oblique, open bathroom door at far right. bedroom3 CONTRADICTED: transom 300/610 px ~0.49 vs 0.275. Gap between bathroom door and terrace door ~0.25 m vs 0.51 m in model (Toilet 03 door z 15.25-16.075; terrace door right edge 14.74), low confidence. Edit visible: add open bathroom door; limits: Bedroom 3 / Toilet 03 adjacency. medium.
-12. WA0046  doorway into yellow room, arched-top two-panel leaf open in far room, second door right, grey bare screed floor. No identification possible; panelled door not modelled. visible PARTIAL (floor not "pale"). low.
-13. WA0047  foot of enclosed stair, 9 risers counted to landing, closed arched-panel door at left, grey screed. stairs CONFIRMED for firstRunRisers=9; risers=17 not measurable. Missing link lobby. Kitchen door open in model, closed in photo (state, not error). Lobby door boxes from fad5205. Door order alone cannot fix storey (first-floor study door gap 0.25 vs ground 0.32). Edit dimensionRefs -> stairs, lobby. medium-high.
-14. WA0048  closed arched-panel door in lobby wall, stair treads at left. stairs NOT MEASURABLE (3 treads blur). view PARTIAL ("landing" unproven; screed fits ground lobby). Candidate small-room door z 7.56-8.43, gap to stair opening 0.80 m, closed in model (agrees). Edit view: Lobby (probably ground floor), panelled door with stair opening at its left; dimensionRefs add lobby. low-medium.
-15. WA0049  bathroom, wide brown tile band, shower, drain, ceiling step. limits PARTIAL (twin-basin claim not checkable; no twin basin in photo). Toilet 05 identity unproven. Edit limits: identity and twin-basin claim unverified. low-medium.
-
-CROSS-PHOTO
-1. Most important: bedroom3.openingHeight (2.46) vs doorHeight (1.93): transom band 0.42-0.49 of door leaf in WA0044/45 vs 0.275 in model. Owner tape needed for door-leaf and opening-head height.
-2. Toilet 03 can be named: plan order glazing, terrace door, Toilet 03 door matches WA0045. WA0039-43 are Toilet 03; update "provisional".
-3. Model has no sanitary fixtures. First-floor rear bathroom window (0.75x0.8, 2x2 lights) differs from photo (3 lights, bigger, exhaust fan). No dimension group; add one.
-4. WA0038 probably the Study, not Bedroom 1; model study terrace door lacks sidelight and transom. New dimension group warranted.
-5. WA0037 strongly matched by model; text only.
-6. 9 risers to the turn confirmed in WA0047; turn direction agrees; 17 total needs upper flight.
-7. Lobby doors flank the stair opening on both floors with similar 0.25-0.32 m gap; screed floor the only storey cue.
-8. No photo bears on the upper-front-right window vs red canopy.
-9. Most photos have no EXIF; vertical-pitch caveat applies to every ratio.
-
-### Batch 03 (15 photos): 5 OK, 10 need edits, 3 dimension contradictions. Renders (Tag p03): front, bath, stair2 (stair2 inconclusive, eye inside slab). Viewer shows model +x on screen left when facing -z.
-
-1. IMG-20260226-WA0050  bathroom looking up at window wall from tub side. visible PARTIAL (vent is a fan panel over the narrow side casement), limits PARTIAL. frontBathroom CONFIRMED for proportion only: overall w:h 820:720 = 1.14 vs model 1.75:1.47 = 1.19; broad part 0.70 of width (model 0.697); fan-panel base 0.635 of height (model 0.653); lower rails equal thirds (150/150/148 px). Metres NOT MEASURABLE. addFrontBathroomWindow (567e5d5, unchanged since). Model glass is clear, photo panes all frosted; model vent flat panel with 5 louvres vs round fan; model room has no fixtures. Photo head-to-ceiling gap ~0.15 of window height; model head 2.25 vs ceiling 3.0 = 0.75 m (0.51 of window height); pitch compresses, a flag only. Edit visible + limits. high layout, medium head gap.
-2. WA0051  high angle on whirlpool tub, frosted 3-band window upper left. visible/view PARTIAL ("inset side panel" is handled front panel and end shelf; camera on room side). No dims. Model has no tub. Edit view + visible. medium.
-3. WA0052  diagonal corner between heater wall and window wall. OK. frontBathroom CONFIRMED by count and order (4 bands, narrow casement with fan panel, narrow light on side nearest heater wall). Gap from narrow-light edge to heater-side corner ~170 px vs 235 px narrow part = 0.72; model gap 0.675 m (11.0 to 11.675) vs 0.53 narrow = 1.27: window sits closer to corner than modelled (low). none. medium.
-4. WA0053  near door facing heater wall, twin basins in granite shelf. OK. No dims. Doorway "Dressing bathroom partition" x 9.625 to 10.55 (0.925x2.15) cannot be checked. none. high.
-5. WA0054  from doorway, door leaf open at left, window wall ahead, tub right, nib at right. view PARTIAL. frontBathroom CONFIRMED layout; CONTRADICTED on window size against the room: window ~595 px vs ~910 px between visible corners = 0.65 vs model 1.75/3.1 = 0.565; tub-side gap ~135 px vs 400 px broad part -> ~0.41 m vs 0.675 modelled (left corner hidden by door leaf, low). Plan Toilet 05 is 3.0 m (9'10") x 3.115; model room 3.25 centre-to-centre. Exterior scale from Front from Road.jpg gives window ~1.7 m wide. Floor seam/step ahead of tub foot not modelled. Edit view + limits. medium-low gaps, high layout.
-6. WA0055  doorway view past open wood-grain door leaf. visible WRONG ("basin edge at left" not visible; it is the WC cistern behind the door leaf). frontBathroom CONFIRMED by count/order; window roughly centred (centres 725 vs 780 px); model door x 9.625-10.55 near room centre, consistent. Edit visible. high.
-7. WA0056  backlit door leaf, cream wall with socket, pilaster, reddish-brown laminate floor. OK. Floor colour matches finishes "master-floor" (#956c4e), applied only x 1.325-8.445, z 1.2-5.295 (villa.js:35); dress room would not get it. Model has no pilaster. Edit limits (blue-white glow is a daylight patch). low.
-8. WA0057  blurred shallow recess, projecting side walls, brown floor round three sides. OK. No recess or projecting walls in model dress/master. none. low.
-9. WA0059  master facing front wall, ~2 degrees roll. OK. balcony NOT MEASURABLE. CONTRADICTED on widths (same-plane ratios): left casement pair : door : right group = 490:490:610 px so right group = 1.25x the pair and door = the pair; model pair 1.14 (6.04-7.18), group 1.13 (4.65-5.78), door 0.89 giving 1.01 and 0.78. plan-first.png strip (scale from printed 6930) gives group ~1.25, pier ~0.25, pair ~0.97, door gap ~0.9-1.0 and agrees with the photo; Front from Road.jpg gives group:pair:door 150:110:120 px, same pattern. Vertical: lower light : casement : transom centrelines 347:623:310 px = 0.56:1:0.50 vs model 0.40:1:0.38 (0.53, 1.32, 0.50 m): casement row too tall, end lights too short by ~0.1-0.15 m. Door leaf height consistent (1.91 vs 1.92). Parts "Master front window group glazing", "Master balcony access glazing/door/transom" (first.js:64-76); central mullions replaced by "Master balcony casement divider" in 2185cd2; divider centring (5.215, 6.605) agrees. Photo shows a pale kerb along the deck front edge, model lacks it (low). Edit dimensionRefs -> balcony + new group masterFront (window group 1.25, pier 0.25, access pair 0.97, door 0.89, lower:casement:transom 0.56:1:0.50); visible add split transom. medium-high. NOTE: batch 10 photos 5/6/14 found the 2185cd2 master openings and dividers consistent (group/pair 2.0 vs 1.8); the two batches disagree on how well the master front widths match.
-10. WA0060  master entrance facing side wall, bay of 3 rows, each with fixed light and one inset sash. visible/view PARTIAL (bay is a recess from inside; wall faces side road). masterBay CONFIRMED (width 505/950 = 0.53 vs 2.275/4.1 = 0.555; left edge 0.46 vs 0.44; right 0.99 vs 0.99; head 0.65 vs 2.04/3.0 = 0.68; rows equal thirds 102/118/107 px; divisions top 0.45/0.55, middle 0.20/0.54/0.26, bottom 0.45/0.55 vs 0.45/0.55 and 0.18/0.54/0.28). "Master side corner light" 0.38x2.45: photo 0.074 of wall width vs model 0.093, maybe ~20% narrower (low). 2185cd2 rewrite and fad5205 inset sashes agree. Edit visible + view. high.
-11. WA0063  looking up 4 risers to a floor-level landing, doorway into yellow room ahead. OK. stairs NOT MEASURABLE (4 of 17; flight not identified). Model flights villa.js mainStair (f6cb771): 9 risers along x, landing 1.0x0.92 at x 10.55-11.55, then 8 risers toward -z, width 0.93, arriving z 7.41. none. medium.
-12. WA0064  down a straight flight to landing and end wall with small frosted wood-framed window. limits PARTIAL. stairs NOT MEASURABLE. Model stair end walls solid ("Study wall along stair", ground "Kitchen stair enclosure (approximate)"); plan shows no W there. Photo window ~0.54 of end wall width. Edit limits (identify flight/storey before modelling). low-medium.
-13. WA0065  inside blue room looking through window with deep plastered sill, single sash with insect mesh, fixed transom; rear spiral visible. visible/view/limits PARTIAL. rearEntry WRONG LINK (group covers only the recessed screened door; photo shows a window); spiral NOT MEASURABLE (5-6 partial treads) though pole and open tread-plus-rail agree. Matches "Rear service side window" (ground.js:48-51, x 8.37, z 17.32-18.3, sill 0.8, head 2.35; unchanged since 56ccb28), Bedroom 2 east wall window facing spiral (10.825, 17.875). Iphone Wide Back left.jpeg shows same window with transom (62/205 px ~0.30). Model has 3 uprights, bottom/top rails, clear glass; photo single sash, fixed transom, no centre upright. Edit dimensionRefs -> spiral + new window group (width 0.98, sill 0.8, head 2.35, transom ~0.30). medium-high.
-14. WA0066  blue-grey room facing recessed panelled door (arched upper panel) with bright transom and wall nib; window frame at right edge. limits PARTIAL (same room as WA0065). rearEntry CONTRADICTED on the transom, directionally: interior glass ~0.31 of leaf height; exterior 0.20 (55/270 px); model (2.4-2.02)/2.02 = 0.19; both photos tilt upward so true ratio is higher. leafWidth 0.89 NOT MEASURABLE. "Rear screened bedroom entrance door/transom" (ground.js:137-145, 56ccb28), "Rear entry recess wall" z 18.56. Edit limits. medium-low.
-15. WA0067  bathroom, light blue above tile, round basin on granite shelf, shower head/mixer over brown tile, heater. visible PARTIAL. Not the front upper bathroom (blue paint, single basin, shower); another toilet, not identifiable. Edit visible. medium.
-
-CROSS-PHOTO
-1. Front bathroom window layout verified by 5 interior photos + Front from Road.jpg: 4 equal bands, narrow light with fan panel above, equal-thirds rails, broad part 0.70; ratios within ~4%.
-2. Model glass clear; photo frosted on all bathroom lights. Vent is a round fan in grille, not louvre panel.
-3. Window-to-wall gaps ~0.4 m in photos vs 0.675 modelled; plan Toilet 05 is 3.0 x 3.115. Exterior scale: sill ~1.0, head ~2.6, window ~1.7 wide (weak). With small head-to-ceiling gap in WA0050/54/55, head may be 0.2-0.3 m higher than modelled 2.25 m. Bears on the canopy/glass issue. Owner to measure room clear width/height, sill and head.
-4. Master front: model openings use wrong width split (1.13/1.14 vs plan and photos 1.25/0.97) and vertical proportions off. Most significant model error in the batch; no group covers it.
-5. Master side bay (WA0060) agrees after 2185cd2/fad5205.
-6. Rear service window (ground.js:48-51): wrong division (extra upright, no transom), clear glass; rearEntry wrong link. WA0066 transom looks taller than model 0.38 m.
-7. Stair end-wall window (WA0064) not in model or plan; identify flight first.
-8. No fixtures modelled in any bathroom; photos 50-55, 67 are the evidence set.
-9. Floor seam ahead of tub foot (WA0054/55) not modelled. Dress floor colour only on master (villa.js:35).
-10. WA0056/57 show a recess and pilaster matching nothing; ask owner which room.
-11. Priority: (4), (3), (6), (7), then text.
-
-### Batch 04 (15 photos): 9 OK, 6 need edits, 2 linked-dimension contradictions (+4 unlinked geometry contradictions). EXIF null for all 15. Renders (Tag p04): kit, lobby, store, bed2, bed1. Looking +z puts +x on the RIGHT. H = ground ceiling 3.14 m (levels.first 3.3 minus 0.16 deck); WA0076 door head/wall height 0.657 implies H ~3.27, so H about right. No pixel-to-metre scaling; ceiling/floor lines read by eye (+-25-50 px).
-
-1. IMG-20260226-WA0068  bath door looking down ~2x2.5 m bath, aqua paint over grey-brown dado, far window (large lower pane, upper band with small vent pane and extractor fan), shower head, mixer, bib tap, drain, granite shelf right, WC, heater. text OK (omits shower end, heater). Aqua upper band places it in Bedroom 2 bath (door z 17.34-18.13 "Bedroom 2 bathroom wall"). No dim links; bath window hard-coded as "Rear bathroom light 1/2" (ground.js: 0.75 wide, sill 1.5, head 2.25). Same-plane ratios (floor y~1420, ceiling y~380): sill = 0.45H (1.43 vs 1.5 agrees); head incl. fan band = 0.93H (~2.9 vs 2.25); window width 0.49 of far wall vs 0.75/1.99 = 0.38: photo window ~1.0x1.5 m vs model 0.75x0.75: CONTRADICTED (medium-low). Model casement() mullions [0,.5,1], rails [1.5,1.85,2.25] (fad5205): 2x2, no fan. Edit view + visible; do not link bath window until measured. medium.
-2. WA0069  from front end of aqua room looking rear: bath doorway far left, recess with raised ledge, flush door with transom in projecting pier, timber window with spiral railing outside. text OK. rearEntry CONTRADICTED weakly: opening head:leaf 1.27 (crop transom 150-330, leaf 330-1000 px) vs 1.19 (2.4/2.02), ~9% taller transom (implied head ~2.55); door ~0 m to left return and ~0.35 m of wall to corner on right (243 px/m) vs model 0.18 left, 0.11 right (door x 7.3-8.19, pier 7.12-8.30). Missing links: "Rear service side window" (x=8.37, z 17.32-18.3, sill 0.8, head 2.35, 0.98 wide), Bedroom 2 bath door. (a) side window: model 2 tall columns (uprights z 17.3/17.77/18.28, rails only sill and head) vs photo one column with upper small light over lower sash; (b) distance far corner to window ~0.9 window-widths vs 0.19 in model (window ends z=18.3, pier face 18.485), CONTRADICTED medium; (c) NEW illogical part: "Rear entry recess hood" (y 2.64-2.82, z from 18.48) shows from inside as a dark bar above the recess wall (2.7 high) at render y~455-480; photo has no such bar. Edit dimensionRefs + new window group; limits. medium.
-3. WA0070  from Bedroom 2 lobby doorway toward rear. OK. rearEntry NOT MEASURABLE. Order agrees (lobby door x 4.86-5.71 in z=13.17 wall, rear door at east end, bath door far left). none. medium.
-4. WA0071  pink room facing court-side opening: arched two-panel leaf left, sidelight with tall hinged sash over low fixed pane right, two-pane transom, raised ledge under sidelight. text OK. bedroomSide WRONG LINK (that group is road-side window x=0.61 wall, sill 0.75, head 2.35; its definition says distinct from the courtyard door). Court entry hard-coded ground.js 66-71 (door 0.96x2.03, transom to 2.54, sidelight 0.70 with bars 0.528 and 2.008, z=10.375 wall) with no group. Photo: sidelight 3 bands, transom row 2 panes ratio 1.48 vs 0.96/0.70 = 1.37; lower fixed share 0.34 vs 0.26-0.29 (camera pitched down): CONFIRMED in count/order, proportions roughly. Model has no raised ledge (glass from y=0); leaf plain box. Edit dimensionRefs -> [] (new court-entry group once measured). high (link), medium (proportions).
-5. WA0072  basin alcove, granite counter spanning alcove, round basin, single-lever mixer, large-format cream tile on back wall only. visible PARTIAL (side walls plain plaster). No dims; no counter/fittings in model. Bath not identifiable. Edit visible. medium.
-6. WA0073  shower end, gold-beige veined tile, window large lower pane + upper band (small pane + fan). OK. Layout is mirror of WA0068; gold tile matches left strip in WA0074: pink bedroom's bath, not the aqua. Bath window same contradiction as WA0068; height not measurable. Edit view. medium-low (room identity).
-7. WA0074  behind open panelled door at bath entry, WC, heater, hand-spray, granite shelf, pink band. OK. "Likely pink bedroom's bath" confirmed by WA0076. Model toilet 1 x 2.025-4.75, z 14.875-16.86, interior ~2.55x1.85 matches printed toilet 2.55x1.84. Fittings not modelled. Edit limits. high.
-8. WA0075  pink room corner, window facing side road, lower two casements, upper two fixed with off-centre mullion, against right return wall. OK. bedroomSide CONTRADICTED (medium-low): wall height 975 px (floor 1080, ceiling 105), frame bottom 790, top 200: sill 0.30H, head 0.90H vs model 0.75/3.14 = 0.24H and 2.35/3.14 = 0.75H (at H=3.14 ~0.94 m and ~2.8 m); gap window to rear corner ~0.04 window-widths (15 px of 420) vs model 0.545 m / 1.375 = 0.4; upper mullion at 0.62 of width vs 0.5; width relative to far wall 0.37 vs 0.32 agrees. "Bedroom side window" x=0.61, z 12.875-14.25 (ground.js:14,17; casements fad5205). bed1.png shows clear gap and head well below ceiling, unlike photo. Edit limits. medium-low.
-9. WA0076  pink room facing bath wall, single tan-framed doorway centre-right, door leaf open inside, WC/heater/counter. limits PARTIAL. bedroomSide WRONG LINK (doorway is the bath door). Model "Ground toilet 1 partition" door x 3.0-3.875, 2.15 high CONFIRMED by ratios: door centre at 0.70 of room width (model 0.69); width 0.215 of room (model 0.875/4.0 = 0.22); head 0.657 of wall height (model 2.15/3.14 = 0.685). ground.js:41 unchanged. Edit dimensionRefs -> []; limits. medium-high.
-10. WA0079  kitchen from stair end toward rear. OK. kitchen CONFIRMED weakly: granite shelf top / door leaf height 0.418 vs 0.85/2.02 = 0.42 (glare +-0.02). Missing kitchen-rear group (door 0.92x2.02, lights 0.62 and 0.68 wide, sill 0.78, head 2.4); left light glass 200 px vs right 155 (right/left 0.78 vs model 1.10), head/leaf ~1.33 vs 1.19: contradicted, weak. kit.png (cam=kitchen fitted) agrees on sink at far end with drainer toward camera (2185cd2), run lengths, door, two lights; no tile backsplash/black strips, heater, extractor fan; 6 continuous upper cabinets vs photo gap under bridging box; transom band differs. Edit dimensionRefs + kitchenRear group; visible. medium.
-11. WA0080  kitchen facing red long wall, counter, uppers, stair-side end wall at right with high window and deep reveal. view PARTIAL (face-on to the run, end wall at right). kitchen NOT MEASURABLE. "Kitchen stair enclosure (approximate)" (z=10.375, ground.js:47) has no opening, so high window not modelled. Realistic-only upper cabinets (scene.js) start z=11.01, ~0.58 m from that wall; photo they stop ~0.05 m short. Edit view + visible. medium-low.
-12. WA0081  yellow lobby wall: hatch with dark granite sill (left), open panelled kitchen door hinged right, stair steps right. OK. lobby CONFIRMED for order (hatch, door, pier, stair); kitchenHead 2.14 NOT MEASURABLE here. Missing serving-hatch group (z 11.82-12.66, sill 0.84, head 2.03, slab y 0.80). Vertical scale from door casing (~353 px/m): hatch sill ~0.63 m (0.29 of door head; model 0.39), head ~1.97 (agrees 2.03), width ~0.65 vs 0.84 (foreshortened). Sill CONTRADICTED medium-low. Lobby wall, hatch, lintels, open kitchen leaf from fad5205; hinge side matches. Edit dimensionRefs -> lobby, kitchen, new serving-hatch group; limits. medium-low (hatch), high (order).
-13. WA0082  through doorway into narrow room: open cream leaf left, loose panelled leaf leaning at right, stacking chair in far-left corner, dark grey floor. visible PARTIAL (right-hand door is a loose leaf, also in WA0083), limits PARTIAL (small room confirmed by WA0083). lobby NOT MEASURABLE. Model small room x 8.375-10.36, z 7.17-9.14, door z 7.56-8.43; model has closed door leaf, no chair or loose leaf. Edit visible + limits. medium-high.
-14. WA0083  woman with phone and part of child at left, two open doorways (small room left, WC right), pier, stair alcove far left with grey panel and switch. OK. lobby CONFIRMED: both door casings top out at the same height (y 645) = wcHead = smallRoomHead 2.12; order stair alcove, small room, WC (model z 9.23-10.21, 7.56-8.43, 5.97-6.83); pier/door width 0.92 (model 0.73/0.87 = 0.84); alcove-to-door gap 0.96 of door width (model 0.92); stair opening/door height 1.37 (model 2.7/2.12 = 1.27). Doors modelled closed (code comment says November shows them closed). Edit visible (people not a scale). high.
-15. WA0084  looking down a narrow passage with sloping plaster soffit, thick tan frame left, white panelled leaf right. visible PARTIAL (frame on left, leaf on right). stairs NOT MEASURABLE. Supports store-under-second-flight topology (villa.js x 10.57-11.5, z 9.02 -> 7.4). store.png: model underside stepped (one box per tread) vs smooth slab in photo; model store floor tiled vs rough dark; model store door in guest WC wall (z=7.17, x 10.71-11.46, 1.91 high). Tan surface resembles WC dado (WA0083), photo possibly from inside the WC (medium-low). Edit visible + limits. low-medium.
-
-CROSS-PHOTO
-1. Wrong links: bedroomSide linked to WA0071 (court door) and WA0076 (toilet doorway); only WA0075 shows the road-side window.
-2. bedroomSide (WA0075) disagrees: higher (sill ~0.3H, head ~0.9H vs 0.24H, 0.75H) and against rear corner (~0.05 m vs 0.55 m). Owner tape: sill, head, window-to-rear-wall distance.
-3. Unlinked geometry photos disagree with: bath window (0.75x0.75 at 1.5-2.25 vs ~1.0x1.5 reaching ~2.9 with fan band), Bedroom 2 rear service side window (columns vs stacked lights, ~0.9 vs 0.19 window-widths from corner), kitchen rear lights and transom band, serving-hatch sill (0.84 vs ~0.63).
-4. Groups to add: Bedroom 1 court entry, rear service side window, kitchen rear door/lights/transom, serving hatch, bathroom lights, Bedroom 2 lobby and bath doors, toilet 1 door.
-5. rearEntry (WA0069): head/leaf 1.27 vs 1.19 and door ~0.35 m from right corner vs 0.11 modelled; weak evidence, owner tape better than editing.
-6. Room identity: aqua = Bedroom 2 bath (WA0068); pink = Bedroom 1 bath (WA0073, 0074, 0076 confirmed); WA0072 unknown; WA0082/83/84 one small-room/WC/store set.
-7. Confirmed fits: lobby wall order and proportions (WA0081, 0083), kitchen sink/drainer layout from 2185cd2 (WA0079), toilet 1 door (WA0076), Bedroom 1 court-entry panel arrangement (WA0071).
-8. New illogical part: "Rear entry recess hood" shows as a dark bar above the rear door wall from inside Bedroom 2 (bed2.png). Realistic upper cabinets start 0.58 m from kitchen end wall where photo ~0.05 m. No heater, fan, backsplash or sanitary fittings in the model.
-9. None of these photos bear on the front-right window vs canopy.
-
-### Batch 05 (15 photos): 6 OK, 9 need edits, 5 dimension contradictions. Renders (Tag p05): kitchen_sink, front, lobby, frontleft usable; side/service/rearright viewed; bedside unusable. Portrait fov guessed 1.2-1.25 rad. Handedness: facing +z, +x on the right; facing +x, right = -z.
-
-1. IMG-20260226-WA0085  doorway looking along narrow tiled bathroom; ceiling drops to a lower soffit with open dark access hatch at far end. visible/view PARTIAL; fits Toilet 06 (printed 3.0x1.635); plan "SLAB ABOVE" box at far end matches the lowered soffit and hatch. lobby NOT MEASURABLE. Model Toilet 06 z=5.5 to 7.17, x 8.375-11.75 (~3.4x1.67 incl. walls) vs printed 3.0x1.635; model flat ceiling 3.14, no fixtures, no lowered slab. No conflict. Edit view + visible. medium.
-2. WA0088  street-level view, "I love Sushant City Ajmer" hoarding, unfinished red-brick building with bamboo scaffold, plot gate with red horizontal bars and ochre pillar. visible PARTIAL (omits hoarding, building, gate). Not the villa's gate (villa gate has vertical bars). Context only. Edit visible. medium.
-3. WA0089  street beside dark SUV; left building is the villa's OWN front-right corner (not a neighbour): "Upper front right window" with vent, red surround, "Front tower red accent", "Front roof guard". visible WRONG, view/limits PARTIAL. Window head directly under canopy, matching canopyGap 0.08; C open on tower side as modelled. (1) "Front tower above roof" model 0.94 m (top 7.40); photo tower 340 px above roof line vs guard 150 px = ~2.3 guard heights (~2.0 allowing nearness) vs model 1.27: ~0.6-0.9 m too low; same in Iphone Front and Front left (~1.4-1.7 m above roof slab). (2) "Front roof guard rail" model 3 rails; photo 6 horizontals (top + 5 thin) and 5 post groups. Edit visible; add frontBathroom. medium-high identity, medium tower.
-4. WA0090  kitchen corner: black granite counter, steel bowl + drainer right, red wall, heater, window left (large lower pane, upper band with fan), slab turns under it as a sill. OK. kitchen NOT MEASURABLE; layout CONFIRMED (drainer on entrance side of bowl; model drainer z 14.06-14.55, bowl 14.55-14.94, 2185cd2). Model: sink east wall x 11.13-11.65, tap z 14.69. Disagrees: (a) scene.js "Kitchen upper cabinet" x6 (x 11.37, z 11.01-15.07, y 1.54-2.15) sit over sink and heater; photo shows bare wall and cabinet end ~1.0 m toward front from the tap (z ~13.7), so cupboards i=4, i=5 (z 13.73-15.07) are extra; (b) model worktops stop z=15.27, photo slab turns under rear window to the sill; "Kitchen rear light right" sill 0.78 vs worktop 0.85; (c) no fan/heater. Edit visible + limits. medium.
-5. WA0092  lounge facing lobby wall, stair niche, kitchen doorway left, brown door open right. OK. stairs CONFIRMED (9 risers counted incl. wide first riser at opening, then landing and turn = firstRunRisers 9; 17 total not measurable); lobby CONFIRMED (gap stair-to-right-door : stair-to-kitchen-door 305:125 = 2.4 vs (9.23-8.43):(10.53-10.21) = 0.80:0.32 = 2.5; stair head : door head ~1.3 vs 2.7:2.12-2.14 = 1.26). lobby.png agrees. Changed by fad5205 (door frames, stair head 2.7) and f6cb771. Model "Small room lobby door" closed at x 8.355, photo open and leaning (model comment says November closed). Metal box on stair's left wall not modelled. Edit limits. high.
-6. WA0096  from side road facing +x low tilt up. visible/view/limits PARTIAL (the "pier" is the rear vent stack, "Rear vent shaft face" x 1.42-1.56 with recesses y 2.3-2.86 and 6.11-6.71; the two "bathroom lights" are one ground + one first-floor window stacked; box above Bedroom 1 window = "Bedroom 1 road-side overhang" + "Terrace 02 road parapet"). bedroomSide CONFIRMED (2x2, mullions [0,.5,1], window/recess width 0.47 vs 1.375/2.975 = 0.46; upper-row 0.34 vs 0.25 ambiguous keystone); terrace02 NOT MEASURABLE. Lower-left window sill ~1.5, head ~2.65 touching canopy underside (scaled by canopy underside 2.68; sill 1.53 supports scale). Model "Rear bathroom light" sill 1.5, head 2.25 (0.75 high), canopy gap 0.43. CONTRADICTED: window ~1.1 m tall. Not touched by the 4 listed commits. Edit visible/view; dimensionRefs keep bedroomSide, drop terrace02. medium.
-7. WA0098  first-floor landing facing recessed wall (Puja alcove): 2x2 window, lower-left light with handle, wires, guard with maroon posts and thin rails over pale curb. visible PARTIAL. court NOT MEASURABLE; landing CONFIRMED qualitatively (5-6 thin rails vs model 6 at 0.15). Window grid matches "Upper courtyard small window": columns 0.65:0.35 vs 0.64:0.36, rows 0.39:0.61 vs 0.36:0.64, operable [[0,0]]. Sill CONTRADICTED: photo ~0.75-0.95 m, head ~2.45-2.57 from recess floor (floor y 1235, ceiling y 190 at 3.0 m, keystone) vs model 1.4/2.65. Exterior photos (Side, Side Porch) support the model: small sill 0.6-0.65 above large sill; unresolved; owner measurement. (Batches 10 and 07 independently support a lower sill.) Edit visible; add puja window group. low-medium.
-8. Iphone Back far.jpeg  outside rear boundary over rubble. OK. spiral NOT MEASURABLE; rearEntry CONFIRMED qualitatively; boundary NOT MEASURABLE. Photo 4 rail posts left of spiral pole, ~8 right; model "Rear boundary rail" ends x 9.66, 1.2 m short of spiral centre (10.825), 9 posts at 1.15 spacing; left rail might be neighbour's (low). none. low-medium.
-9. Iphone Back left.jpeg  rear service bay facing -z: spiral, door with sidelight each side and transom (kitchen door group), parapet, side-wall window, screened door far right. OK. spiral NOT MEASURABLE (>=14 treads, 18 not contradicted); serviceTerrace NOT MEASURABLE; kitchen door group proportions 70:90:65 px = .31:.40:.29 vs model .28:.41:.31 CONFIRMED. "Kitchen rear light left/right" and "Kitchen door toward service bay" at z=15.375 agree. Spiral (centre 10.825, tread reach 11.65, wall 11.75) agrees. Tap, tank, bamboo not modelled. Edit dimensionRefs add kitchen rear door group. medium.
-10. Iphone Front left.jpeg  front-left corner low oblique over boundary wall. OK. masterBay CONFIRMED (3 rows 2/3/2, inset middle sash vs [0,.45,1], [0,.18,.72,1], [0,.45,1]); balcony CONFIRMED (7 posts, 6 rails); frontBathroom CONFIRMED qualitatively. frontleft.png matches. 2185cd2/567e5d5 agree. Front tower top ~1.4-1.7 m above roof slab vs 0.94. Brick pier stubs on boundary wall ~0.26 above wall, irregular spacing (agree with model height). none. high bay/balcony, medium tower.
-11. Iphone Front.jpeg  front road facing facade. OK. frontBathroom CONFIRMED (broad light 0.74 of window width vs divider 1.22/1.75 = 0.70; vent over narrow light; canopy touches head); boundary order CONFIRMED (heights NOT MEASURABLE); balcony CONFIRMED (7 posts, 6 rails). Roof guard 6 horizontals vs 3; tower too low. Gate top ~0.8 of utility wall height (170:215 px) vs model 0.98 (low; gate moved later). No glass-over-canopy instance. Sidelight:door width ~1.0 photo vs 1.28 model (6.04-7.15 vs 7.18-8.07), low-medium. Edit dimensionRefs add roofGuard, frontTower. medium.
-12. Iphone Side Porch.jpeg  side porch looking +x into court. OK. court CONFIRMED (lower window columns 90/180/90 = 25/50/25%; bands .29/.49/.19 vs .30/.53/.17; door:window width 0.43 vs 0.925/2.2 = 0.42; door-window gap 0.78 vs 0.75; upper window rows .29/.45/.23 vs .30/.48/.22; puja:large 0.43 vs 0.41; heads aligned). (1) CONTRADICTED: "Ground courtyard side door" leaf 2.10 with 0.25 transom; photo leaf 308 of 395 px = ~1.85-1.9 m with taller transom ~0.5 m; model other leaves 1.92-2.03 (master balcony 1.92, rear entry 2.02), so 2.10 is the outlier. (2) 7 pergola slats agree. 2185cd2/fad5205 sashes agree. Edit dimensionRefs -> court + new courtDoor {leaf ~1.9, head 2.35-2.45}. medium-high.
-13. Iphone Side.jpeg  side road through branches and fence at court elevation. OK. masterBay CONFIRMED; terrace02 NOT MEASURABLE; court CONFIRMED (upper 3x3 rows .23/.48/.30 vs .22/.48/.30; puja:large width 0.425 vs 0.414; height 0.66 vs 0.68; 7 slats; small pergola ~7-8 slats vs 8). side.png agrees strongly. none. high.
-14. Iphone Wide Back Right.jpeg  rear-left corner: tall rear bathroom block with two pairs of windows under red canopies, vent stack at right, court pergola, Terrace 02, Bedroom 1 window under overhang. OK. bedroomSide CONFIRMED by count; terrace02 NOT MEASURABLE. Agree: vent stack placement and recesses (y 2.3-2.86, 6.11-6.71), canopies stacked at 3.30 m spacing, stack nearly touching last light (gap 0.12). CONTRADICTED: two lights per floor: model "Rear bathroom light 1/2" 0.75 wide, 0.75 high, 1.125 apart (gap 1.5 widths); photo width ~0.94, gap ~0.47 (0.5 widths), height ~1.35 m (scaled by 3.3 m storey spacing between window heads, 487 px); corner-to-window distance 30% of face vs model 17%. Photo lights have smaller top row (louvre + casement ~0.4) over one undivided large pane; model mullion in both rows. Canopy overhang beyond lights ~0.3 each side agrees. Edit dimensionRefs add rearBathroom; flag for owner. medium-high.
-15. Iphone Wide Back left.jpeg  rear service bay wide view facing -z. OK. rearEntry CONFIRMED qualitatively (transom share 0.19 vs 0.16; recess, hood, bamboo screen); spiral/kitchen NOT MEASURABLE. Model "Rear entry recess hood" (y 2.64-2.82, z 18.48-19.12), "Rear bamboo screen slat" x11, "Rear screened bedroom entrance door" 0.89x2.02 agree; door-group proportions agree; "Rear service side window" x=8.33, sill 0.8, head 2.35 present. none. medium.
-
-CROSS-PHOTO
-1. Rear bathroom lights (photos 6, 14): model 0.75x0.75 at 1.125 apart; photos bigger, closer (width ~0.9, gap ~0.45, height 1.1-1.4, head touching canopy). No group. Most important.
-2. Front tower (photos 3, 10, 11): model tops out 7.40 (0.94 above roof); photos ~1.4-2.0 guard heights vs 1.27. Roof guard 3 rails in model vs 6. Add groups frontTower, roofGuard.
-3. WA0089 shows the villa's own front-right corner; link frontBathroom.
-4. Courtyard side door leaf 2.10 vs ~1.85-1.9 in photo 12; other leaves 1.92-2.03.
-5. Puja window sill: interior photo 0.75-0.95 vs model 1.4; exterior photos support model; unresolved; owner measurement.
-6. scene.js upper cupboards over-extend: photo ends ~1 m before the tap (z ~13.7); east-wall cupboards i=4, i=5 overlay heater wall; model lacks return worktop under rear window and exhaust fan.
-7. Strong confirmations: balcony 7 posts/6 rails; master bay 3 rows (2/3/2, inset middle sash); court window grids and ratios; stair first run 9 risers; kitchen rear door group proportions; 7 pergola slats; sink and drainer layout (2185cd2).
-8. Recent commits (lobby doors fad5205, kitchen sink 2185cd2, master bay/front accent 2185cd2/567e5d5) agree with photos; no contradiction in areas changed by f6cb771; the new defects are in areas those commits did not touch.
-9. New groups proposed: rearBathroom, frontTower, roofGuard, puja, courtDoor, kitchenRearDoor.
-10. No new instance of glass-over-canopy in photos 3, 10, 11.
-11. Not verified: spiral rotation sense; rail on neighbour side in photo 8.
-
-### Batch 06 (15 photos): 2 OK, 13 need edits, 7 dimension contradictions (5 medium confidence, 2 low). Renders (Tag p06): garden, street, court, back, side, dininggl. Handedness: looking +z right = +x; looking +x front is on the right; looking -z the gate (west) is on the right.
-
-1. Iphone Wide Back.jpeg  rear of house from outside rear boundary looking -z. visible PARTIAL (omits gate opening with brick pillars, barbed-wire neighbour wall, red rail on wall). rearEntry NOT MEASURABLE; spiral CONFIRMED weakly (~8 treads visible; half of 18 is 9); boundary CONTRADICTED (rear rail extent): "Rear boundary rail post/rail" (x 0.42-9.66, 9 posts at 1.15 spacing, 3 rails, 56ccb28) vs photo ~13-14 posts, 3 rails; ~8 red posts east of the door and ~4-5 thin posts west, ending ~1.5-2 m short of gate pillar; model 2 posts east (x 7.3-8.2) and 6 west ending at pillar; model rail stops 2.4 m before the east end of wall (12.07) but photo rail passes the spiral to the east end. Neighbour wall top is one smooth diagonal in photo; model has 3 steps (7.35/5.6/4.0 m). Edit visible; model: rail ~x 2.4-11.9, ~0.9 m spacing, or measure. medium (landmark based).
-2. Iphone Wide Front Close.jpeg  front elevation from west end of front garden, low. visible/view PARTIAL (balcony slab projects in front of first-floor glazing; camera on side drive x ~-0.15, left of pier). frontBathroom CONTRADICTED; balcony PARTIAL; hallOpening CONFIRMED (order sidelight, central pane, door, transom). Window box: "Upper front right window frame/glass" (x 9.25-11.0, 1.75 wide, y 4.08-5.55, 1.47 tall) in "Upper front accent canopy/sill/frame left" box (x 9.05-11.14, 2.09 wide, y 3.88-5.83); window fills only ~50% of box opening in this view. Balcony posts: model 7 single at 0.64; photo ~9 positions mostly doubled, ~6 thin rails (model 6). Hall sidelight (567e5d5) agrees. Edit visible; add rightDoor; new master front group. medium.
-3. Iphone Wide Front.jpeg  street view from the west, frontal. visible PARTIAL. boundary CONTRADICTED on the gate (group holds heights only); yard NOT MEASURABLE. Missing frontBathroom, rightDoor, balcony, hallOpening, gate width/pattern. "Front gate horizontal rail/upright" (4 rails, 12 uprights, x -2.05..1.05, one leaf) vs photo each of two leaves ~9 thin horizontals, 2-3 uprights, centre split post; gate width vs stone panel 635:485 = 1.31 vs model 3.0:1.9 = 1.58 (camera on gate side inflates near side; true ratio smaller; panel 1.9 m implies gate ~2.4-2.5 m, medium-low). Leaf height/panel height 0.76 vs model 0.89. Window box: window 180 px wide inside 287 px box = 0.63 of width; box 287x255 px (1.13 wide:tall) agrees with model box 2.09x1.95; window 180x160 px vs model 1.75x1.47; bay wall (x 8.5-11.75, 3.25 m) spans ~440 px = ~135 px/m so window ~1.33 W x 1.2 H vs model 1.75 x 1.47: ~0.4 m too wide, ~0.25 m too tall (medium). Gap window head to canopy underside ~0.15-0.25 m in photo vs model 0.08; glass does not rise above canopy in model but tighter than photo. 4 stacked panes with taller top agree. Edit dimensionRefs add frontBathroom, rightDoor, hallOpening, balcony; visible. medium (window), medium-low (gate width).
-4. Iphone Wide Side Porch.jpeg  portrait from side-road end looking +x into court. OK (7 slats counted). court CONFIRMED (ground window:door:gap = 215:90:65 px -> door/window 0.42 and gap/window 0.30 vs model 0.925:2.2:0.75 -> 0.42 and 0.34; window head level with door transom head, model 2.45 vs 2.35); terrace02 PARTIAL (7 guard posts match 7; rails thinner and denser, ~7-9 vs 5 at 0.19, low). Missing group for upper court windows. "Court pergola slat" (7, 0.57 pitch) agrees. Upper windows: small:large width 66/150 = 0.44 vs 0.88/2.125 = 0.41; gap 0.35 vs 0.41; heights 98/146 = 0.67 vs 1.25/1.85 = 0.68. Upper windows (sill 4.1/4.7, head 5.95) have no group. From 56ccb28 except "Terrace 02 guard" (d2b700a). Edit dimensionRefs add courtUpper. high.
-5. Iphone Wide Side.jpeg  side-road elevation from outside boundary. visible PARTIAL. masterBay PARTIAL (3 rows match; sizes not measurable); terrace02 CONFIRMED qualitatively; court CONFIRMED (66/150). "Master side red window sill/canopy/return" (0.64-1.175, y 3.33-5.73) agrees; model ribbon window 3 rows of 0.485 m vs photo 3 rows of unequal height (note: batches 03/10 found equal thirds from inside). "Master bay lower apron" (2185cd2) consistent. Edit visible + dimensionRefs add upper-court group. medium.
-6. Original.jpg  drawing sheet "SITE PLAN SHOWING EXISTING VILLA NO. A-0060". OK. plan CONFIRMED: re-read printed spans (kitchen 3115/5000, master 6930/4050, dress 3115/2020, puja 1510/1865, court 3430/4695, drawing 5220/5250, dining 4940/4050, bedroom 3 3500/4430, service terrace 2400/3250, machine room 3200/1600) all match plan.printedSpans. Outline conflict real: ground outline ~702x1043 px (0.67) vs 14.50/29.00 = 0.50; first and roof outlines ~632x1008 (0.63) so sheets not at one scale. North arrow points plan-left (matches north = -x). Roads 12 m (top), 24 m (bottom), 18 m (left); neighbour "VILLA NO. A-0061"; date text 27.07.2026 SK. Edit limits. high.
-7. image_363e6114.jpg  AI-style renovation render at dusk. visible WRONG ("pale facade": dark taupe/charcoal; omits stone wall, name plate "Villa 21", two men, lamp, overlay text "2026.10.26. | 17:35" and "Ajmer"). Refs empty correct. Overlay is drawn text, not capture data. Edit visible. high.
-8. IMG20260714105913  close frontal through hall glazing. OK. hallOpening CONFIRMED (sidelight 2 equal sashes 215/200 px vs 0.51:0.56; lower fixed pane begins 0.38 of height vs 0.35; undivided centre; sidelight:central 600:920 = 0.65 vs 0.55 within ~10%; central h/w 1.15 vs 1.09). "Entrance sidelight crossbar/divider" (567e5d5), "Existing front glazing/transom/upright/rail" agree. none. high.
-9. IMG20260714105951  portrait close-up of smaller front entrance. visible/view PARTIAL (side light not narrow, about as wide as leaf). rightDoor CONTRADICTED: model sidelight 0.70 + leaf 1.05 = 1.75 (0.40:0.60); photo mullion centre ~middle (585:585 px); Wide Front 94:123 = 0.76 closer to model but wider than 0.67; implied sidelight 0.75-0.88 m. Transom >=360 px vs leaf 1360 px >=0.26 -> >=0.5 m vs model 2.35-1.95 = 0.40 (cropped; low-medium). "Existing right door" (x 10-11.05), "Existing right sidelight" (9.3-10.0), "Existing right transom" (single 1.75 pane), "Right opening frame" (mullion 9.9825); unchanged since 56ccb28. Photo's lower sidelight rail at ~0.37 of leaf height (~0.72 m) not in model. Edit visible; model split ~0.8/0.95 + transom mullion + rail at ~0.72. medium.
-10. IMG20260714110041  from dining end looking +z through glazed court opening. visible PARTIAL ("opposite door" not verifiable, reflections). court CONFIRMED on adjacency; new group needed for dining glazed court opening CONTRADICTED: model mullions x 2.034/4.094/4.534 give lights 0.45/2.06/0.45 m (0.22:1:0.22); photo 460:1040:390 px (0.44:1:0.375), mean of sides 0.41; if opening 2.98 m wide, centre ~1.6 m and each sidelight ~0.7 m. "Dining glazed court opening" (x 1.58-4.56, 56ccb28). Crossbar 2.078 across all three as photo. Model has no hinged sash on near-side light (photo has one with insect screen). Edit dimensionRefs add dining group; visible. medium.
-11. IMG20260714110134  from lounge looking west through large court window. OK. court CONFIRMED: 3 columns, lower fixed row, upper row with sash each side; mullions [0,.25,.75,1], sashes [[0,1],[2,1]]; lower:middle ~0.56 vs 0.69/1.21 = 0.57; sill just above floor (0.15); columns 495 vs 1000 = ~0.5. Perpendicular wall order door (x 4.6-3.64), glazing (3.64-2.94), solid wall agrees. none. high.
-12. IMG20260714110230  inside pale-aqua room facing cream panelled door. visible/view/limits PARTIAL (water/dirt stain and chipped door edge, not broken finish; recess is a thick reveal). rearEntry NOT MEASURABLE (leaf 2.3-2.6 high:wide vs model 2.27; left reveal >=0.3 m deep vs 0.15 wall, low). Leaf has two raised panels (upper arched), model plain box. Edit visible. medium.
-13. IMG20260714110649  first-floor front room (master) looking -z. visible/view PARTIAL (floor dusty grey-brown). balcony NOT MEASURABLE (post height cut off; tile-faced kerb outside has no model counterpart). "Master front window group glazing" (x 4.65-5.78), "Master balcony access glazing" (6.04-7.18), "Master balcony access door" (7.18-8.07) agree in order; pier/window 0.36 in photo vs 0.23. "Master bedroom floor" (2185cd2, #b09a81) paler than photo planks. Edit dimensionRefs add master-front-glazing group (sill ~0.05-0.15, pier ~0.26-0.35); view. medium.
-14. IMG20260714110653  looking down through doorway at warm-brown laminate, missing planks exposing grey corrugated underlay. visible PARTIAL. Master floor flat y 3.3, no step (agrees: patch is surface wear). Edit visible. medium.
-15. IMG20260714111121  from court looking -z through dusty glazed opening to hall front glazing. visible PARTIAL. court CONFIRMED (sightline); hallOpening CONFIRMED (door:central:sidelight 240:410:250 = 0.59:1:0.61 vs 0.56:1:0.55, within ~10%). Dining opening sidelight ~0.35 of centre pane (360:1025) vs model 0.22. Edit dimensionRefs add dining group. medium.
-
-CROSS-PHOTO
-1. Most important: dining/court opening (x 1.58-4.56, mullions 2.034, 4.094, 4.534) sidelights 0.45 m in model; photos give sidelight:centre 0.35-0.44 vs 0.22. No group; owner to measure. (Batches 08 independently gave centre ~1.75-1.8 m, sides ~0.6 m.)
-2. Upper-right front window (frontBathroom, 1.75x1.47) oversized by ~0.4 m wide and ~0.25 m tall in two photos (box ratio 0.63 both directions; box 2.09x1.95 agrees). Canopy gap 0.15-0.25 m in photo vs model 0.08. Glass does not rise above canopy. Cause is window size, not canopy height. (Batch 09 gave ~62% of box width, batch 11 box/height agree 1.96 vs 1.95; the sources disagree on window width.)
-3. Rear boundary rail displaced: photo ~8-9 posts east of rear door and 4-5 west, ending short of gate pillar; model 2 east and 6 west; photo 13-14 posts at ~0.9 m vs model 9 at 1.15.
-4. Right door sidelight and leaf near equal (0.75-0.88 m sidelight) vs model 0.70/1.05; transom >=0.5 m vs 0.40.
-5. Front gate pattern wrong: ~9 thin horizontals and 2-3 uprights per leaf in two leaves vs 4 rails and 12 uprights one span; clear width ~2.4-2.5 m; width and leaf height stored nowhere.
-6. Confirmed good: hall entrance ratios (105913, 111121), court ground window columns/rows (110134), court door:window:gap and upper court window ratios, 7 pergola slats, 7 Terrace 02 guard posts, right wall door/window order.
-7. Recent commits agree where they touch hall sidelight, master bay, master floor; contradictions come from older 56ccb28 geometry except the window box (567e5d5).
-8. Groups needed: upper court windows, dining court opening, master front window pair and pier, gate/utility panel.
-9. Reflections in dusty glass create false objects (cars, windows, a person); treat far-wall content of 110041 as unverified.
-10. Not checked: WA0066 and WA0059 references, balcony kerb height, Terrace 02 guard rail count.
-
-### Batch 07 (15 photos): 3 OK, 12 need edits, 11 dimension contradictions. Renders (Tag p07): court, front, fl (free cam fov 0.927 = 24 mm eq 4:3), side (fov 1.477 = 15 mm eq), corner. Axis: front photos show low x on the LEFT (side drive x<0); looking +x into court, high z on the left.
-
-1. IMG20260714111123  court rear corner at ground level. visible OK, view/limits PARTIAL ("Hall glazing" wrong: glass is "Ground courtyard large window" (x=4.75 wall, z 7.675-9.875), door is "Bedroom 1 court entry" (z=10.375 wall)). court CONFIRMED weak (glass starts a few cm above tile; largeSill 0.15). Model leaves a solid wall return z 9.875-10.375 (~0.5 m) between rear narrow casement and Bedroom 1 corner; photo window frame touches the door-side corner pilaster (blue strip ~65 px beside 480 px door frame; 0.5 m return would read ~180 px). Window width right (2.19 vs 2.2 m by door-scale in 163001). Bedroom 1 court entry has no dim group (door 0.96x2.03, sidelight 0.7, rail 0.528 literals in ground.js). Edit view + limits. medium.
-2. IMG20260714111133  court straight onto Bedroom 1 court door. visible OK, view PARTIAL. bedroomSide WRONG LINK (road-side window group); court NOT MEASURABLE. Model "Bedroom 1 court entry crossbar" on sidelight y=0.528; photo rail centre 518 px above threshold, door leaf 1315 px = 2.03 m so ~0.80 m: model rail ~0.27 m too low. Hall "Entrance sidelight crossbar" 0.745 agrees with the 0.8 pattern. Sidelight width/leaf 0.91 photo vs 0.73 model (perspective-limited). Edit dimensionRefs remove bedroomSide; note rail ~0.8. medium.
-3. IMG20260714111137  lounge window wall from court at an angle. OK. court CONFIRMED (3x3, casement cols [0,.25,.75,1], rails [0.15,0.84,2.05,2.45], sashes [[0,1],[2,1]]; lower:main 540:785 = 0.69 vs 0.57, implied rail ~0.9 vs 0.84, within error). Top transom cropped, largeHead 2.45 untested here; 163001 supports. none. high.
-4. IMG20260805163108  front-left oblique from paved side drive. visible/view PARTIAL (portal frames the balcony wall; foreground is side-drive paving). yard NOT MEASURABLE; balcony NOT MEASURABLE; hallOpening CONFIRMED (sidelight:centre:door 103:210:110 = 0.24:0.48:0.25 vs 0.26:0.47:0.27; leaf/opening height 0.78 vs 0.82; centre undivided). 3 steps match "Front entrance steps" (0.13/0.26/0.39). No front wall in August. Changed by f6cb771, now agrees. Edit view; add rightDoor, frontBathroom. medium.
-5. IMG20260805163110  near repeat of 4. OK. Missing hallOpening. none. medium.
-6. IMG20260805163114  front-left corner looking down side drive. OK. boundary CONTRADICTED: sideHeight 1.6 from base -0.50 (top +1.1, ~1.47 m above drive paving); photo at x=300 px wall face 300 px tall, base 500 px below horizon so ground depth ~4.6 m and wall ~0.9 m high (0.8-1.0 for camera 1.3-1.5), ~0.5-0.6 m lower than model (base grass-covered). "Side compound wall" x=-2.25 height 1.6; drive x -2.1..0.15. Edit limits. low-medium.
-7. IMG20260805163115  same drive view short step. visible PARTIAL. yard NOT MEASURABLE; missing boundary link. Edit dimensionRefs -> yard, boundary; visible. medium.
-8. IMG20260910161538  verge at front-left, 20-25 degrees off square. visible/view PARTIAL (red rails are a low apron guard; balcony projects from a wall recessed inside stone frame). Stamp "Ajmer | 2026.09.10 16:15". boundary CONTRADICTED: cream utility wall exposed 335 px vs low section ~130 px = 0.39; model utility 1.75 vs front 1.7 gives 0.97. Low section top ~+0.5 m above hall floor vs model +1.2 (model wall would hide the lower door). "Front compound wall" x 3.15-12.25, 1.7 high equals "Front utility wall" 1.75; photo shows tall cream utility wall + short grey stub, then low wall from ~model x 4.3. Red apron fence not modelled; pillar niche not modelled. balcony CONFIRMED counts (6 rails, 7 posts). Edit visible/view; add hallOpening, frontBathroom. medium.
-9. Front from Road.jpg  crop of front elevation. visible/view/limits PARTIAL. Verified pixel crop of IMG20260910161540.jpg: origin (0,0), 3899x2356, mean abs difference 0.2/255 on 195x118 thumbnail (others 24-49; same capture 16:15:40.50). frontBathroom CONFIRMED: left light 3 lower rows + top pane, top share 0.33 vs 0.35; right light vent share 0.39 vs 0.35; left:right 2.4 vs 1.22:0.53 = 2.3; width/height 1.11 vs 1.19; glass top frame 0.05-0.07 m under canopy soffit vs canopyGap 0.08. balcony CONFIRMED counts; post height parallax-corrected estimate ~1.1 m +-0.15 vs 0.92 (low). boundary CONTRADICTED (see 8). addFrontBathroomWindow (f6cb771) matches rows, vent, divider, glass-under-canopy. Surround widths differ: left post front face ~0.28 m (model 0.20), canopy and sill overhang right of glass ~0.3 m (model 0.14). No glass above canopy in the photo; agent says issue is in the realistic renderer (not rendered). Edit visible, view, limits. high (crop, rows) / medium (surround).
-10. IMG20260910161540  full frame of same view. visible/limits PARTIAL ("Separate vented bay" does not exist: vent is a panel above narrow right light inside the same surround; only other opening is a dark slot in the red tower column). frontBathroom CONFIRMED; boundary CONTRADICTED (low section top y=1140-1148 vs door floor 1075; door 2.13 m = 211 px, f=1534 px, door distance 15.5 m, wall 10 m, camera 2.5 m: top ~+0.5 m vs model +1.2). Tower: dark slot (x 1985-2030, y 245-335) and in 152014 two small openings; model "Front tower red accent" (0.25x7.4x0.06) and "Front tower above roof" have none. Edit visible + limits (upgrade "likely" to "verified"). high relation / medium wall.
-11. IMG20260910161543  ~10 degrees left of square near the pole. visible OK, view PARTIAL. frontBathroom CONFIRMED weak; balcony CONFIRMED (rail ends at wall; model "Front balcony right return rail" 0.15 m meets the wall). Add boundary, hallOpening. medium.
-12. IMG20260910163001  side road, square on to side flank at 15 mm. visible PARTIAL ("bathroom" identity and "planter" unverified). masterBay CONFIRMED (bay glazing w:h ~1.3-1.47 vs 2.275/1.56 = 1.46; 3 rows); terrace02 CONFIRMED opening only (140:175 = 0.80 vs 1.335/1.7 = 0.785); court CONFIRMED for head (ground large window head and door top level at y=695; model 2.45 vs 2.35); bedroomSide NOT MEASURABLE. Wall plane fit (door top 2.35-2.45, pitch ~12 deg, 12 m): "Upper courtyard large window" model sill 4.1 (3.3+0.8) vs photo ~3.1-3.25 m; head 5.95 vs 5.6-5.85 ok; "Upper courtyard small window" sill 4.7 vs ~4.0-4.1; ratio sill/ground-head 1.32 photo vs 1.67 model; head 2.38 vs 2.43; gap ground head to upper sill ~0.7-0.8 m vs model 1.65. Side wall top ~+0.5 m above hall floor (fit 0.57) vs model +1.1. Edit dimensionRefs add boundary; visible; limits. medium (upper sills), high (sequence/aspect). NOTE batch 10 (interior photo of puja window) independently found the model small-window sill ~0.44 m too high; consistent direction.
-13. IMG20260910163007  same flank further toward front. visible PARTIAL ("planter" not visible). terrace02 CONFIRMED aspect; court CONTRADICTED for upper windows (sill/ground-head ratio (1143-880)/(1143-940) = 1.30 vs 1.67); masterBay CONFIRMED. Edit visible; add boundary. medium.
-14. IMG20260923152014  frontal from verge at 15 mm. Stamp "Gegal | 2026.09.23 15:20". visible PARTIAL. boundary CONTRADICTED (utility wall exposed 255 px, low wall 105-120 px, ratio 0.41-0.47 vs model ~1.0); yard NOT MEASURABLE. Tower openings not modelled. Edit visible; add balcony, hallOpening. medium.
-15. Photo Side entry.jpg  small right-hand entrance close-up. visible PARTIAL (sidelight two stacked panes with a rail). rightDoor CONTRADICTED mild: leaf/opening height 1075/1428 = 0.75 (0.78 to inner frame) vs 1.95/2.35 = 0.83; sidelight width/total 0.425 vs 0.40 OK. "Existing right sidelight" one pane (0.7x1.95) no rail; photo rail at 0.41 of leaf height (~0.8 m). "Right opening frame" jambs 9.2825/9.9825/11.0325 give transom mullion correctly. Edit visible + limits. medium.
-
-CROSS-PHOTO
-1. Most important: model front wall (boundary.frontHeight 1.7, utility 1.75, base -0.50) wrong across the whole front right of the cream utility pillar: photos 8, 9, 10, 14 show a low wall at ~0.4 of utility height (+0.5 m above floor, not +1.2) topped by a red post-and-rail fence not modelled; model wall hides lower door and hall glass in front.png. Probably the raised-bed retaining wall plus later fence. (Batches 01, 09 differ on this: they found the wall consistent in height with the utility panel within ~3% and call it too high vs the real low wall; see master findings.)
-2. Side wall sideHeight 1.6 looks ~0.5-0.6 m too high (photos 6, 12; low-medium).
-3. Upper courtyard windows (first.js literals): sills ~0.8 m too high (4.1 vs ~3.2; small 4.7 vs ~4.0); heads agree; not in any group; levels.first (3.3) could be implicated. Owner tape on first-floor level and these sills.
-4. Bedroom 1 court entry sidelight rail 0.528 vs ~0.8 m; right-door sidelight no rail but photo ~0.8 m; hall sidelight rail 0.745 right. Suggest rails 0.8 for both.
-5. Lounge window to Bedroom 1 corner: model has a 0.5 m wall return photo does not show. Create a group for Bedroom 1 court entry and the corner.
-6. Front upper window: rows, vent, divider, glass-under-canopy agree after f6cb771. Surround widths differ (left post 0.28 vs 0.20, overhang 0.3 vs 0.14). Base model has no glass above canopy.
-7. Front tower small dark openings (photos 10, 14) not in model.
-8. Link errors: remove bedroomSide from photo 2; add boundary to 7, 11, 12, 13; add hallOpening/balcony/frontBathroom/rightDoor to 4, 8, 11, 14.
-9. Verified: "Front from Road.jpg" is a pixel crop of IMG20260910161540.jpg at (0,0).
-10. Not checked: realistic renderer, interior hall/dining, gardenRadius.
-
-### Batch 08 (15 photos): 5 OK, 10 need edits, 4 dimension contradictions (all in parts no dimensionRefs group covers). Condensed from the agent's hand-back; numbers as reported. Renders: hall, dining, courtdoor, redend, frontentry (shots-p08).
-
-Model axes in this report: hall long along x (dining end x=1.25, red wall x=11.75), court x 1.12-4.75, z 5.575-10.30 (model 4.725 vs printed 4.695).
-
-1. IMG20260926121303.jpg  text OK. hallOpening CONFIRMED (height/width 0.626 vs model 0.630; sidelight:centre:door 0.265:0.45:0.28 vs 0.26:0.47:0.265; 3 top panes). Small: rail below transom 0.208 of height in photo vs 0.176 model (~8 cm), low confidence. Edit none. high.
-2. IMG20260926121327.jpg  text OK. court window CONFIRMED (columns 0.25:0.50:0.26 vs 0/0.25/0.75/1; rows 0.187:0.50:0.31 vs 0.174:0.526:0.30; sashes at [0,1],[2,1]). none. high.
-3. IMG20260926121329.jpg  visible PARTIAL: shadows are on the interior floor behind the glass, source not visible. court CONFIRMED. Edit visible. high.
-4. IMG20260926121334.jpg  visible PARTIAL: "front garden" is really front glazing, boundary wall and an SUV seen through the hall. court NOT MEASURABLE (dining opening shown, not bed/lounge window); hallOpening NOT MEASURABLE (two layers of glass), order agrees. Missing group for dining glazing. Edit dimensionRefs -> hallOpening + new dining group. medium.
-5. IMG20260926121342.jpg  text OK. court qualitatively CONFIRMED. "Ground courtyard side door" transom block / leaf = 0.32 in photo vs 0.12-0.13 model (photo implies head ~2.65-2.75 if leaf 2.1): CONTRADICTED (model fix or owner leaf measurement). Origin 56ccb28, not recent. medium-high.
-6. IMG20260926121346.jpg  limits PARTIAL (curb not visible). bedroomSide WRONG LINK (it is the road-side Bedroom 1 window group, this photo shows the court door); court qualitatively CONFIRMED; landing NOT MEASURABLE. "Court inner walkway" starts x=3.81 but platform corner is at sidelight/door mullion x~3.64 (0.17 m off). Wall under sidelight painted blue vs paving in model ("Court bedroom threshold"). Transom block 0.35 vs 0.25. Edit dimensionRefs -> court, landing. medium-high.
-7. IMG20261014150105.jpg  text OK. bedroomSide WRONG LINK (lowest sidelight pane ends ~0.1 above threshold, not 0.75 sill); court CONFIRMED (bed drop 0.16-0.18 of leaf height vs model ratio similar); platform edge x 3.64 vs 3.81. Edit dimensionRefs -> court. medium.
-8. IMG20261014150122.jpg  text OK. court NOT MEASURABLE here. "Dining glazed court opening" posts x 1.554/2.034/4.094/4.534 give column shares 0.16:0.70:0.15; photo 0.21:0.60:0.19; Hall Left 0.21:0.59:0.20. Centre pane ~1.75-1.8 m vs model 2.06; sides ~0.6 vs 0.48/0.44. Jambs should be near x 2.16 and 4.0. CONTRADICTED. Edit: dimensionRefs -> [] and add diningGlazing group (outer 2.98, columns 0.6/1.8/0.6, transom 0.5). medium-high.
-9. IMG20261026164232.jpg  text OK. hallCeilings qualitatively CONFIRMED (riser visible; 3.048 -> 2.8956 predicts). Missing link rightDoor (leaf 1.95, opening 2.35). Edit dimensionRefs -> hallCeilings, rightDoor. high.
-10. Hall Right.jpg (+IMG20261026164244.jpg)  text OK. hallOpening CONFIRMED on order/counts. Stone sill a few cm above floor tile in photo; model glass starts y=0. none. high.
-11. Hall Left.jpg (+IMG20261026164257.jpg)  text OK. hallCeilings qualitatively CONFIRMED (riser lands on pier x 5.95-6.77, photo 40% across vs model 46%); court CONFIRMED (sunken bed). cam=hall fitted to this photo matches. Glazing column shares 0.21:0.59:0.20 vs model 0.16:0.70:0.15. none. high.
-12. Hall Back.jpg (+IMG20261026164318.jpg)  visible PARTIAL (glazing on both sides, narrow corner window at far end). hallCeilings qualitatively CONFIRMED. "Dining narrow corner light" x 1.2285, z 1.34-1.72 matches. Edit visible. medium.
-13. IMG20261026164336.jpg  visible PARTIAL (omits court glazing at far left and front-right door). hallCeilings CONFIRMED qualitatively; hallOpening NOT MEASURABLE (oblique). Missing rightDoor. Edit visible + dimensionRefs -> hallCeilings, hallOpening, rightDoor. medium.
-14. Hall Red.jpg (+IMG20261026164342.jpg)  visible PARTIAL (door with arched panel plus sidelight, not just "daylight beside the far wall"). rightDoor leaf/opening 0.82 vs 1.95/2.35 = 0.83 CONFIRMED. "Existing right sidelight" is one plain pane [9.3,0,-0.135] 0.7x1.95; photo shows casement over lower fixed pane, crossbar ~0.4 of height (0.75-0.8 m), same as entry sidelight (0.745). CONTRADICTED. Edit visible + dimensionRefs -> hallCeilings, rightDoor. high.
-15. IMG20261026170021.jpg  visible PARTIAL (brick pile is on the ground in front of the wall). boundary NOT MEASURABLE. Order stone utility wall (x 1.25-3.15, top 1.25) then front compound wall (x 3.15-12.25, top 1.20) agrees. Bears on owner's window: agent says current first.js has canopyGap 0.08 and the canopy bar above the glass head, and the photo shows glass inside the maroon surround with a bar above it (TO VERIFY by lead against first.js; glass top 5.5 was seen in regenerated geometryIndex while canopy y 5.35-5.55 in the earlier review). Edit visible. medium.
-
-CROSS-PHOTO
-1. Most important: "Dining glazed court opening" (ground.js, posts x 1.554/2.034/4.094/4.534): centre pane ~0.3 m too wide; no dimension group covers it.
-2. "Existing right sidelight" has no crossbar and no casement split; photos 14, 9, 13 show casement over lower fixed pane at ~0.75-0.8 m.
-3. Door heads look too low: transom block/leaf photo vs model: side door 0.32 vs 0.13 (photo 5); bedroom court door 0.35 vs 0.25 (photos 6, 7); entry 0.28 vs 0.21 (photo 1). Right door fits (0.22 vs 0.205). Needs one owner measurement of door leaf height.
-4. "Court inner walkway" begins x=3.81, platform corner at door left jamb x~3.64 (photos 6, 7). Bed drop agrees. Wall below sidelight painted blue, not paving.
-5. dimensionRefs defects: bedroomSide linked to photos 6 and 7 (road-side window group, wrong place); rightDoor missing from photos 9, 13, 14; court cited on photos 4 and 8 although values not in view. Groups to create: diningGlazing, courtSideDoor.
-6. hallCeilings supported qualitatively in 9, 11, 12, 13, 14; riser at x 6.325 coincides with jog pier and pier between doorways; 0.152 m not measurable.
-7. hallOpening confirmed by photo 1 (0.626 vs 0.630). Family number credible.
-8. Needs owner measurement: door leaf heights (entry, side, bedroom), dining glazing jamb positions, right-sidelight crossbar height.
-
-### Batch 09 (15 photos): 4 OK, 11 need edits, 6 photos with dimension contradictions (4 distinct findings). Renders (Tag p09): facade, frontwide, gate, sidedrive, bed1, bed2. Vertical fov 0.99 rad for 24 mm 4:3, 1.417 rad for 15 mm 4:3. Free-camera eyes are estimates. Axis verified: facing +z, right = +x; drive is x<0 on the left of the house seen from the road.
-
-1. IMG20261026170030  from open ground across front compound wall. text OK. boundary CONFIRMED weakly (hall opening 4.11 m = 303 px as scale: wall top ~1.1 m on facade vs model front top -0.5+1.7 = 1.2; consistent for camera height 1.2-1.5 m; does not measure the wall). Missing link: neighbour boundary wall (neighbourProfile in exterior.js 2.3/3.1/8.4 m in no group; photo shows it taller than front wall). Utility wall has no meter niche (photo ~0.3 m dark framed opening). Unchanged by recent commits (56ccb28). Optional visible edit. medium.
-2. IMG20261026170036  oblique front-left, maroon grille gate, utility panel with niche. visible PARTIAL (stone-tile cladding, not plaster). boundary NOT MEASURABLE. Model gate = one 3.1 m leaf, 4 horizontals, 12 uprights; photo large leaf + narrow pedestrian leaf, ~8 horizontals (entry already says final gate is owner proposal). Edit visible. high.
-3. IMG20261027175309  from front garden edge looking up at facade. visible PARTIAL ("loose pavers" wrong: bricks, bundled grey slats, hose; balcony slab projects in front of stone frame, not recessed). frontBathroom CONTRADICTED medium-low (window ~62% of red box width vs model 84%; cheek and right return 2x thicker); yard CONFIRMED for count (3 steps; radius NOT MEASURABLE). Missing link balcony (paired posts ~9-10 positions vs 7; fascia ~2x deeper), hallOpening. Stone ornament patch above upper windows (stripped plaster) not in model. Edit visible + dimensionRefs add balcony. medium.
-4. IMG20261028125821  from grass verge, near-frontal. limits WRONG ("Low sun": EXIF 12:58 local, sun high, shadows short). boundary NOT MEASURABLE (base hidden); utility panel top and wall top level within ~3%, model 1.75 vs 1.7 (+2.9%) consistent. Missing links frontBathroom, balcony. Gate pillar flush with wall in photo; model "Front gate pillar" top 1.45 vs side wall 1.1 (0.35 m taller). Edit limits + dimensionRefs add frontBathroom. high.
-5. IMG20261028125826  same spot nudged right, two-leaf gate. OK. boundary CONFIRMED weakly (panel and wall top flush within ~1% vs model +2.9%; hall opening head 2.59 as scale: wall top ~1.1 m vs model 1.2). none. medium.
-6. IMG20261028125843  closer from front-left in front of the gate. visible PARTIAL (cream sandstone cladding; old brick exposed where plaster was stripped, not "new band"; sapling hides only balcony's left end) limits PARTIAL. Drive left of house, gate at mouth (x -2.05..1.05), utility wall x 1.25-3.15 agree. Edit visible + limits (use 114234 for openings). high.
-7. IMG20261028130210  from REAR end of side drive looking toward FRONT. visible WRONG ("recessed entrance beside rear service zone" is the tall Bedroom side window), view WRONG (rear wall not in frame; view runs along drive-side wall toward front gate). rearEntry NOT MEASURABLE (behind camera). CONTRADICTION: two ground windows are tall units (~1.0-1.4 m high by ~0.7 m wide; canopies 3.3 m apart = 860 px gives ~1.4 m), heads tuck under canopy, gap only ~0.2-0.4 window widths. Model: two 0.75x0.75 windows, head 2.25 (0.43 below canopy 2.68), 1.125 m apart (1.5 widths). Same on first floor (first.js 1.5-2.3; sill/head moved from y 4.8-5.6 to 1.5-2.3 in recent commits, structure right, size too small). No group for rear bathroom windows (ground.js "Rear bathroom light 1/2" z 15.8-16.55 and 17.675-18.425, sill 1.5, head 2.25, "Rear side window canopy" y 2.68/5.98, z 15.5-18.72). Vent stack, pier, cantilever, order and gate agree. Edit view + visible; dimensionRefs -> bedroomSide, boundary (drop rearEntry). medium-high (orientation high, size medium).
-8. IMG20261028130217  wider 15 mm version. visible/view PARTIAL (neem tree is in front of left rear/neighbour area; spiral and railing are the villa's rear service stair). Spiral stair at (10.83, 17.88) and rear terrace agree in position. Missing group spiral (treads 18, guardHeight 0.95), bedroomSide. Same window issue as 7. Edit dimensionRefs -> boundary, spiral. medium.
-9. IMG20261028130259  through jacaranda foliage, blurred. OK. bedroomSide NOT MEASURABLE (structure matches). Ground window pair near-frontal: two windows ~105 px wide, 60 px gap (0.57 widths), ~145 px tall (aspect 0.72) vs model 0.75x0.75 at 1.5 widths apart; two ratios contradict the model. Edit limits; add rear bathroom group once it exists. medium.
-10. IMG20261028130950  on drive at front-left corner. OK. yard CONFIRMED for 3-step count and raised bed with curved corner; boundary NOT MEASURABLE. Missing links balcony, hallOpening. Meter niche seen from behind not modelled. Edit dimensionRefs -> yard, boundary, balcony, hallOpening. medium.
-11. IMG20261103114234  best front-left view (facade camera fitted to it). visible PARTIAL (balcony slab projects ~0.9 m in front of recessed stone frame; "small upper canopy" is a C-shaped box: sill, left cheek, canopy) limits PARTIAL. hallOpening CONFIRMED (door share 137/528 = 0.26 vs 0.265; transom panes 0.53:1:0.46 vs 0.54:1:0.56; lower crossbar 0.30 of height = 0.77 m vs 0.745). frontBathroom CONTRADICTED medium-low (box 2.09 m wide in model; in 125821 glass 62% of box width vs 84%, cheek 22% vs 10%, right return 17% vs 7%, window/box height 0.675 vs 0.75; photo-implied clear width ~1.3-1.4 m vs 1.75, or box ~2.7 m; broad:narrow 2.36 vs 2.3 CONFIRMED; head directly under canopy soffit, model gap 0.08 OK). balcony CONTRADICTED on counts (~10 pairs of thin uprights at ~0.43 m pitch vs 7 single posts at 0.64 + 3 side posts; fascia face ~0.5 m deep = 0.53 of post height vs model 0.22 m = 0.24); postHeight 0.92 NOT MEASURABLE. Hall opening rebuilt in fad5205/f6cb771 (4 uprights, undivided centre, crossbar 0.745) now agrees; upper front accent surround rebuilt (canopy = head + 0.08): glass no longer rises above the canopy, photo shows head right under the soffit (TO VERIFY by lead in first.js). Edit visible + limits. hall high, balcony high, box medium-low.
-12. IMG20261103114247  from front verge along gated drive. OK. boundary CONFIRMED weakly (+2.9% vs ~1%); yard NOT MEASURABLE (hidden; link unsupported). Gate pillar flush vs model 0.35 m taller. Edit dimensionRefs -> boundary (drop yard). medium.
-13. IMG20261103114635  inside pink ground bedroom looking at drive-side wall: open niche with raised step at left, divided window at right. OK. bedroomSide CONTRADICTED medium: sill ledge 0.315 and head 0.90 of floor-to-ceiling vs model 0.75/2.35 = 0.24/0.75 of ceiling 3.14 (same in 114646: 0.36/0.92); photo implies sill ~0.95-1.0 m, head ~2.7-2.8 m. Within-room check: court-door opening head 0.857 of ceiling, window head 0.90, so window head ~0.1 m ABOVE the door head, model has it 0.19 m BELOW. Window touches rear corner (gap ~0.05 m) and ends ~1.5 m from niche; model window z 12.875-14.25 leaves 0.55 m to rear wall, 0.975 to niche; photo width ~1.1-1.25 m vs 1.375. Model has NO niche on this wall: "Bedroom 1 projecting court-side pier" (x -0.02..0.61, z 10.36-11.9, solid) fills the ~1.6-1.7 m niche (z 10.5-12.2). Window values unchanged by recent commits. Edit limits. medium.
-14. IMG20261103114646  same bedroom facing rear wall. visible OK (downstand beam ~0.25 m deep along right wall). bedroomSide CONTRADICTED medium (head ~0.92, sill ~0.36; window abuts rear corner, gap ~0.15 widths vs model 0.55 m = 0.4 widths). Toilet door CONFIRMED (spans 0.59-0.77 of rear wall vs model 0.58-0.80; hard-coded ground.js "Ground toilet 1 partition" 0.875x2.15, x 3.0-3.875). Model has no ceiling beam on x=4.75 partition. Edit limits. medium.
-15. IMG20261103114656  same bedroom facing court wall. OK. court NOT MEASURABLE (group is the sunken bed and lounge window); bedroomSide NOT MEASURABLE. Far-wall plane ratios CONFIRM Bedroom 1 court entry: transom 0.23 vs 2.03/2.54 = 0.25 (read as door-to-head ratio); low split 0.29 vs 0.528/2.008 = 0.26; pane widths 1.27 vs 0.96:0.70 = 1.37; sidelight edge to right wall ~2.1 vs 2.25. Niche at right missing in model. Missing group "bedroom1CourtEntry" (ground.js hard-codes door 0.96x2.03, sidelight 0.7, head 2.54, crossbar 0.528). Edit dimensionRefs: replace court with new group, limits: niche open. medium-high.
-
-CROSS-PHOTO
-1. Bedroom 1 side window (bedroomSide 0.75/2.35) too low: photos 13 and 14 give sill ~0.32-0.36 and head ~0.90-0.92 of ceiling; model 0.24/0.75. Window touches rear corner in photos, leaves 0.55 m in model. Needs owner tape: sill, head, width, distance to rear wall.
-2. Rear bathroom windows (ground.js and first.js, both storeys) 0.75x0.75, 1.5 widths apart; photos 130210/130259 show taller units (~1.0-1.4 m) with heads under canopy, gap 0.2-0.6 widths. No dimension group.
-3. Balcony railing: model 7 single posts at 0.64 m; photo ~10 pairs of thin uprights at ~0.43 m pitch; fascia ~0.5 m deep vs 0.22 m modelled. Group should carry post count/pitch/fascia depth.
-4. Red box window (frontBathroom): window ~62% of box width, cheek and return ~2x thicker (medium-low confidence). The earlier glass-above-canopy defect is gone in current code (head + 0.08).
-5. Hall opening rebuilt in fad5205/f6cb771 now agrees with photo.
-6. Unmodelled: interior niche on drive-side wall (model has solid pier), ceiling downstand beam on x=4.75, meter niche in utility panel, stripped ornament patch above upper windows, two-leaf gate (model one leaf, 4 horizontals vs ~8), gate pillar flush with wall (model +0.35 m).
-7. Text errors to fix first: 130210 (rear-facing claim, "recessed entrance"), 125821 ("low sun" at 12:58), 114234/175309 ("recessed balcony", "loose pavers"), 170036/125843 ("plaster", "pale", "new brick").
-8. Link changes: 130210 drop rearEntry; 114247 drop yard; 114656 drop court; add hallOpening/balcony to 130950; add frontBathroom to 125821.
-9. Not done: boundary heights (front 1.7, side 1.6, rear 1.55, utility 1.75) not measurable from these photos; only layout and utility panel level with wall within ~3%.
-
-### Batch 10 (15 photos): 7 OK, 8 need edits, 1 dimension contradiction. Renders (Tag p10): master, r1, r3, r4, r8, r13, r15. Photos 4:3 at 15 mm equivalent (vertical fov 1.44 rad); only layout compared. Metre values from same-plane ratios against wall clear height 3.0 m (first 3.3 to roof soffit 6.30, from the model, not a tape), about +-0.08 m.
-
-1. IMG20261103114710  ground lobby from kitchen door toward front. visible PARTIAL (omits open kitchen leaf, two closed doors, room door at right). court CONFIRMED (3 columns 25/50/25, 3 rows); lobby CONFIRMED (WC and small-room door heads on one line 2.12=2.12; kitchen head 2.14); levels, stairs NOT MEASURABLE (4 treads seen). Missing link: stair opening head hard-coded 2.7 in ground.js. Open kitchen leaf and lobby jambs/lintels new in fad5205, agree. Two short-room doors brown in model, cream in photo (cosmetic). Edit visible. high.
-2. IMG20261103114722  same lobby from opposite end. lobby CONFIRMED (far door 0.81 m vs model 0.85 for opening [4.86,5.71] in z=13.17 wall); court CONFIRMED. Missing links landing (3 posts, ~5 rails, matches "Lounge guard rear post" x3) and stairs. Edit dimensionRefs -> lobby, court, landing, stairs. medium.
-3. IMG20261103114750  first-floor landing along lounge-void guard. landing CONFIRMED for arrangement (5 posts, 5 thin rails + top rail, matches 5 posts and 6 rails). Curb face ~0.14-0.18 m vs model 0.12, NOT MEASURABLE exactly. Posts are PAIRS of flat plates (~25 px) vs model single 0.056 square. Study door and Bedroom 3 door order match. Optional limits edit. medium.
-4. IMG20261103114754  landing facing -x, puja window 2x2 with openable sash lower-left. limits PARTIAL. landing CONFIRMED; court mislinked (ground group, photo is first floor). CONTRADICTED, no group: "Upper courtyard small window" sill 1.4 and head 2.65 (hard-coded in first.js). Same-plane: floor y=2060, ceiling y=435 px, frame top 620, bottom 1540 -> 542 px/m on 3.0 m: head 2.66 (model 2.65 agrees), sill 0.96 (model 1.40, ~0.44 m too high; 0.99 using head as scale). Columns 0.64/0.36; upper row ~0.30 vs model 0.36. LEAD CHECK: before f6cb771 the sill was the absolute value 4.70 (= 1.40 above the 3.3 floor), so f6cb771 did not change it; it only made it floor-relative. The photo disagreement stands. Edit dimensionRefs -> landing + new upperCourtWindows group; limits: sill ~0.95, head ~2.65, confirm by tape. medium-high sill, high structure.
-5. IMG20261103114800  master looking at front wall from dress door. balcony NOT MEASURABLE (postHeight 0.92, parallax; 4+ rails vs 6 modelled). Pier/groups ratio consistent (pier 0.26 m with window 1.13 m; groups 2.0 vs model 2.03/1.13 = 1.8). Openings [4.65,5.78] and [6.04,8.07], dividers 5.19 and 6.58 (2185cd2) agree. Missing group: front master window group. none. high.
-6. IMG20261103114816  master facing -x, balcony group left, side bay ahead. masterBay CONFIRMED: rows 2/3/2; top row 44:56 vs 0.45; middle 0.20/0.50/0.26 vs 0.18/0.54/0.28; slit-to-bay gap 1.45 vs 1.30; sill ~0.47 and head ~2.0 vs 0.48 and 2.04; projection 0.32 not visible. addMasterSideWindow (2185cd2) matches; old ribbon window replaced by bay (z 3.02-5.295, sill 0.48). master.png coincides. none. high.
-7. IMG20261103114821  dressing room, wood-look floor, damp end wall, two doors right. visible OK, view PARTIAL. No dim refs, fine. Model dress (x 8.5-11.75, z 3.25-5.375) plain rectangle with one door on x=8.5 (z 4-5) and one on z=3.25 (x 9.625-10.55). Differences: floor wood-look in photos 7 and 12 but model "Master bedroom floor" deck only x 1.325-8.445, dress renders as tile; photo shows left jog and two door edges at right (owner check). Edit view + limits (floor is wood-look). medium.
-8. IMG20261103114837  first-floor front bathroom toward road wall. visible/view PARTIAL (one basin in frame, text says "Basins"). frontBathroom CONFIRMED for structure (4 stacked lights, top largest 235 vs 120-140 px, model 0.51 vs 0.32; narrow light with vent panel ~40% upper vs 35%; broad:narrow 0.36 vs 0.43); h/w 0.95 vs 0.84 within oblique error; sill 0.78, canopyGap 0.08, canopyProjection 0.35 not measurable from inside. addFrontBathroomWindow (567e5d5) matches layout. Model bathroom has no fixtures/tiles/geyser. Edit visible. high.
-9. IMG20261103114842  same bathroom toward shower end. visible PARTIAL ("inset tub" wrong: free-standing jetted tub with front panel, exposed pipes). Missing link frontBathroom (glimpse). 0.2 m return and tile band not modelled. Edit visible. medium.
-10. IMG20261103114854  basin wall, two basins on one shelf, geyser, WC. OK. frontBathroom CONFIRMED structure (narrow x 10.47-11.0 farther along +x). none. high.
-11. IMG20261103114902  bathroom toward dress wall, panelled door set in tile, twin basins right. OK. Dress door not in any group: model door x 9.625-10.55 (centre 10.09, ~0.49 across wall); photo ~0.65 (0.53 if return hides corner), possibly ~0.5 m toward the basin wall; corner hidden, low confidence. none. low.
-12. IMG20261103114911  from dress looking -x through open door into master. visible/limits PARTIAL ("deep overhead projection" is a full-height return beside the door; "transition between floor finishes" is missing planks exposing underlay). Confirms dress-to-master link by bay seen through door. Photo door looks close to dress end wall; model z 4-5 vs plan gap ~z 3.4-4.3 differ ~0.6 m. Edit visible + limits. medium.
-13. IMG20261103114924  master looking +x toward dress wall. limits PARTIAL (far wall has TWO openings). balcony CONFIRMED for order and adjacency (door x 7.18-8.07 vs window group x 4.65-5.78). Model has one opening in x=8.5 wall (z 4-5) and other doorway in rear wall z=5.375 (x 7.22-8.14) edge-on; photo shows two doors in far wall: A ~0.08 m from rear corner ~0.9 m wide, B ~1.4 m from corner ~0.75 m wide. Rear-wall door [7.22,8.14] has no leaf in model. Heights 2.16 changed in f6cb771. Edit limits. medium.
-14. IMG20261103114936  close oblique at balcony groups. balcony NOT MEASURABLE (guard top ~1.0 m above window bottom, parallax). Door top 1.92 lines up with casement crossbar 1.898; lower fixed light ~0.22 vs 0.25; transom split at door/casement junction as "Master balcony access transom". Pale slab behind transom may be underside of "Front stone surround top" (y 5.95-6.8, z 0.66-1.05), unverified. none. medium.
-15. IMG20261103114954  Bedroom 3 looking +z. bedroom3 CONFIRMED: door/opening height 0.77 vs model 1.93/2.46 = 0.785 (NOTE: batch 02 found transom/leaf ratio 0.42-0.49 vs 0.275 in WA0044/45, which disagrees with this result; the two batches disagree on bedroom3 and need an owner tape). terrace02 NOT MEASURABLE. Jambs 11.954/12.864/13.804/14.714, 3 crossbars agree in order. Raised ledge at lower right not modelled. none. high.
-
-CROSS-PHOTO
-1. Most important: puja window ("Upper courtyard small window") sill 1.40 in first.js; photo 4 gives ~0.96 m (head 2.66 matches 2.65). The value is 1.40 above the floor (not changed by f6cb771; the agent's claim of a 1.12 -> 1.40 change was wrong, checked with git show). Lower it toward ~0.95-1.0 if an owner tape agrees; give it its own dimension group (court link on photo 4 is wrong).
-2. Dress floor: photos 7, 12 (and far room in 13) wood-look; model deck stops x=8.445, dress renders as tile.
-3. Doors in the x=8.5 wall (dress side): photo 13 shows two, model one at z 4-5; plan dress door gap ~z 3.4-4.3. Owner to measure door offsets from rear corner. No first-floor internal door has a leaf in the model (openings only).
-4. Bathroom: model has no fixtures, tile band, geyser, fan, tub. Window layout matches in all three bathroom views.
-5. Guard posts are paired flat bars in photos 3, 4; model single 0.056 posts. Counts match.
-6. Owner measurements: puja window sill/head; dress/master door positions; bay width/projection; curb height (~0.14-0.18 vs 0.12).
-7. No photo bears on the upper-front-right window/canopy; photo 8 shows only the interior side.
-8. Parts agreeing after recent commits: master bay (2185cd2), balcony casement dividers (2185cd2), lobby jambs/lintels and open kitchen leaf (fad5205), front bathroom window (567e5d5); 3x3 courtyard window, lounge guard, Bedroom 3 assembly agree in count and order.
-9. Not rendered: dress (7), dress-to-bath door (11), landing at photo 4's exact camera. Camera poses are the agent's estimates, scale comparisons qualitative.
-
-### Batch 11 (13 photos): 8 OK, 5 need edits (1, 2, 3, 6, 7), 0 listed-group contradictions, 4 model-vs-photo mismatches outside any listed group (gate grille, Bedroom 3 mullion split, toilet-03 door straddling a wall, Bedroom 3 recess without beam or plinth). Renders (Tag p11): terrace, landing2, front, b3c, b3, b3b. Vertical fov 1.47 rad for 15 mm 4:3. Orientation: facing -x, +z is on the RIGHT; facing -z, right is -x; model matches real handedness. first.js wall(axis,pos,[a,b]) runs ALONG axis.
-
-1. IMG20261103114959  Bedroom 3 interior facing terrace wall. text OK (add: doorway at right is attached toilet; raised stone sill under glazing). bedroom3 CONFIRMED (door leaf top to floor 620 px vs opening 810 px = 0.77 vs 1.93/2.46 = 0.785); terrace02 NOT MEASURABLE. Order agrees (glazing z 11.98-13.83, door 13.83-14.74, toilet doorway beyond). Mismatch 1: model mullion z 12.864 gives sashes 0.88/0.97 m; photo (door taken 0.91 m, perspective corrected) ~1.02/0.85 so mullion nearer z 13.0 (medium-low). Mismatch 2: "First bathroom inner partition" door z 15.25-16.075 straddles Bedroom 3 / servant-room cross wall at z 15.875 (0.2 m of opening behind that wall); photo shows doorway ending at room corner. No threshold step modelled. Edit visible. medium.
-2. IMG20261103115005  Bedroom 3 wall recess ~0.4 of wall width, lowered beam soffit, raised unfinished grey plinth, open panelled door right. visible/view PARTIAL ("tiled floor enters the recess" wrong; tiles stop at a step). bedroom3 NOT MEASURABLE. Model recess (z 13.575-15.875, x 8.5-9.12, "Bedroom 3 service terrace return", "Recess return at service room", full height 3.0) has no beam drop and no plinth; photo beam drop ~0.4-0.5 m; recess width ratio 0.46 vs model 1.05 (only a contradiction if camera faces +x; low confidence). Interior door 2.16 vs 3.0 m clear = 0.70 vs 0.72. Edit visible + limits. low.
-3. IMG20261103115012  through fine insect mesh from Bedroom 3 opening onto Terrace 02. visible PARTIAL (slats are the pergola seen through the opening). terrace02 CONFIRMED (4 thin rods + top rail vs model 5 rails y 0.19-0.96; seat below bay between two piers). Missing links bedroom3, pergola group (beamBase 2.88, 8 slats at 0.55 pitch). terrace.png reproduces layout. Photo end posts and top-rail end red (model all maroon); top rail wide flat bar (model 0.032 rod); posts doubled flats (model single 0.045); ~9-10 slats vs 8 (low). Terrace code from d2b700a and f6cb771. Edit visible. medium.
-4. IMG20261103115018  same mesh view, bay, seat, pier. OK. terrace02 CONFIRMED (seat top ~0.43 of guard height vs model (0.38+0.065)/0.98 = 0.455); seatDepth 0.47 NOT MEASURABLE. Camera "terrace" is fitted to this photo; agrees. Optional note: end posts red. medium.
-5. IMG20261103115125  landing looking across maroon guard and void to courtyard-wall window. OK. landing NOT MEASURABLE (curb 0.12/0.19 not separable); levels CONFIRMED for stacking only; court NOT MEASURABLE. Upper window numbers (z 7.75-9.875, y 0.8-2.65) hard-coded in first.js, no group. landing2.png (cam=landing, fitted) agrees: columns 0.27/0.49/0.23 vs 0.25/0.50/0.25, 3 rows, 5 thin rods + top rail. Photo paired flat posts; model single. none. medium.
-6. IMG20261108113109  from front garden bed toward road gate. visible PARTIAL ("curved path" is a curved bed curb beside tiled drive; pipe stack not mentioned). yard NOT MEASURABLE (radius 1.12); order CONFIRMED; boundary CONFIRMED by order (letterbox pier left of gate; gate top ~ wall top 1.2 vs 1.2). Gate grille mismatch: model 4 horizontal rails at 0.38 pitch, 12 uprights at 0.277, single plane vs photo two leaves, 8 thin horizontals at ~0.13 m pitch, ~5 vertical stations in close pairs 0.6-0.7 m apart; frame height ~1.25 matches 1.2. Pillars stone-clad in photo, plain "boundary" in model. Edit visible. medium.
-7. IMG20261108113120  inside front garden along house front toward neighbour. visible PARTIAL ("exposed bricks in foreground" wrong). boundary CONFIRMED (neighbour wall: ground-to-top 460/300 = 1.53 vs model profile 2.3/3.1/8.4 from y -0.5, 2.6/1.8 = 1.44, within 6%). Missing link: neighbour profile hard-coded in exterior.js. Drain cover and conduit not modelled. Edit visible. medium.
-8. IMG20261108115314  elevated view from first floor over front boundary. OK; limits PARTIAL (camera station is first-floor front edge, maroon slab edge visible in 115332). Wall order matches. Edit limits. low.
-9. IMG20261108115332  steep downward view over front garden. OK. boundary CONFIRMED by proportion (brick run 1245 px vs letterbox pier >=270, ratio >=4.6 vs model 9.1/1.9 = 4.8; paved strip matches "Garden boundary path" 0.41 m). Drain cover and bed notch not modelled. Edit visible. medium.
-10. IMG20261108120539  near drive looking up at facade. OK. balcony CONFIRMED (5 thin rods + top = model; rail/red-box height 2.2 vs 1.95/0.92 = 2.1); frontBathroom CONFIRMED (box height 1.96 m via balcony-slab scale vs 1.95; box width 1.9-2.0 vs 2.09; box underside 0.48-0.53 above deck vs 0.58). Balcony posts 8 paired flat stations vs 7 single (low-medium). Window sits on the red sill, glass top below canopy underside; earlier glass-above-canopy case does not recur. Note: batch 06 and 09 report the window oversized/box ratio different; see cross-batch. none. medium.
-11. IMG20261108120618  across street, front. OK. boundary CONFIRMED by order; balcony CONFIRMED (5 thin rods + top; rail 100 px vs fascia 443 px (3.875 m) -> 0.88 vs 0.92). frontBathroom box 1.96 m high vs 1.95. Model has 2 wall segments where photo shows 3 (finish only). Utility wall top may be ~0.2 m higher than gate in photo (low). Edit dimensionRefs add frontBathroom. medium.
-12. IMG20261108120632  road approach, two-leaf gate, stone-clad pillar, letterbox pier. OK. boundary CONFIRMED by count (two brick stubs on side wall = "Side boundary pier" z -4.46 and -1.275). Gate grille mismatch as photo 6. none. medium.
-13. IMG20261108120644  farther along verge. OK. boundary CONFIRMED by order. none. low.
-
-CROSS-PHOTO
-1. Model gate grille does not match photos 6, 12, 13: two leaves, ~8 thin horizontals at 0.13 m, verticals in pairs ~0.65 m apart vs model one plane, 4 rails at 0.38 m, 12 uprights at 0.277 m. Untouched since 56ccb28; no dimension group.
-2. "First bathroom inner partition" opening z 15.25-16.075 overlaps the Bedroom 3 / servant-room wall at z 15.875 by 0.2 m.
-3. Bedroom 3 glazing mullion z 12.864 looks 0.1-0.15 m too far toward the door (photo ~z 13.0), low-medium.
-4. Bedroom 3 recess has lowered beam (~0.4-0.5 m drop) and raised unfinished plinth that model lacks; low confidence.
-5. Hard-coded numbers needing a dimensions group: neighbour wall profile 2.3/3.1/8.4, Terrace 02 pergola (beam base 2.88, 8 slats at 0.55), upper courtyard large window (z 7.75-9.875, y 0.8-2.65), gate grille, interior doors 2.16.
-6. Guards (balcony, terrace, landing, gate) use paired flat posts in photos; model single posts. Terrace 02 guard end posts painted red.
-7. Owner case (front-right window glass above red canopy) fixed per photos 10, 11: glass rests on red sill, head just under canopy underside, model glass top 0.13 m below canopy.
-8. Owner measurement: terrace02 seatDepth 0.47, landing curb 0.12/0.19, yard gardenRadius 1.12.
-9. Photos 8 and 9: camera station is the first-floor front edge.
-10. Wording fixes: photo 2 floor, photo 3 "strip", photo 7 "bricks in foreground", photo 6 "curved path".
+| Dining glazing too wide in the centre | fixed, verified | Jambs at x 1.554, 2.180, 3.938, 4.534: lights 0.63 / 1.76 / 0.60 m (shares 0.21 / 0.59 / 0.20) |
+| Bedroom 1 road-side window too low | fixed, verified | Sill 0.98 m, head 2.75 m, width 1.25 m, 0.18 m of wall before the rear corner |
+| Rear bathroom windows too small and far apart | fixed, verified | 0.92 m wide, 1.23 m high, sill 1.39 m (4.69 m upstairs), 0.46 m apart, both floors |
+| Right door side light and rail | fixed, but opening height proposed (P-05) | Side light 0.78 m, rail at 0.75 m, opening 2.35 m |
+| Bedroom 1 court entry rail and walkway | fixed | Rail 0.76 m; "Court inner walkway" starts at x 3.64 |
+| Court side door leaf and head | fixed | Leaf 1.88 m, head 2.43 m |
+| Gate pattern | fixed | Two leaves, 8 rails, wide leaf 66% of the width, bottom −0.32 m; pillar tops 1.25 m (flush with the utility wall, 0.15 m above the side wall) |
+| Rear boundary rail | fixed | x 0.5 to 11.98 m, 13 posts |
+| Front roof guard rail count | fixed, height proposed (P-05) | 6 rails, height 0.74 m |
+| Dress room floor | fixed | "Dressing room floor" deck added with the wood finish |
+| Bedroom 1 and 3 niche, plinth, beam | fixed | `nichePlinth`, `beamDrop` (Bedroom 1) and `plinthHeight`, `beamDrop` (Bedroom 3) |
+| Kitchen upper cupboards over the sink | fixed | Four on the red wall, ending near z 13.2 |
+| Toilet 03 door straddling the cross wall | fixed | Door openings z 14.97 to 15.80 and 17.30 to 18.13; neither crosses z 15.875 |
+| Front tower too short | proposed (P-05) | Rise 0.94 m |
+| Neighbour wall higher than ours, stuck to our wall | proposed (P-01 to P-03) | Wall 7.9 m high at x 12.07; house coping 7.37 m |
+| Stone portal too low | proposed (P-04) | Top 6.80 m |
+| Upper front right window glass above canopy | fixed earlier | Glass top 5.50 m, head 5.55 m, canopy underside 5.63 m |
+| Serving hatch sill | partly | 0.72 m; photos read about 0.63 m |
+| Side wall brick piers absent in one photo | disputed | Piers still present; a second photo shows pier stubs |
+| Balcony posts paired, fascia depth 0.5 m | open | Seven single posts, fascia 0.22 m (F-12) |
+| Stair landing window, rear entry recess hood bar, frosted glass, tile bands, fixtures | open | not modelled (F-13, F-14) |
+| Master front window widths | disputed | 1.13 / 1.14 / 0.89 m; one batch reads 1.25 / 0.97 / 0.89 (F-17) |
+| Upper front right window overall size | disputed | 1.75 × 1.47 m in a 2.09 m surround (F-16) |
+| Upper courtyard window sills | disputed | Small 1.4 m, large 0.8 m, head 2.65 m (F-18) |
+| Bedroom 3 transom against leaf | disputed | Leaf 1.93 m, opening 2.46 m (F-19) |
 
 
+Repository items: `dimensions.js` is committed; the lightmap and geometry index are current; the mapping file test exists; `area`, `dimensionEvidence`, `referenceViews` and `evidenceLimit` exist as the requested confirmed / assumed split. GPS in the JSON: removed. GPS in the image files: still there (F-30). CI could not be re-run from here; the last green run is `5a289b9`.
+
+
+## 5. Open findings
+
+
+### Needs a decision from you
+- F-05 (section 3).
+- F-30 GPS in the 51 image files. The JSON no longer carries coordinates. The images in `assets/Photos Ansal A 60/` still contain a cell-tower position with altitude, date and time, and the repository is public. `AGENTS.md` says to keep the photos intact, so stripping needs your approval. Git history keeps old versions in any case.
+
+
+### Needs a tape measure
+Each value below is a model estimate. The numbers in brackets are the photo readings.
+- F-21 stone portal top and inner edge (model 6.80 / 5.95, proposed 7.5 / 5.95; photos 7.2 to 7.8 / 5.9 to 6.2).
+- F-22 tower top above the roof (model 0.94 m, proposed 2.7 m; photos 1.4 to 2.7 m depending on the scale used) and the roof guard height (0.74 m, proposed 0.9 m).
+- F-23 neighbour wall: height beside the street (1.8 to 2.6 m) and the neighbour house top (below 7.3 m).
+- F-24 leaf height and opening head of every door: entry, court side door, Bedroom 1 court door, right door, rear entry, balcony doors.
+- F-25 Bedroom 1 road-side window: sill, head, width and the distance to the rear wall.
+- F-26 rear bathroom windows: width, height, sill, spacing.
+- F-27 dining glazing jamb positions; master front window widths; upper front right window glass and surround widths.
+- F-28 first-floor level (3.3 m) and roof level (6.46 m). Heights above the first floor read 0.3 to 0.9 m higher than the model in several photo fits, so these two levels are the likely common cause of the disagreements in P-04, P-05 and F-16. The fits assume the right door opening, so a measured storey height settles it.
+- F-29 landing curb, Terrace 02 seat depth, garden bed radius, balcony fascia depth.
+
+
+### Open model differences
+- F-12 balcony, landing and terrace guard posts are paired flat bars in the photos (about 9 to 10 positions on the balcony against 7 single posts). Fascia depth about 0.5 m against 0.22 m.
+- F-13 not modelled: stair landing window, meter niche in the utility pillar, stone ornament patch above the upper windows, drain strip beside the side wall, roof razor wire, dark openings in the tower, frosted glass.
+- F-14 bathrooms have no fixtures, tile bands, heater or fan.
+- F-15 "Rear entry recess hood" (y 2.48 to 2.66): reported as a dark bar seen from inside Bedroom 2. Rechecked on `cd93117` with a camera at (6.0, 1.55, 14.2) looking at the recess: no bar is visible above the door. Closed, not reproduced.
+- F-16 to F-19 disputed values (section 4): front window size, master front widths, upper courtyard sills, Bedroom 3 transom.
+- F-20 front boundary changes over time. In the September photos the front wall beside the gate is low (about +0.5 m) with a red fence; from late October it is level with the utility pillar. The model follows the October to November state. The fence is not modelled.
+
+
+## 6. How the numbers were obtained (for P-04 and P-05)
+
+
+- Intrinsics: the photos report a 5.59 mm lens (24 mm equivalent) on a 4096 × 3072 frame, so the focal length is about 2,841 px and the principal point is at the frame centre. `Front from Road.jpg` is the top-left 3,899 × 2,356 crop of `IMG20260910161540.jpg`, so its principal point lies below the crop centre.
+- A pin-hole camera was fitted by least squares to hand-read corner positions (right door, hall glazing, balcony fascia, red window box). Fit error was 15 px for the front-road photo and about 70 px for the garden photo (pixel readings and assumed door heights). Treat results as ±0.4 m.
+- The facade camera in `scene.js` was fitted by an earlier pass to the garden photo. A gridded comparison of its render against the photo (same vertical field of view) shows the stone band top corner within 0.01 of the image height with 7.5 m, which is the main support for that value.
+- Where two methods disagreed (stone top 7.2 or 7.7; tower 1.4 or 2.7 m rise) the proposed value is the better-supported one or sits between them, and the group text says so.
+
+
+## 7. Recheck list for the next fresh pull
+
+
+1. `node tools/export-model.cjs`, `node tools/bake-light.cjs`, `node --test`: 29 of 29 pass; the glb, `dimensions.js`, geometry index and `light-data.js` are committed and current.
+2. The values listed under "Expected values to read back" in section 2.7.
+3. The neighbour wall, house and coping tops all below 7.32 m (our parapet) and the wall at least 0.4 m clear of our right side.
+4. Renders from the cameras "Front stone and windows" and "Front approach", and from a free camera at the right-front corner: stone top above the roof parapet, tower the tallest element, neighbour lower than our tower and visibly separated from the red strip.
+5. The two new groups appear in `docs/photo-reference.json` with `referenceViews` that are site photos whose `dimensionRefs` list the group.
+6. A decision on F-30 is recorded here (F-05 is parked by your decision).
+7. Section 8: the code fixes C-01 to C-10 that were applied are present and tested, the answer on room-size convention (N-01) is written down, and the deep overlaps in N-02 are trimmed or accepted with a note.
+
+
+## 8. Second pass: further findings
+
+
+Everything here was found on `cd93117` with scratch scripts and renders. Nothing is applied. Status of each: `proposed`.
+
+
+### 8.1 Model
+
+
+**N-01 room sizes differ from the printed drawing.** Clear room sizes were measured between the built solids at ceiling height (2.95 m on the ground floor, 6.2 m upstairs; solids that are not glass, deck or site), by flood-filling the cell that holds each room label. Printed values are `plan.printedSpans` in `docs/photo-reference.json`. The drawing does not say whether its numbers are clear sizes or wall centre lines, so the sign of the difference is not a defect by itself, but the pattern (most rooms larger in the model) points to walls that are thinner than the real ones or rooms drawn a little large.
+
+
+| Room | Printed (m) | Model clear x × z (m) | Difference |
+|---|---|---|---|
+| Dining | 4.94 × 4.05 | 5.00 × 4.09 | +0.06 / +0.04 |
+| Kitchen | 3.115 × 5.00 | 3.23 × 4.87 | +0.12 / −0.13 |
+| Master bedroom | 6.93 × 4.05 | 7.12 × 4.10 | +0.19 / +0.05 |
+| Dress | 3.115 × 2.02 | 3.12 × 1.99 | 0 / −0.03 |
+| Study | 3.115 × 3.115 | 3.10 × 3.04 | −0.02 / −0.08 |
+| Bedroom 3 | 3.50 × 4.43 | 3.63 × 4.35 | +0.13 / −0.08 |
+| Servant room | 3.50 × 2.515 | 3.49 × 2.74 | −0.01 / +0.22 |
+| Toilet 01 | 1.84 side | 2.57 × 1.86 | +0.02 |
+| Toilet 02 | 2.55 × 1.84 | 2.57 × 1.99 | +0.02 / +0.15 |
+| Toilet 03 | 2.55 × 2.18 | 2.72 × 2.10 | +0.17 / −0.08 |
+| Toilet 04 | 2.55 × 1.50 | 2.77 × 1.72 | +0.22 / +0.22 |
+| Toilet 05 | 3.115 × 3.0 | 3.12 × 3.11 | 0 / +0.11 |
+| Toilet 06 | 3.00 × 1.635 | 3.23 × 1.54 | +0.23 / −0.10 |
+| Bedroom 1 | 4.00 × (1.35, conflicts with the outline) | 4.01 × 4.37 | 0 / not comparable |
+| Bedroom 2 | 3.50 × 4.68 | 3.50 × 5.68 | 0 / +1.00 (check) |
+
+
+Differences of 0.15 m or more: Toilet 04 (both ways), Toilet 06 (x), Servant room (z), Master bedroom (x), Toilet 03 (x), Toilet 02 (z). The 1.00 m difference for Bedroom 2 is probably the flood fill reaching the rear entry recess, but the printed 4.68 m on `assets/plan-ground.png` runs along the east wall from the Toilet 02 line, so the plan and the model may not describe the same length; check it against the drawing before changing anything. The hall pair (Drawing 5.22 × 5.25) could not be measured this way because its label sits inside the ceiling step.
+
+
+Needed from you: say whether the printed numbers are clear sizes or centre lines. If clear, the model's wall thicknesses (about 0.11 to 0.16 m) or the room positions need to change so each room is within about 0.10 m of its printed size. If centre lines, no change; add a line to `plan.units` saying so. Either way, lock the answer with a test. A test sketch (put the label list and tolerances in the test; flood-fill code is the same as used for this table):
+
+
+```js
+test("Room sizes stay within 0.25 m of the printed drawing", () => {
+  const printed = require("../tools/model-reference.cjs").reference.plan.printedSpans;
+  const want = { Kitchen: printed.kitchen, "Master bedroom": printed.master, Dress: printed.dress, Study: printed.study,
+    "Bedroom 3": printed.bedroom3, "Servant room": printed.servantRoom, "Toilet 02": printed.toilet02,
+    "Toilet 03": printed.toilet03, "Toilet 04": printed.toilet04 };
+  // clearSize(level, height, name) floods the open cells around the room label between wall, interior, door and frame solids
+  for (const [name, [a, b]] of Object.entries(want)) {
+    const [dx, dz] = clearSize(name);
+    const ok = (Math.abs(dx - a) < 0.25 && Math.abs(dz - b) < 0.25) || (Math.abs(dx - b) < 0.25 && Math.abs(dz - a) < 0.25);
+    assert.ok(ok, name + " " + dx.toFixed(2) + " x " + dz.toFixed(2) + " vs printed " + a + " x " + b);
+  }
+});
+```
+
+
+**N-02 deep overlaps between solids.** A pairwise scan of all axis-aligned parts (951 parts in the model) found no floating part, none below −0.65 m and none outside the plot. It did find 164 overlapping pairs deeper than 3 cm (excluding glass and frames). Most are 8 cm corner joints between walls and are harmless. These are the deeper ones, worth tidying so bakes and cutaways stay clean:
+
+
+| Depth | Pair | Where |
+|---|---|---|
+| 0.16 m | Terrace 02 inner guard return and Upper courtyard back wall | x 4.67, y 3.3, z 9.88 |
+| 0.14 m | Front stone roof return and Roof parapet | x 8.43, y 6.46, z 0 |
+| 0.12 m | Terrace 02 pergola beam and Upper courtyard back wall | x 4.67, y 3.3, z 9.88 |
+| 0.12 m | Bedroom 3 and landing terrace wall and Lounge void rear curb | x 4.83, y 3.3, z 10.38 |
+| 0.12 m | First floor slab and Front stone surround upright | x 1.18, y 3.14, z 1.05 |
+| 0.12 m | Rooftop room back wall and side wall; front jamb and side wall | x 8.45, y 6.46 |
+| 0.11 m | Servant room terrace wall and Upper rear window drip hood | x 8.42, y 5.45, z 16 |
+| 0.11 m | Rear side window canopy and Vent stack side return | x 1.77, y 2.68, z 15.5 |
+| 0.10 m | Garden side retaining curb and Garden soil | x 1.13, y −0.39, z −4.63 |
+
+
+The "First floor slab and Front stone surround upright" overlap sits right at the front corner of the portal pier and is the one most likely to show as a notch or flicker from a low camera. With P-04 the stone roof return and the parapet overlap changes, so recheck it after that edit. Edit suggestion: give each of these a 5 mm gap or trim the smaller part to the face of the larger one. A guard test: no two solids that are both wall, interior, roof, floor, parapet or cream may overlap by more than 0.17 m (the thickest wall).
+
+
+**N-03 cutaway artefact in the roof view.** In the Roof cutaway, "Terrace 02 planter lintel" (`first.js:246`, `overhead.box`, x −0.08 to 0.27, y 6.46 to 6.70, z 10.13 to 11.78) floats beside the roof outline because the wall below it is cut away. No other part floats in the ground, first or roof cutaway (spiral treads in the cutaways rest on their pole). Edit suggestion: either leave it (a cutaway shows only what is above the cut) or give the lintel a short post below it that stays in the roof cutaway.
+
+
+**N-04 coplanar faces.** 192 pairs of axis-aligned solids share a face plane facing the same way and overlap in area, which can flicker in a render. Only 11 pairs overlap by more than 0.15 m²; the largest is 0.28 m² (Rooftop room front jamb with the room's side walls, at x 8.45 and 11.53, y 6.46 to 8.50). The rest are glass/frame pairs and wall corners. Low priority; fix the rooftop room corners by shortening the jamb by 0.001 m or by making the side walls end at the jamb.
+
+
+**N-05 the neighbour house is a plain box.** From the side and rear cameras the realistic scene shows the neighbour house (`scene.js:67-76`) as a featureless 13.5 m long box with one balcony at its far end. The photos show plaster, windows and a balustrade. Context only; add openings if the side and rear views matter.
+
+
+**N-06 label inside a solid.** The "Drawing / hall" room label lies inside the hall ceiling step at 2.95 m, which makes any label-based measurement of the hall fail. Move the label point to x 8.5, z 3.5 (clear floor) if the label is used for measurements.
+
+
+### 8.2 Code and tools (still present on `cd93117`)
+
+
+These were first reported in the repository audit and checked again against the current files. Line numbers are for `cd93117`.
+
+
+**C-01 wall openings are not validated** (`src/model/build.js:28-33`). Unsorted or overlapping openings give hidden overlapping solids with no error. Demonstration: `wall("w","wall","x",0,[0,10],[0,3],0.2,[[6,7,1,2],[3,4,1,2]])` builds 6 parts with 5 overlapping pairs. All 32 walls in the model are fine today. Fix, first line inside the `for` loop:
+
+
+```js
+      for (const [start, end, sill, head] of openings) {
+        if (start < cursor - 0.00001 || end <= start || head <= sill) throw Error(name + ": openings must be sorted, separate and positive");
+        section(cursor, start, base, top);
+```
+
+
+**C-02 failed renderer start leaks GPU programs and a retry skips setup** (`src/advanced/render.js:14-22`, `src/viewer/realistic.js:230-234`). If the fifth `gpu.program(...)` throws, the earlier four are never deleted, and each retry repeats it. `assets` is set before `setup()`, so if `setup()` throws the retry skips setup and leaves the controls unbound. Fix in `render.js`:
+
+
+```js
+  const created = [];
+  const make = (vertex, fragment) => { const program = gpu.program(gl, vertex, fragment); created.push(program); return program; };
+  let programs;
+  try {
+    programs = {
+      depth: make(s.depthVS, s.depthFS),
+      scene: make(s.meshVS, s.meshFS(keys.length, keys.indexOf("floor"), keys.indexOf("leaf"), keys.indexOf("kitchen-accent"), keys.indexOf("interior"), false)),
+      glass: make(s.meshVS, s.glassFS(keys.length)),
+      sky: make(s.fullVS, s.skyFS),
+      down: hdr ? make(s.fullVS, s.downFS) : null,
+      up: hdr ? make(s.fullVS, s.upFS) : null,
+      post: make(s.fullVS, s.postFS),
+    };
+  } catch (error) { created.forEach(program => gl.deleteProgram(program.id)); throw error; }
+```
+
+
+and in `realistic.js`:
+
+
+```js
+      if (!assets) {
+        const loaded = await prepare();
+        setup();
+        assets = loaded;
+      }
+```
+
+
+The clipped scene program built later by `sceneProgram(true)` should go through `make` too.
+
+
+**C-03 orbit goes under the ground on outside cameras** (`realistic.js:162`, `:166`). Pitch can reach −0.32 rad. The default front camera has a radius of 19.8 m around a target at y 2.8, so the eye reaches y ≈ −3.4 m (and about −10 m after zooming out), and the view shows the underside of the terrain. Fix: clamp so the eye stays above 0.4 m.
+
+
+```js
+  function minPitch() {
+    if (camera.inside) return -1.10;
+    const radius = (camera.fitDistance?.(canvas.clientWidth / canvas.clientHeight) ?? cameraDistance) / zoom;
+    return Math.max(-.32, Math.asin(Math.max(-1, (0.4 - camera.target[1]) / radius)));
+  }
+  function orbit(dx,dy) {
+    yaw += camera.inside ? -dx : dx;
+    pitch = Math.max(minPitch(), Math.min(Math.PI/2-.0001, pitch+dy));
+    redraw();
+  }
+  function magnify(value) {
+    zoom = Math.max(.60, Math.min(camera.inside ? 1.7 : 4, zoom*value));
+    pitch = Math.max(minPitch(), pitch);
+    redraw();
+  }
+```
+
+
+**C-04 window resize rebuilds every render target** (`render.js:83-91`). Any 1 px change in canvas size frees and re-creates up to six targets (the main one in RGBA16F at up to 2.2 megapixels, plus mirror and bloom). Dragging a window edge over 100 px does about 100 reallocations. Fix: round the backing store up to a multiple of 16 so small changes reuse the targets (the canvas keeps its CSS size, so the picture scales by under 2%):
+
+
+```js
+    const w = Math.max(16, Math.ceil(cssW * dpr / 16) * 16), h = Math.max(16, Math.ceil(cssH * dpr / 16) * 16);
+```
+
+
+**C-05 the page's stale-lightmap check ignores part positions** (`src/advanced/mesh.js:40-42`). The layout checksum covers part index and face size only, so moving a wall without resizing it loads the old shadows with no warning (only test 17 catches it). Fix: include the part's position and size. This changes the checksum, so `node tools/bake-light.cjs` must be run afterwards.
+
+
+```js
+        let checksum = 2166136261;
+        for (const {part, x, y, w, h} of faces) {
+          const { p, s } = parts[part];
+          for (const value of [part, x, y, w, h, ...p, ...s].map(v => Math.round(v * 1000))) checksum = Math.imul(checksum ^ value, 16777619);
+        }
+```
+
+
+**C-06 saved finish edits keep junk** (`src/viewer/finish-panel.js:46`). `{ ...saved[preset] }` spreads a string into index keys: stored `{"photo":"abc"}` becomes `{"0":"a","1":"b","2":"c"}` and is written back. Fix:
+
+
+```js
+        const current = saved[preset];
+        const edits = current && typeof current === "object" && !Array.isArray(current) ? { ...current } : {};
+```
+
+
+**C-07 generated geometry index lives inside the hand-edited evidence file** (`tools/model-reference.cjs:28-36`). Every export rewrites the `geometryIndex` section of `docs/photo-reference.json` (about 60% of the file), so two branches that edit different dimensions both conflict on it, and diffs are thousands of lines. Fix: write the index to its own generated file and keep only the dimension values in the edited file.
+
+
+```js
+  fs.writeFileSync(path.join(__dirname, "../docs/geometry-index.json"), JSON.stringify(geometryIndex(parts, solids)) + "\n");
+```
+
+
+and change the test "The photo reference covers…" to compare against `docs/geometry-index.json`, and delete `geometryIndex` from `docs/photo-reference.json`. `howToRead.geometryIndex` should then point to the new file.
+
+
+**C-08 CI triggers and the exact lightmap check** (`.github/workflows/validate.yml`). `on: [push, pull_request, workflow_dispatch]` runs every pull-request commit twice, and the full `bake-light.cjs --check` runs only on a manual dispatch. Fix:
+
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+...
+      - if: github.event_name != 'pull_request'
+        run: node tools/bake-light.cjs --check
+```
+
+
+The full check takes about 20 to 45 s. The photo test hashes every photo (about 356 MB), so CI checkout is large; nothing to change unless it gets slow.
+
+
+**C-09 photo metadata tool can crash on unusual EXIF** (`tools/photo-metadata.py:30-38`). `float(value)` fails if a tag arrives as a tuple (ISO speed can be a tuple on some cameras), and `gps[27][8:].rstrip(b"\x00")` fails if the value is a string. No photo in the folder triggers it today. Fix:
+
+
+```python
+            elif not isinstance(value, int):
+                value = [float(v) for v in value] if isinstance(value, tuple) else float(value)
+    ...
+        if 27 in gps:
+            raw = gps[27]
+            exif["gps"]["method"] = raw[8:].rstrip(b"\x00").decode("ascii", "replace") if isinstance(raw, bytes) else str(raw)
+```
+
+
+**C-10 texture pack tool opens URLs taken from a remote JSON** (`tools/pack-textures.py:13`). `urlopen` accepts `file://` and other schemes, so a compromised API could pull a local image into the committed `texture-data.js`. Fix, first lines of `load`:
+
+
+```python
+def load(value):
+    if not value.startswith("https://"):
+        raise ValueError("refusing non-https URL: " + value)
+```
+
+
+### 8.3 Checked and clean
+
+
+- Floating parts: none in the whole model. Parts below −0.65 m or outside x −2.4 to 12.5, z −5.3 to 21.1: none.
+- Cutaways: only the Terrace 02 planter lintel floats in the roof cutaway (N-03).
+- Sun and sky: `sun.js` uses Ajmer's latitude (26.45° N) and longitude (74.64° E), the IST offset, and maps north to −X and east to +Z as documented; `sky.js` mirrors the shader gradient.
+- Bake: deterministic (no random numbers or clock input); `outsideAt` flood fill is sound.
+- A ring of eight exterior cameras, eight named interior and garden cameras and the three floor cutaways were rendered and looked at. Apart from the items above, nothing else stood out. Interior light remains dark and warm against the photos (earlier finding, unchanged).
+- Rear entry recess hood bar (F-15): not reproduced.
+
+
+## 9. Not checked
+
+
+- A real GPU or phone; the trial renders used software GL at 1,400 × 860.
+- The photos' capture time for the 82 without EXIF.
+- CI on GitHub after these changes.
+- Shader and lighting code (`shaders.js`, `sky.js`, `sun.js`, `foliage.js`).
+- Whether the neighbour's real wall stands 0.43 m from our right wall; the plan only gives the plot width (14.50 m).
+
+## 10. Implementation and evidence recheck, 2 December 2026
+
+### Front elevation and boundaries
+
+| Items | Current disposition |
+|---|---|
+| P-01 to P-03 | The six right-boundary segments now top out at 1.80, 2.60, 6.00, 5.50, 5.10 and 3.50 m above ground-floor zero. The nearest wall face uses the nominal plot line at x = 12.25 m. The resulting 0.425 m gap is a model assumption. The front and rear boundary ends meet the moved wall. The realistic neighbour has a 6.95 m roof volume and 7.07 m coping, below the villa's 7.32 m parapet. |
+| P-04, P-05 and F-21 to F-24 | The stone band runs from 5.95 to 7.50 m. The tower top is 9.16 m, the front roof guard is 0.90 m high, and the smaller front door opening is 2.55 m with a 0.60 m transom. These are working photo estimates. The garden image crops the upper left corner, and the road crop repeats a known exposure. The fits in section 6 were supplied by the reviewer. The photo comparison supports the changes in proportion. The tank lid reaches 10.16 m in the model, so the tower is tallest only on the front elevation. |
+| F-05, F-12 | Retained the upper right canopy and its glass clearance. Paired guard posts were already present along the balcony, landing and Terrace 02. In the September road image the fascia face is about half the guard height. The updated fascia uses 0.45 m and returns along the exposed side. The exact post station count is still uncertain. |
+| F-13 to F-15 | The gate-end meter recess and frosted rear windows already exist. The stepped mark on the stone band is removed tile according to the owner. It stays out of the model. Stair-landing windows, the tower recesses, drain and rooftop wire need secure placement or depth. Bathroom fixtures, heater, fan and tile bands are visible in several originals and remain omitted. The master bath views clearly show a tub, twin basins and WC. F-15 remains closed on the earlier interior reproduction check. |
+| F-16 to F-20, F-25 to F-30 | Retained the disputed glazing and transom dimensions, provisional floor heights and November boundary configuration. The serving hatch remains at the existing estimated sill pending a measured counter/sill reference. The owner has no storey measurement and could not assign the two master bedroom doors. F-30 follows the owner's earlier preference and repository convention. The JSON retains coordinate presence and method. The 51 geotagged originals stay intact. |
+
+### Plan and structural joins
+
+- **N-01.** The owner confirmed the printed room-size convention is unknown. Retained the original numbers in the register. On the ground drawing the 4.680 m arrow follows Bedroom 2's neighbour-side wall from the internal cross partition to the recessed rear face. At the corresponding model section the clear depth is about 5.24 m (18.485 minus 13.245). Through the deeper portion it is about 5.68 m. The shorter section still exceeds the inscription by roughly 0.56 m. A site distance between those same faces would settle which partition needs attention.
+- **N-02 and N-04.** Removed the duplicated Terrace 02 return hidden inside the upper courtyard wall. Shortened the terrace beam at the court wall. Trimmed the lounge curb and the two rear hoods, joined the rooftop room corners face-to-face, cleared the stonework from the slab and parapet, and trimmed the straight garden bed against its curb. A pairwise scan of axis-aligned wall, interior, roof, floor, parapet and cream solids found a maximum penetration of 0.09 m at a Bedroom 1 wall/niche joint. Wall corners and frame glazing still meet. Named regression checks cover the repaired joins.
+- **N-03.** The planter lintel belongs to the first-floor terrace. The whole model retains it above its two piers. The roof cut omits it, and the first-floor cut clips below it.
+- **N-05 and N-06.** The neighbour already has front windows, columns and a balustrade. Rear photos establish a stepped party-side wall but provide little detail of the hidden house elevation. The side and rear remain schematic. The drawing-room label is at 0.18 m above the finished floor. Both the current point and the suggested alternative lie beneath the same 2.896 m soffit. A clear-room survey should sample below that soffit. The label position is usable as drawn.
+
+### Code and verification
+
+- **C-01 to C-04.** Wall construction validates the complete opening list before emitting solids. Renderer creation releases resources on failure and control setup can retry. The exterior camera maintains at least 0.40 m eye clearance at the active zoom and aspect. Backing-store sizes use 16-pixel steps with projection based on the displayed aspect.
+- **C-05 to C-07.** The browser checks geometry placement, size, rotation and material against the lightmap. Editing a malformed saved palette starts with a clean surface map. Export writes the generated bounds to `docs/geometry-index.json` alongside the browser dimensions. It no longer rewrites the hand-edited photo register.
+- **C-08 to C-10.** Pull requests run the fast suite. Main pushes, weekly jobs and manual runs also verify a full bake. The extractor handles tuple-valued camera tags and string GPS methods. The optional texture packer accepts HTTPS sources and checks redirect schemes.
+- **Local checks.** Export produced 952 solids. All 32 Node tests passed, including the byte-for-byte GLB check. A second full bake reproduced the daylight map. Re-extracting all 167 images reproduced their registered file and EXIF fields. Chrome with software WebGL rendered the street, garden and right-front views and all three floor cuts from the offline page. A forced fifth-program startup failure released all five programs and Retry rendered successfully. A separate setup failure recovered without duplicating the palettes. Orbit, zoom, small resize and saving over a malformed finish entry were exercised in the browser. No physical phone, hardware GPU or hosted CI run was verified in this pass.
+
+## 11. Owner correction to F-05, 2 December 2026
+
+The sill and canopy of the upper front bathroom window meet the blue side of a projecting wall on their right. The street-facing end of the same wall is painted red. This owner clarification resolves the junction left open in sections 3 and 10. The original September road frame and November garden photograph support the distinction between the two faces.
+
+The shared model now uses one projecting masonry solid with a face-specific finish. The jamb, sill, canopy and roof guard meet its inner face. The front door retains its clearance. The estimated wall projection is 0.65 m from the bathroom facade, compared with 0.35 m for the canopy. Reference values are in `dimensions.frontTower` and `dimensions.frontBathroom`. The tower recess depth remains unknown.

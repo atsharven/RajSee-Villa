@@ -45,11 +45,27 @@ test("The whole villa and GLB contain every solid with its source transform and 
       assert.equal(node.name,p.name);
       assert.deepEqual(Object.keys(primitive.attributes),["POSITION","NORMAL"]);
       assert.equal(doc.materials[primitive.material].name,p.material);
+      const primitives = doc.meshes[node.mesh].primitives;
+      if (p.frontPaint) {
+        assert.equal(doc.materials[primitives[1].material].name, p.frontPaint);
+        assert.deepEqual(primitives.map(q => doc.accessors[q.indices].count), [30,6]);
+      } else assert.equal(primitives.length, 1);
       assert.ok(node.scale.every((v,k)=>near(v,p.s[k])));
       assert.ok(node.translation.every((v,k)=>near(v,p.p[k]+p.s[k]/2)));
       assert.ok((node.rotation || [0,0,0,1]).every((v,k)=>near(v,solids.rotation(p)[k])));
     }
   }
+});
+
+test("An invalid opening cannot leave a partial wall", () => {
+  const { parts, floor } = RajSee.builder.createBuilder();
+  const wall = openings => floor("ground").wall("Test wall", "wall", "x", 0, [0,10], [0,3], .2, openings);
+  for (const opening of [[2,3,0,2], [4,6,0,1], [6,12,0,2], [6,7,1,4], [6,6,0,2], [6,7,2,1], [6,NaN,0,1]]) {
+    assert.throws(() => wall([[3,5,0,2], opening]), /openings/);
+    assert.equal(parts.length, 0);
+  }
+  wall([[0,5,0,3], [5,7,0,3]]);
+  assert.equal(parts.length, 1);
 });
 
 test("Every face is capped and points outwards", () => {
@@ -66,6 +82,19 @@ test("Every face is capped and points outwards", () => {
       }
     }
     assert.ok([...edges.values()].every(n=>n===2),"an edge is open or duplicated");
+  }
+});
+
+test("Trim meets the slab, parapet and rooftop walls without penetrating them", () => {
+  const joints = [
+    ["Front stone surround upright", "First floor slab"], ["Front stone roof return", "Roof parapet"],
+    ["Rooftop room side wall", "Rooftop room front jamb"], ["Rooftop room side wall", "Rooftop room back wall"],
+    ["Upper rear window drip hood", "Servant room terrace wall"], ["Rear side window canopy", "Vent stack side return"],
+    ["Lounge void rear curb", "Bedroom 3 and landing terrace wall"],
+  ];
+  for (const [first, second] of joints) {
+    const a = parts.filter(p => p.name === first), b = parts.filter(p => p.name === second);
+    assert.ok(a.length && b.length && a.every(p => b.every(q => !overlaps(p,q))), first + " / " + second);
   }
 });
 
@@ -146,8 +175,13 @@ test("The photographed lobby openings, rear recess and service return stay in pl
   assert.ok(solid("Bedroom 3 service terrace return", 9.12, 4.6, 14.5), "missing terrace return");
 
   const neighbour = parts.filter(p => p.name === "Neighbour boundary wall");
-  const parapets = parts.filter(p => p.name === "Roof parapet");
-  assert.ok(Math.max(...neighbour.map(p => end(p, 1))) > Math.max(...parapets.map(p => end(p, 1))));
+  const villa = parts.filter(p => !["boundary", "site"].includes(p.level));
+  const rightFace = Math.max(...villa.map(p => end(p, 0)));
+  assert.ok(neighbour.every(p => end(p, 1) < levels.roof && p.p[0] - rightFace >= 0.4));
+  const top = name => Math.max(...parts.filter(p => p.name === name).map(p => end(p, 1)));
+  assert.ok(top("Roof parapet") < top("Front stone surround top"));
+  assert.ok(top("Front stone surround top") < top("Projecting right front wall"));
+  assert.ok(near(top("Front stone surround top"), top("Front stone roof return")));
   for (let i = 1; i < neighbour.length; i++) {
     assert.ok(near(end(neighbour[i - 1], 2), neighbour[i].p[2]), "neighbour wall segments must share an edge");
   }
@@ -181,11 +215,10 @@ test("Terrace 02 has joined masonry and a seat beneath a sky-open grille", () =>
   assert.ok(at("Terrace 02 court end wall", 0.75, floor + 0.4, 10.19));
   const courtPost = parts.find(p => p.name === "Court pergola support");
   const guardRails = parts.filter(p => p.name === "Terrace 02 guard rail");
-  const returnWall = parts.find(p => p.name === "Terrace 02 inner guard return");
-  const corner = parts.find(p => p.name === "Rear courtyard corner return");
+  const returnWall = parts.find(p => p.name === "Upper courtyard back wall" && hasPoint(p, 4.75, floor + 0.4, 10.19));
   assert.ok(guardRails.length > 1 && guardRails.every(p =>
     near(p.p[0], end(courtPost, 0)) && near(end(p, 0), returnWall.p[0])), "guard ends meet solid supports");
-  assert.ok(near(end(returnWall, 2), corner.p[2]), "return meets Bedroom 3 corner");
+  assert.ok(!viewParts(parts, "roof").some(p => p.name === "Terrace 02 planter lintel"));
 });
 
 test("The lounge curb supports its railing and the service parapet leaves the spiral landing clear", () => {
@@ -254,7 +287,17 @@ test("Exterior window heads fit below their hoods, including when the hood is in
   }
   const sill = byName("Upper front accent sill"), jamb = byName("Upper front accent frame left");
   assert.ok(near(end(sill,1), jamb.p[1]) && near(end(jamb,1), byName("Upper front accent canopy").p[1]));
-  assert.ok(!parts.some(p => hasPoint(p, end(sill,0)-.04, 4.8, -.30)), "photographed surround is open on the right");
+  const fin = byName("Projecting right front wall"), canopy = byName("Upper front accent canopy");
+  for (const trim of [sill, canopy]) {
+    assert.ok(near(end(trim,0), fin.p[0]) && near(end(trim,2), end(fin,2)));
+    assert.ok(fin.p[2] < trim.p[2], "red end face stands proud of the surround");
+  }
+  const jambs = parts.filter(p => p.name === "Upper front right window frame");
+  assert.ok(near(Math.max(...jambs.map(p => end(p,0))), fin.p[0]));
+  assert.ok(parts.filter(p => p !== fin).every(p => !overlaps(p,fin)), "no solids penetrate the projecting wall");
+  for (const view of ["ground","first","roof"]) {
+    assert.ok(viewParts(parts,view).some(p => p.name === fin.name && p.frontPaint === "red"));
+  }
   assert.ok(parts.filter(p => /^Upper front right window/.test(p.name)).every(p => p.p[1] >= end(sill,1)-1e-5));
 });
 
@@ -336,7 +379,7 @@ test("The photo reference covers the original files, evidence links and every bu
       assert.ok(photos[name].dimensionRefs.includes(key), name + ": " + key);
     }
   }
-  assert.deepEqual(geometryIndex(parts, solids), reference.geometryIndex, "regenerate with node tools/export-model.cjs");
+  assert.deepEqual(geometryIndex(parts, solids), require("../docs/geometry-index.json"), "regenerate with node tools/export-model.cjs");
 });
 
 test("Changing reference values moves the corresponding floor, bay and kitchen geometry", () => {

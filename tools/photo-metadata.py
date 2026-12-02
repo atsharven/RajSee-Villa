@@ -29,13 +29,18 @@ def metadata(path):
             value = tags[tag]
             if isinstance(value, str):
                 value = value.rstrip("\x00").strip()
+            elif isinstance(value, tuple):
+                value = [float(item) for item in value]
+            elif isinstance(value, bytes):
+                value = value.rstrip(b"\x00").decode("ascii", "replace")
             elif not isinstance(value, int):
                 value = float(value)
             exif[name] = value
     if gps:
         exif["gps"] = {"hasCoordinates": 2 in gps and 4 in gps}
         if 27 in gps:
-            exif["gps"]["method"] = gps[27][8:].rstrip(b"\x00").decode("ascii", "replace")
+            raw = gps[27]
+            exif["gps"]["method"] = raw[8:].rstrip(b"\x00").decode("ascii", "replace") if isinstance(raw, bytes) else str(raw).rstrip("\x00")
     return {**file, "exif": exif or None}
 
 
