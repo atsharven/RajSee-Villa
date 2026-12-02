@@ -2,13 +2,13 @@
 RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   const { levels: L } = RajSee.data;
   const { roofHead: head, roofParapet, yard: gardenDimensions, boundary: walls } = RajSee.dimensions;
-  const { roofGuard, frontTower, rearRail } = RajSee.dimensions;
+  const { roofGuard, frontTower, rearRail, frontStone, neighbourWall } = RajSee.dimensions;
   const { deckBuilder } = RajSee.builder;
 
   const headTop = L.roof + head.clearHeight, platformBase = headTop + head.slabThickness;
   const tankBase = platformBase + head.platformThickness;
   roofHead.wall("Rooftop room back wall", "wall", "x", 10.29, [8.45, 11.65], [L.roof, headTop], 0.12);
-  roofHead.copies("Rooftop room side wall", "wall", [[8.45, L.roof, 6.69], [11.53, L.roof, 6.69]], [0.12, head.clearHeight, 3.66]);
+  roofHead.copies("Rooftop room side wall", "wall", [[8.45, L.roof, 6.825], [11.53, L.roof, 6.825]], [0.12, head.clearHeight, 10.23 - 6.825]);
   roofHead.box("Rooftop room roof", "roof", [8.45, headTop, 6.69], [3.2, head.slabThickness, 3.66]);
   roofHead.box("Water tank platform", "terrace", [9.3, platformBase, 7.525], [1.45, head.platformThickness, 1.45]);
   roofHead.box("Water tank", "tank", [10.025 - head.tankDiameter / 2, tankBase, 8.25 - head.tankDiameter / 2], [head.tankDiameter, head.tankHeight, head.tankDiameter], { shape: "cylinder" });
@@ -18,7 +18,7 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   // Parapet follows each turn of the roof. The metal guard fills the opening at the front.
   const frontTop = L.roof + roofParapet.front, parapetTop = L.roof + roofParapet.typical;
   const parapetEdges = [
-    ["z", 8.5, 0, 1.125, frontTop],
+    ["z", 8.5, 0, 0.66, frontTop],
     ["x", 0, 8.5, 9.75, frontTop],
     ["x", 0, 11.125, 11.15, frontTop],
     ["z", 11.75, 1.25, 13.575, parapetTop],
@@ -35,7 +35,7 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
     ["x", 10.375, 4.75, 4.875, parapetTop],
     ["z", 4.75, 5.375, 10.375, parapetTop],
     ["x", 5.375, 1.25, 4.75, parapetTop],
-    ["z", 1.25, 1.125, 5.375, parapetTop]
+    ["z", 1.25, 1.30, 5.375, parapetTop]
   ];
   for (const [axis, centre, start, end, top] of parapetEdges) {
     roofHead.wall("Roof parapet", "parapet", axis, centre, [start,end], [L.roof,top], 0.14);
@@ -45,16 +45,17 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
 
   // Exterior projections and grilles.
   // The master wall steps forward from the ground-floor hall. Stone stops at each exterior face.
-  facade.box("Front stone surround upright", "cream", [1.125, 0, 0.66], [0.65, L.first, 1.17 - 0.66]);
-  facade.box("Front stone surround upright", "cream", [1.125, L.first, 0.66], [0.65, L.roof - 0.51 - L.first, 1.05 - 0.66]);
-  facade.box("Front stone surround top", "cream", [1.125, L.roof - 0.51, 0.66], [7.375, 0.85, 1.05 - 0.66]);
-  facade.box("Front stone roof return", "cream", [1.125, L.roof, 1.05], [7.375, 0.34, 0.25]);
+  facade.box("Front stone surround upright", "cream", [1.125, 0, 0.66], [0.65, L.groundCeiling, 1.17 - 0.66]);
+  facade.box("Front stone surround upright", "cream", [1.125, L.groundCeiling, 0.66], [0.65, frontStone.bottom - L.groundCeiling, 1.05 - 0.66]);
+  facade.box("Front stone pier return", "cream", [1.125, L.groundCeiling, 1.05], [0.05, L.deckThickness, 0.12]);
+  facade.box("Front stone surround top", "cream", [1.125, frontStone.bottom, 0.66], [7.375, frontStone.top - frontStone.bottom, 1.05 - 0.66]);
+  facade.box("Front stone roof return", "cream", [1.125, L.roof, 1.05], [7.375, frontStone.top - L.roof, 0.25]);
   facade.box("Front tower red accent", "red", [11.5, 0, -0.14], [0.25, L.roof + frontTower.rise, 0.06]);
   facade.box("Front tower above roof", "wall", [11.15, L.roof, -0.08], [0.67, frontTower.rise, 1.33]);
   facade.box("Court pergola side beam", "wall", [1.225, L.roof - 0.23, 5.455], [0.25, 0.22, 4.67]);
   facade.box("Court pergola support", "wall", [1.275, L.first, 10.075], [0.2, L.roof - 0.23 - L.first, 0.175]);
   facade.box("Courtyard canopy red fascia", "red", [1.1, L.roof - 0.26, 5.455], [0.125, 0.18, 4.67]);
-  facade.copies("Rear side window canopy", "red", [[1.77, 2.68, 15.5], [1.77, L.first + 2.68, 15.5]], [0.27, 0.16, 3.22]);
+  facade.copies("Rear side window canopy", "red", [[1.77, 2.68, 15.68], [1.77, L.first + 2.68, 15.68]], [1.945 - 1.77, 0.16, 18.72 - 15.68]);
   facade.row("Court pergola slat", "rail", [1.475, L.roof - 0.21, 6.15], [3.245, 0.13, 0.077], [0, 0, 0.57], 7);
   facade.box("Rear vent shaft face", "wall", [1.42, 0, 14.88], [0.14, 2.3, 0.8]);
   facade.box("Rear vent shaft face", "wall", [1.42, 2.86, 14.88], [0.14, L.roof - 0.35 - 2.86, 0.8]);
@@ -86,7 +87,7 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   yard("Rear service paving", "paving", [[8.38,15.38,11.88,19.16]], 0.18);
   // The raised bed turns into the apron on a quarter circle.
   const garden = deckBuilder(site, -0.09);
-  garden("Garden soil", "earth", [[1.19,-4.58,11.35,-1.53]] ,0.34);
+  garden("Garden soil", "earth", [[1.29,-4.58,11.35,-1.53]] ,0.34);
   for (let i = 0; i < 13; i++) {
     const a = (i + 0.5) * Math.PI / 26;
     const x = 2.31 - gardenDimensions.gardenRadius * Math.cos(a), z = -1.53 + gardenDimensions.gardenRadius * Math.sin(a);
@@ -103,7 +104,7 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   for (const [front, rear] of [[-4.94063,-4.4625], [-4.284,-1.275], [-1.0965,20.75]]) {
     boundary.box("Side compound wall", "boundary", [-2.25,-0.5,front], [0.18,walls.sideHeight,rear-front]);
   }
-  boundary.box("Rear compound wall", "boundary", [0.5, -0.5, 20.82], [11.57, walls.rearHeight, 0.18]);
+  boundary.box("Rear compound wall", "boundary", [0.5, -0.5, 20.82], [neighbourWall.x - 0.5, walls.rearHeight, 0.18]);
   boundary.copies("Side boundary pier", "brick", [[-2.25, -0.5, -4.4625], [-2.25, -0.5, -1.275]], [0.28, 1.86, 0.1785]);
   boundary.copies("Front gate pillar", "stone", [[-2.25, -0.5, -5.1], [1, -0.5, -5.1]], [0.25, walls.utilityHeight, 0.15937]);
   // November configuration, before the photographed two-leaf gate was moved to the rear.
@@ -118,12 +119,12 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
     }
   }
   const neighbourProfile = [
-    [-4.98525, 2.3], [-1.1173, 3.1], [-0.15032, 8.4],
-    [16.44947, 7.35], [17.96632, 5.6], [19.48316, 4], [21, 0]
+    [-5.1, neighbourWall.frontTop], [-1.1173, neighbourWall.sideTop], [-0.15032, neighbourWall.flankTop],
+    [16.44947, neighbourWall.rearFlankTop], [17.96632, neighbourWall.rearStepTop], [19.48316, neighbourWall.rearTop], [21, 0]
   ];
   for (let i = 0; i < neighbourProfile.length - 1; i++) {
-    const [front, height] = neighbourProfile[i], [rear] = neighbourProfile[i + 1];
-    boundary.box("Neighbour boundary wall", "boundary", [12.07, -0.5, front], [0.18, height, rear - front]);
+    const [front, top] = neighbourProfile[i], [rear] = neighbourProfile[i + 1];
+    boundary.box("Neighbour boundary wall", "boundary", [neighbourWall.x, -0.5, front], [0.18, top + 0.5, rear - front]);
   }
   boundary.copies("Rear entrance brick pillar", "brick", [[-2.25, -0.5, 20.75], [0.18, -0.5, 20.75]], [0.32, 1.85, 0.32]);
   const rearRailBase = walls.rearHeight - 0.5, rearSpan = rearRail.end - rearRail.start;

@@ -81,10 +81,12 @@
   }
   function cameraPose(aspect) {
     const { eye, target, inside, exposure } = camera;
+    const radius = (camera.fitDistance?.(aspect) ?? cameraDistance) / (inside ? 1 : zoom);
+    // Enforce eye clearance at the current zoom and aspect, including after a resize.
+    if (!inside) pitch = Math.max(pitch, Math.asin(Math.max(-1, Math.min(1, (.4 - target[1]) / radius))));
     const cp = Math.cos(pitch);
     const arm = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
     const origin = inside ? eye : target;
-    const radius = (camera.fitDistance?.(aspect) ?? cameraDistance) / (inside ? 1 : zoom);
     const point = origin.map((value, axis) => value + arm[axis] * radius);
     let fov = camera.fov;
     if (!camera.fitDistance) {
@@ -182,7 +184,7 @@
   }
 
   function setup() {
-    selectSurface = RajSee.finishPanel(value => { appearance = value; redraw(); });
+    selectSurface ??= RajSee.finishPanel(value => { appearance = value; redraw(); });
     qualitySelect.value = matchMedia("(min-width: 900px) and (pointer: fine)").matches ? "detail" : "balanced";
     setFloor();
     floors.addEventListener("change",setFloor);
@@ -228,8 +230,9 @@
       // Check the actual canvas before reading or decompressing the large local assets.
       if (!canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false })) throw Error("WebGL2 is unavailable.");
       if (!assets) {
-        assets = await prepare();
+        const prepared = await prepare();
         setup();
+        assets = prepared;
       }
       initialize();
     } catch (error) { fail(error); }

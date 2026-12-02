@@ -14,6 +14,24 @@ const pixelBytes = atlas.width * atlas.height * 4;
 const flags = bytes.subarray(pixelBytes);
 const paint = { interior: flags, paintRuns: lightmap.paintRuns };
 
+test("The neighbour envelope is lower and separate in both renderers", () => {
+  const model = RajSee.model.parts;
+  const right = Math.max(...model.filter(p => !["site", "boundary"].includes(p.level)).map(p => p.p[0] + p.s[0]));
+  const parapet = Math.max(...model.filter(p => p.name === "Roof parapet").map(p => p.p[1] + p.s[1]));
+  const neighbour = parts.filter(p => p.noBake && p.name.startsWith("Neighbour "));
+  assert.ok(neighbour.length > 3);
+  for (const p of neighbour) {
+    assert.ok(p.p[0] - right >= .4 && p.p[1] + p.s[1] < parapet, p.name);
+  }
+});
+
+test("Lightmap layout detects moved and rotated solids of the same size", () => {
+  const part = { ...parts[0], p: [0,0,0] };
+  const checksum = change => mesh.layout([{ ...part, ...change }]).checksum;
+  assert.notEqual(checksum({}), checksum({ p: [0.02,0,0] }));
+  assert.notEqual(checksum({}), checksum({ yaw: 0.1 }));
+});
+
 test("Lighting uses IST solar directions, with morning east and afternoon west", () => {
   const deg = y => Math.asin(y) * 180 / Math.PI;
   const middayWinter = sun.direction(12.5, 355), middaySummer = sun.direction(12.5, 172);

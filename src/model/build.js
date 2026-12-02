@@ -25,6 +25,15 @@ RajSee.builder = (() => {
         }
         let cursor = span[0];
         const [base, top] = height;
+        // Validate before emitting any solids so a rejected wall cannot leave a partial shell.
+        for (const [start, end, sill, head] of openings) {
+          if (![start, end, sill, head].every(Number.isFinite) || start < cursor - 1e-8 || end > span[1] + 1e-8
+              || start >= end || sill < base - 1e-8 || head > top + 1e-8 || sill >= head) {
+            throw Error(name + ": openings must be ordered, separate, and inside the wall");
+          }
+          cursor = end;
+        }
+        cursor = span[0];
         for (const [start, end, sill, head] of openings) {
           section(cursor, start, base, top);
           section(start, end, base, sill);

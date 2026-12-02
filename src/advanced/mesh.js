@@ -37,6 +37,15 @@ RajSee.adv.mesh = (() => {
       const height = Math.max(1, y + row);
       if (height <= width) {
         let checksum = 2166136261;
+        // Hidden and rotated parts can change occlusion even when the atlas rectangles still fit.
+        for (const part of parts) {
+          for (const value of [...part.p, ...part.s, part.yaw || 0, part.tilt || 0]) {
+            checksum = Math.imul(checksum ^ Math.round(value * 1e6), 16777619);
+          }
+          for (const letter of [part.level, part.material, part.shape, +!!part.noBake].join("/")) {
+            checksum = Math.imul(checksum ^ letter.charCodeAt(0), 16777619);
+          }
+        }
         for (const {part, x, y, w, h} of faces) {
           for (const value of [part, x, y, w, h]) checksum = Math.imul(checksum ^ value, 16777619);
         }

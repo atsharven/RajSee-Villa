@@ -9,16 +9,16 @@
     "links": "area is a building-relative search label for the principal subject. A room assignment in interpretedView can be tentative. dimensionRefs identifies relevant model groups; absent specific dimensionEvidence, the link provides visual context only. dimensionEvidence names the count, ratio, conflict or limit that the individual view supports. plan links to the drawing. Byte-identical aliases and cropped derivatives provide one observation each.",
     "units": "Model lengths are metres. Fields ending in Share are unitless width fractions. Riser, tread, rail and post counts are whole numbers. X increases from side road to neighbour, Y up from ground finished floor = 0, Z from front to rear. Room labels and directions are building-relative.",
     "editing": "dimensions contains the editable reconstruction controls. basis applies to all values in its group. Change the value and its basis/source when measured; record a field-specific basis and source in fieldEvidence if only one value is measured. Plan inscriptions remain separate. Rebuild with node tools/export-model.cjs. Construction offsets and unmeasured detailing live in src/model.",
-    "geometryIndex": "Generated world bounds of every base-model solid, grouped by level and part name. Each row is [minX,minY,minZ,maxX,maxY,maxZ] in metres after rotation. Top minus bottom is vertical extent. One row per instance, rounded to 6 decimals for reproducibility. Calculated model output, never site evidence. Regenerated from the constructors.",
+    "geometryIndex": "docs/geometry-index.json contains the generated world bounds of each base-model solid by level and name. Rows are [minX,minY,minZ,maxX,maxY,maxZ] in metres after rotation, rounded to six decimals.",
     "limits": "Photos support counts, adjacency and relative placement. For a dimension, record both physical endpoints, level, unit and measurement source. A known width can constrain points on its own plane; cross-plane scale needs additional geometry and camera calibration. Materials that look alike, temporary damage, people, bricks and standard product sizes are not scale bars.",
-    "example": "Master side window: IMG-20260226-WA0060.jpg shows the pane arrangement; IMG20261103114816.jpg shows the sill inside; Iphone Front left.jpeg shows the short exterior return. dimensions.masterBay gives the estimated physical endpoints. geometryIndex.first lists the resulting jambs, sills, rails and individual panes."
+    "example": "Master side window: IMG-20260226-WA0060.jpg shows the pane arrangement; IMG20261103114816.jpg shows the sill inside; Iphone Front left.jpeg shows the short exterior return. dimensions.masterBay gives the estimated physical endpoints. The first-floor entries in docs/geometry-index.json lists the resulting jambs, sills, rails and individual panes."
   },
   "plan": {
     "file": "Map Ansal A-60.pdf",
     "sha256": "4d232fe5bc20e6e1fdca4a93cbc9c1bdc09f5e5420d9f2c04e1c6e8ac86a8bff",
     "image": "Original.jpg",
     "basis": "written on drawing; as-built match requires checking",
-    "units": "metres unless stated; pairs follow drawing dimensions, not XYZ axes",
+    "units": "metres unless stated; pairs follow drawing dimensions, not XYZ axes. The room dimension convention (finished faces or wall centres) is unconfirmed.",
     "printedSpans": {
       "site": [14.5, 29],
       "drawing": [5.22, 5.25],
@@ -47,7 +47,8 @@
       "Red plot outline proportions conflict with printed 14.50 × 29.00 m. Plot area is labelled 420.50 m², built-up total 3,627 ft². Do not scale setbacks from outline.",
       "Bedroom 1 printed 1.35 m conflicts with its outline; master depth 4.05 m on plan vs 4.06 m in earlier account.",
       "Drawing marks lift area 1.77 × 1.60 m; owner confirms neither lift nor shaft. Study has a door onto the service terrace despite window mark.",
-      "Drawing records horizontal spans, not floor heights. The machine-room label does not establish the extent of the actual stair-head or the tank."
+      "Drawing records horizontal spans, not floor heights. The machine-room label does not establish the extent of the actual stair-head or the tank.",
+      "Bedroom 2 is marked 4.680 m along the neighbour-side wall. The reconstructed room has a stepped rear entry and different clear depths. Check both endpoints on site before moving a partition."
     ]
   },
   "dimensions": {
@@ -302,13 +303,15 @@
       "definition": "Smaller front entrance from apron datum to leaf/transom heads. Independent of family-reported main hall frame. From left jamb to leaf jamb; rail height from apron to bottom of the sidelight crossbar. The photos establish a lower light and a divided transom. Leaf and head heights remain estimates.",
       "values": {
         "leafHeight": 1.95,
-        "openingHeight": 2.35,
+        "openingHeight": 2.55,
         "sidelightWidth": 0.78,
         "railHeight": 0.75
       },
       "referenceViews": [
         "IMG20260714105951.jpg",
-        "Photo Side entry.jpg"
+        "Photo Side entry.jpg",
+        "IMG20261103114234.jpg",
+        "Front from Road.jpg"
       ]
     },
     "rearEntry": {
@@ -353,13 +356,15 @@
       "basis": "model estimate",
       "definition": "Front balcony finished deck to top of metal guard posts.",
       "values": {
-        "postHeight": 0.92
+        "postHeight": 0.92,
+        "fasciaDepth": 0.45
       },
       "referenceViews": [
         "IMG-20260226-WA0059.jpg",
         "IMG20261103114800.jpg",
         "IMG20261103114936.jpg",
-        "Iphone Front left.jpeg"
+        "Iphone Front left.jpeg",
+        "IMG20260910161540.jpg"
       ],
       "evidenceLimit": "Paired posts and horizontal rails are visible. Reported station counts vary with view and the side return. Fascia depth and pitch remain estimates."
     },
@@ -508,14 +513,16 @@
     },
     "roofGuard": {
       "basis": "model estimate",
-      "definition": "Height above roof and horizontal rails per front opening. Rail count read from the front elevation. Neither post height nor tower-to-guard height ratio sets the roof datum.",
+      "definition": "Height above roof and horizontal rails per front opening. Rail count read from the front elevation. Neither post height nor tower-to-guard height ratio sets the roof datum. The estimated height uses the apparent ratio to the smaller front entry.",
       "values": {
-        "height": 0.74,
+        "height": 0.9,
         "railCount": 6
       },
       "referenceViews": [
         "Iphone Front.jpeg",
-        "Iphone Front left.jpeg"
+        "Iphone Front left.jpeg",
+        "IMG20261103114234.jpg",
+        "Front from Road.jpg"
       ],
       "fieldEvidence": {
         "railCount": {
@@ -540,14 +547,49 @@
     },
     "frontTower": {
       "basis": "model estimate",
-      "definition": "Tower top above roof. Available exterior viewpoints disagree about rise against the front guard and show small dark recesses of unknown depth. Retain working rise pending a measurement.",
+      "definition": "Roof slab to tower top. Street and garden views place the tower noticeably above the stone portal. Camera fits in findings.md give conflicting rises of about 1.4 to 2.7 m depending on scale. The higher working estimate needs a roof measurement.",
       "values": {
-        "rise": 0.94
+        "rise": 2.7
       },
       "referenceViews": [
         "Iphone Front.jpeg",
-        "IMG-20260226-WA0089.jpg"
+        "IMG-20260226-WA0089.jpg",
+        "IMG20261026170030.jpg",
+        "IMG20261103114234.jpg"
       ]
+    },
+    "frontStone": {
+      "basis": "photo estimate",
+      "definition": "Ground finished floor to underside and top of the stone band, measured on the front face.",
+      "values": {
+        "bottom": 5.95,
+        "top": 7.5
+      },
+      "referenceViews": [
+        "IMG20261103114234.jpg",
+        "Front from Road.jpg",
+        "IMG20260910161540.jpg"
+      ],
+      "evidenceLimit": "The audit fits place the upper edge at roughly 7.2 to 7.8 m. The road crop and its full frame share an exposure. Door scale and storey heights are provisional."
+    },
+    "neighbourWall": {
+      "basis": "model estimate",
+      "definition": "Nearest face of the stepped right boundary in model X and absolute wall-top elevations from villa ground zero, in order from the street towards the rear.",
+      "values": {
+        "x": 12.25,
+        "frontTop": 1.8,
+        "sideTop": 2.6,
+        "flankTop": 6,
+        "rearFlankTop": 5.5,
+        "rearStepTop": 5.1,
+        "rearTop": 3.5
+      },
+      "referenceViews": [
+        "IMG20261103114234.jpg",
+        "IMG20261108113120.jpg",
+        "IMG20261026170030.jpg"
+      ],
+      "evidenceLimit": "Views establish a stepped front boundary and a lower neighbouring roof. Wall setback, depth breaks, hidden flank heights and the adjoining house envelope are inferred. x uses the nominal plot edge."
     }
   },
   "photos": {
@@ -579,12 +621,17 @@
         "balcony",
         "boundary",
         "hallOpening",
-        "rightDoor"
+        "rightDoor",
+        "frontStone",
+        "roofGuard"
       ],
       "area": "front exterior",
       "derivedFrom": "IMG20260910161540.jpg",
       "dimensionEvidence": {
-        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain.",
+        "frontStone": "The upper and lower stone edges are visible at the right end. This crop shares the full September exposure. Its altered framing matters for a camera fit.",
+        "rightDoor": "The leaf fills roughly three quarters of the opening height. The model retains a 1.95 m estimated leaf and allows 0.60 m for the transom.",
+        "roofGuard": "Several horizontal rails are visible to the right of the stone band. Comparison with the ground-floor opening involves different depth planes."
       }
     },
     "Hall Back.jpg": {
@@ -2497,7 +2544,8 @@
         "balcony",
         "hallOpening",
         "rightDoor",
-        "frontBathroom"
+        "frontBathroom",
+        "frontStone"
       ],
       "visibleStamp": "Ajmer | 2026.09.10 16:15",
       "area": "front exterior",
@@ -2541,13 +2589,19 @@
         "boundary",
         "hallOpening",
         "rightDoor",
-        "balcony"
+        "balcony",
+        "frontStone",
+        "roofGuard"
       ],
       "visibleStamp": "Ajmer | 2026.09.10 16:15",
       "area": "front exterior",
       "dimensionEvidence": {
         "boundary": "Earlier low masonry and separate fence. The current model follows the later photographed enclosure.",
-        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain.",
+        "frontStone": "Full September frame shows the band and pier in the same elevation. The owner identifies the stepped patch above the balcony as missing tiles.",
+        "rightDoor": "The leaf fills roughly three quarters of the opening height. The model retains a 1.95 m estimated leaf and allows 0.60 m for the transom.",
+        "balcony": "In the front elevation the fascia face is roughly half the height of the guard. The left return is also visible from the garden.",
+        "roofGuard": "Several horizontal rails are visible to the right of the stone band. Comparison with the ground-floor opening involves different depth planes."
       }
     },
     "IMG20260910161543.jpg": {
@@ -2585,7 +2639,8 @@
         "frontBathroom",
         "balcony",
         "hallOpening",
-        "rightDoor"
+        "rightDoor",
+        "frontStone"
       ],
       "visibleStamp": "Ajmer | 2026.09.10 16:15",
       "area": "front exterior"
@@ -3346,12 +3401,15 @@
       "interpretedView": "Wider street view toward front and adjoining villa",
       "assumptionsAndLimits": "Wide lens and setback make boundary heights approximate.",
       "dimensionRefs": [
-        "boundary"
+        "boundary",
+        "neighbourWall",
+        "frontTower"
       ],
       "visibleStamp": "Ajmer | 2026.10.26 17:00",
       "area": "front boundary",
       "dimensionEvidence": {
-        "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height."
+        "boundary": "Later raised brickwork reaches approximately the utility-wall top. Perspective prevents reading an absolute height.",
+        "neighbourWall": "The wider street elevation places the neighbouring house behind the garden wall. Its visible roofline is below the top of the villa tower."
       }
     },
     "IMG20261026170036.jpg": {
@@ -3736,12 +3794,19 @@
       "dimensionRefs": [
         "hallOpening",
         "frontBathroom",
-        "balcony"
+        "balcony",
+        "frontStone",
+        "neighbourWall",
+        "frontTower",
+        "roofGuard",
+        "rightDoor"
       ],
       "visibleStamp": "Gegal | 2026.11.03 11:42",
       "area": "front exterior",
       "dimensionEvidence": {
-        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain."
+        "frontBathroom": "Glass lies inside the surround and below the canopy. The canopy projects forward, so comparing apparent widths across those planes is uncertain.",
+        "frontStone": "Oblique garden view shows the band underside above the master glazing and the right end below the red tower. Part of the top edge leaves the frame.",
+        "neighbourWall": "The stepped masonry beside the garden and the neighbouring structure behind it occupy different depth planes. Their separation cannot be measured here."
       }
     },
     "IMG20261103114247.jpg": {
@@ -3773,7 +3838,8 @@
       "assumptionsAndLimits": "Two historic gate leaves and the utility pier are visible. This frame supplies no garden-bed dimensions.",
       "dimensionRefs": [
         "boundary",
-        "historicGate"
+        "historicGate",
+        "neighbourWall"
       ],
       "visibleStamp": "Gegal | 2026.11.03 11:42",
       "area": "front boundary",
@@ -4629,10 +4695,14 @@
       "assumptionsAndLimits": "The stepped wall is visible. Its heights remain estimates.",
       "dimensionRefs": [
         "yard",
-        "boundary"
+        "boundary",
+        "neighbourWall"
       ],
       "visibleStamp": "Gegal | 2026.11.08 11:31",
-      "area": "front boundary"
+      "area": "front boundary",
+      "dimensionEvidence": {
+        "neighbourWall": "Looking across the garden, the pale wall steps down towards the street. A balustrade is visible above the higher end."
+      }
     },
     "IMG20261108115314.jpg": {
       "kind": "site photo",
@@ -4696,7 +4766,8 @@
       "assumptionsAndLimits": "The view looks down from the first-floor front edge. It gives relative positions only.",
       "dimensionRefs": [
         "yard",
-        "boundary"
+        "boundary",
+        "neighbourWall"
       ],
       "visibleStamp": "Gegal | 2026.11.08 11:53",
       "area": "front boundary"
@@ -4731,7 +4802,8 @@
       "dimensionRefs": [
         "balcony",
         "frontBathroom",
-        "yard"
+        "yard",
+        "frontStone"
       ],
       "visibleStamp": "Gegal | 2026.11.08 12:05",
       "area": "front exterior",
@@ -4769,7 +4841,8 @@
       "dimensionRefs": [
         "boundary",
         "balcony",
-        "frontBathroom"
+        "frontBathroom",
+        "frontStone"
       ],
       "visibleStamp": "Gegal | 2026.11.08 12:06",
       "area": "front exterior",
@@ -4904,7 +4977,8 @@
         "masterBay",
         "balcony",
         "frontBathroom",
-        "roofGuard"
+        "roofGuard",
+        "frontTower"
       ],
       "filenameHint": "Iphone in supplied filename; device and capture time unknown",
       "area": "front exterior"
@@ -5181,1625 +5255,6 @@
       "assumptionsAndLimits": "Generated renovation concept only. Exclude from existing geometry, dates and dimensions.",
       "dimensionRefs": [],
       "area": "concept"
-    }
-  },
-  "geometryIndex": {
-    "ground": {
-      "Ground floor slab": [
-        [6.245, -0.16, -0.08, 11.825, 0, 1.17],
-        [1.175, -0.16, 1.17, 11.825, 0, 5.575],
-        [4.67, -0.16, 5.575, 11.825, 0, 10.3],
-        [-0.02, -0.16, 10.3, 11.825, 0, 14.955],
-        [1.945, -0.16, 14.955, 11.825, 0, 16.95],
-        [1.945, -0.16, 16.95, 8.45, 0, 19.08]
-      ],
-      "Court inner walkway": [
-        [3.64, -0.33, 5.575, 4.67, 0, 10.3]
-      ],
-      "Court dining-side walkway": [
-        [1.18, -0.33, 5.575, 3.64, 0, 6.69]
-      ],
-      "Court bedroom threshold": [
-        [1.12, -0.33, 10.29, 3.64, 0, 10.3]
-      ],
-      "Main stair first flight": [
-        [8.48, 0, 9.26, 8.71, 0.194118, 10.18],
-        [8.71, 0.098235, 9.26, 8.94, 0.388235, 10.18],
-        [8.94, 0.292353, 9.26, 9.17, 0.582353, 10.18],
-        [9.17, 0.486471, 9.26, 9.4, 0.776471, 10.18],
-        [9.4, 0.680588, 9.26, 9.63, 0.970588, 10.18],
-        [9.63, 0.874706, 9.26, 9.86, 1.164706, 10.18],
-        [9.86, 1.068824, 9.26, 10.09, 1.358824, 10.18],
-        [10.09, 1.262941, 9.26, 10.32, 1.552941, 10.18],
-        [10.32, 1.457059, 9.26, 10.55, 1.747059, 10.18]
-      ],
-      "Main stair second flight": [
-        [10.57, 1.691176, 9.02, 11.5, 1.941176, 9.26],
-        [10.57, 1.885294, 8.79, 11.5, 2.135294, 9.02],
-        [10.57, 2.079412, 8.56, 11.5, 2.329412, 8.79],
-        [10.57, 2.273529, 8.33, 11.5, 2.523529, 8.56],
-        [10.57, 2.467647, 8.1, 11.5, 2.717647, 8.33],
-        [10.57, 2.661765, 7.87, 11.5, 2.911765, 8.1],
-        [10.57, 2.855882, 7.64, 11.5, 3.105882, 7.87],
-        [10.57, 3.05, 7.41, 11.5, 3.3, 7.64]
-      ],
-      "Main stair landing": [
-        [10.55, 1.457059, 9.26, 11.55, 1.747059, 10.18]
-      ],
-      "Front hall wall": [
-        [1.25, 0, 1.17, 1.79, 3.14, 1.33],
-        [1.79, 2.5908, 1.17, 5.9048, 3.14, 1.33],
-        [5.9048, 0, 1.17, 6.325, 3.14, 1.33]
-      ],
-      "Front drawing wall": [
-        [6.325, 0, -0.08, 9.3, 3.14, 0.08],
-        [9.3, 2.35, -0.08, 11.05, 3.14, 0.08],
-        [11.05, 0, -0.08, 11.75, 3.14, 0.08]
-      ],
-      "Front step in wall": [
-        [6.245, 0, 0, 6.405, 3.14, 1.25]
-      ],
-      "Bedroom garden wall": [
-        [0.53, 0, 10.375, 0.69, 3.14, 10.5],
-        [0.53, 0, 10.5, 0.69, 0.12, 11.82],
-        [0.53, 2.9, 10.5, 0.69, 3.14, 11.82],
-        [0.53, 0, 11.82, 0.69, 3.14, 13.445],
-        [0.53, 0, 13.445, 0.69, 0.98, 14.695],
-        [0.53, 2.75, 13.445, 0.69, 3.14, 14.695],
-        [0.53, 0, 14.695, 0.69, 3.14, 14.875]
-      ],
-      "Bedroom side return": [
-        [0.61, 0, 14.795, 2.025, 3.14, 14.955]
-      ],
-      "Bathroom outer wall": [
-        [1.945, 0, 14.875, 2.105, 3.14, 15.86],
-        [1.945, 0, 15.86, 2.105, 1.39, 16.78],
-        [1.945, 2.62, 15.86, 2.105, 3.14, 16.78],
-        [1.945, 0, 16.78, 2.105, 3.14, 17.24],
-        [1.945, 0, 17.24, 2.105, 1.39, 18.16],
-        [1.945, 2.62, 17.24, 2.105, 3.14, 18.16],
-        [1.945, 0, 18.16, 2.105, 3.14, 19]
-      ],
-      "Rear bathroom light 2 glass": [
-        [1.99, 1.39, 15.86, 2.06, 2.62, 16.78]
-      ],
-      "Rear bathroom light 2 mullion": [
-        [1.97, 1.39, 15.837, 2.08, 2.62, 15.883],
-        [1.97, 1.39, 16.757, 2.08, 2.62, 16.803]
-      ],
-      "Rear bathroom light 2 rail": [
-        [1.965, 1.368, 15.86, 2.085, 1.412, 16.78],
-        [1.965, 2.138, 15.86, 2.085, 2.182, 16.78],
-        [1.965, 2.598, 15.86, 2.085, 2.642, 16.78]
-      ],
-      "Rear bathroom light 2 upper divider": [
-        [1.97, 2.182, 16.297, 2.08, 2.598, 16.343]
-      ],
-      "Rear bathroom light 1 glass": [
-        [1.99, 1.39, 17.24, 2.06, 2.62, 18.16]
-      ],
-      "Rear bathroom light 1 mullion": [
-        [1.97, 1.39, 17.217, 2.08, 2.62, 17.263],
-        [1.97, 1.39, 18.137, 2.08, 2.62, 18.183]
-      ],
-      "Rear bathroom light 1 rail": [
-        [1.965, 1.368, 17.24, 2.085, 1.412, 18.16],
-        [1.965, 2.138, 17.24, 2.085, 2.182, 18.16],
-        [1.965, 2.598, 17.24, 2.085, 2.642, 18.16]
-      ],
-      "Rear bathroom light 1 upper divider": [
-        [1.97, 2.182, 17.677, 2.08, 2.598, 17.723]
-      ],
-      "Bedroom side window glass": [
-        [0.575, 0.98, 13.445, 0.645, 2.75, 14.695]
-      ],
-      "Bedroom side window mullion": [
-        [0.555, 0.98, 13.422, 0.665, 2.75, 13.468],
-        [0.555, 0.98, 14.047, 0.665, 2.75, 14.093],
-        [0.555, 0.98, 14.672, 0.665, 2.75, 14.718]
-      ],
-      "Bedroom side window rail": [
-        [0.55, 0.958, 13.445, 0.67, 1.002, 14.695],
-        [0.55, 2.328, 13.445, 0.67, 2.372, 14.695],
-        [0.55, 2.728, 13.445, 0.67, 2.772, 14.695]
-      ],
-      "Existing front glazing": [
-        [1.79, 0, 1.115, 4.8126, 2.1336, 1.175]
-      ],
-      "Existing front door": [
-        [4.8126, 0, 1.115, 5.9048, 2.1336, 1.175]
-      ],
-      "Existing front transom": [
-        [1.79, 2.1336, 1.115, 5.9048, 2.5908, 1.175]
-      ],
-      "Existing front upright": [
-        [1.79, 0, 1.1, 1.83, 2.5908, 1.19],
-        [2.84, 0, 1.1, 2.88, 2.5908, 1.19],
-        [4.7926, 0, 1.1, 4.8326, 2.5908, 1.19],
-        [5.8648, 0, 1.1, 5.9048, 2.5908, 1.19]
-      ],
-      "Existing front rail": [
-        [1.79, 0, 1.1, 5.9048, 0.05, 1.19],
-        [1.79, 2.1086, 1.1, 5.9048, 2.1586, 1.19],
-        [1.79, 2.5408, 1.1, 5.9048, 2.5908, 1.19]
-      ],
-      "Entrance sidelight crossbar": [
-        [1.79, 0.745, 1.1, 2.86, 0.795, 1.19]
-      ],
-      "Entrance sidelight divider": [
-        [2.3, 0.795, 1.1, 2.35, 2.1336, 1.19]
-      ],
-      "Existing right sidelight rail": [
-        [9.3, 0.75, -0.15, 10.08, 0.795, -0.06]
-      ],
-      "Existing right door": [
-        [10.08, 0, -0.135, 11.05, 1.95, -0.075]
-      ],
-      "Existing right sidelight": [
-        [9.3, 0, -0.135, 10.08, 1.95, -0.075]
-      ],
-      "Existing right transom": [
-        [9.3, 1.95, -0.135, 11.05, 2.35, -0.075]
-      ],
-      "Right opening frame": [
-        [9.2825, 0, -0.15, 9.3175, 2.35, -0.06],
-        [10.0625, 0, -0.15, 10.0975, 2.35, -0.06],
-        [11.0325, 0, -0.15, 11.0675, 2.35, -0.06]
-      ],
-      "Right opening frame rail": [
-        [9.3, 1.925, -0.15, 11.05, 1.975, -0.06],
-        [9.3, 2.325, -0.15, 11.05, 2.375, -0.06]
-      ],
-      "Ground bedroom 1 partition": [
-        [4.695, 0, 10.375, 4.805, 3.14, 10.95],
-        [4.695, 2.15, 10.95, 4.805, 3.14, 11.875],
-        [4.695, 0, 11.875, 4.805, 3.14, 14.875]
-      ],
-      "Ground toilet 1 partition": [
-        [2.025, 0, 14.82, 3, 3.14, 14.93],
-        [3, 2.15, 14.82, 3.875, 3.14, 14.93],
-        [3.875, 0, 14.82, 4.75, 3.14, 14.93]
-      ],
-      "Ground guest WC front wall": [
-        [8.375, 0, 5.445, 11.75, 3.14, 5.555]
-      ],
-      "Courtyard back wall": [
-        [4.67, 0, 5.5, 4.83, 3.14, 6],
-        [4.67, 2.43, 6, 4.83, 3.14, 6.925],
-        [4.67, 0, 6.925, 4.83, 3.14, 7.675],
-        [4.67, 0, 7.675, 4.83, 0.15, 9.875],
-        [4.67, 2.45, 7.675, 4.83, 3.14, 9.875],
-        [4.67, 0, 9.875, 4.83, 3.14, 10.375]
-      ],
-      "Ground courtyard large window glass": [
-        [4.715, 0.15, 7.675, 4.785, 2.45, 9.875]
-      ],
-      "Ground courtyard large window mullion": [
-        [4.695, 0.15, 7.652, 4.805, 2.45, 7.698],
-        [4.695, 0.15, 8.202, 4.805, 2.45, 8.248],
-        [4.695, 0.15, 9.302, 4.805, 2.45, 9.348],
-        [4.695, 0.15, 9.852, 4.805, 2.45, 9.898]
-      ],
-      "Ground courtyard large window rail": [
-        [4.69, 0.128, 7.675, 4.81, 0.172, 9.875],
-        [4.69, 0.818, 7.675, 4.81, 0.862, 9.875],
-        [4.69, 2.028, 7.675, 4.81, 2.072, 9.875],
-        [4.69, 2.428, 7.675, 4.81, 2.472, 9.875]
-      ],
-      "Ground courtyard large window sash": [
-        [4.7025, 0.862, 7.698, 4.7975, 0.907, 8.202],
-        [4.7025, 1.983, 7.698, 4.7975, 2.028, 8.202],
-        [4.7025, 0.907, 7.698, 4.7975, 1.983, 7.743],
-        [4.7025, 0.907, 8.157, 4.7975, 1.983, 8.202],
-        [4.7025, 0.862, 9.348, 4.7975, 0.907, 9.852],
-        [4.7025, 1.983, 9.348, 4.7975, 2.028, 9.852],
-        [4.7025, 0.907, 9.348, 4.7975, 1.983, 9.393],
-        [4.7025, 0.907, 9.807, 4.7975, 1.983, 9.852]
-      ],
-      "Ground courtyard side door": [
-        [4.69, 0, 6, 4.81, 1.88, 6.925]
-      ],
-      "Courtyard door upper glass glazing": [
-        [4.715, 1.88, 6, 4.785, 2.43, 6.925]
-      ],
-      "Kitchen stair enclosure (approximate)": [
-        [8.375, 0, 10.32, 11.75, 3.14, 10.43]
-      ],
-      "Rear service side wall": [
-        [8.29, 0, 16.95, 8.45, 3.14, 17.25],
-        [8.29, 0, 17.25, 8.45, 0.8, 18.15],
-        [8.29, 2.35, 17.25, 8.45, 3.14, 18.15],
-        [8.29, 0, 18.15, 8.45, 3.14, 19]
-      ],
-      "Rear service side window glass": [
-        [8.335, 0.8, 17.25, 8.405, 2.35, 18.15]
-      ],
-      "Rear service side window mullion": [
-        [8.315, 0.8, 17.227, 8.425, 2.35, 17.273],
-        [8.315, 0.8, 18.127, 8.425, 2.35, 18.173]
-      ],
-      "Rear service side window rail": [
-        [8.31, 0.778, 17.25, 8.43, 0.822, 18.15],
-        [8.31, 1.898, 17.25, 8.43, 1.942, 18.15],
-        [8.31, 2.328, 17.25, 8.43, 2.372, 18.15]
-      ],
-      "Rear service side window sash": [
-        [8.3225, 0.822, 17.273, 8.4175, 0.867, 18.127],
-        [8.3225, 1.853, 17.273, 8.4175, 1.898, 18.127],
-        [8.3225, 0.867, 17.273, 8.4175, 1.853, 17.318],
-        [8.3225, 0.867, 18.082, 8.4175, 1.853, 18.127]
-      ],
-      "Dining side wall": [
-        [1.175, 0, 1.25, 1.325, 3.14, 1.34],
-        [1.175, 2.54, 1.34, 1.325, 3.14, 1.72],
-        [1.175, 0, 1.72, 1.325, 3.14, 5.5]
-      ],
-      "Dining narrow corner light glazing": [
-        [1.228, 0, 1.34, 1.272, 2.54, 1.72]
-      ],
-      "Dining narrow corner light jamb or mullion": [
-        [1.1985, 0, 1.314, 1.3015, 2.54, 1.366],
-        [1.1985, 0, 1.694, 1.3015, 2.54, 1.746]
-      ],
-      "Dining narrow corner light crossbar": [
-        [1.1985, 0.001, 1.34, 1.3015, 0.045, 1.72],
-        [1.1985, 2.078, 1.34, 1.3015, 2.122, 1.72],
-        [1.1985, 2.495, 1.34, 1.3015, 2.539, 1.72]
-      ],
-      "Neighbour side wall": [
-        [11.675, 0, 0, 11.825, 3.14, 16.95]
-      ],
-      "Hall to entry lobby wall": [
-        [4.75, 0, 5.425, 4.93, 3.14, 5.575],
-        [4.93, 2.19, 5.425, 5.95, 3.14, 5.575],
-        [5.95, 0, 5.425, 6.77, 3.14, 5.575],
-        [6.77, 2.19, 5.425, 7.7, 3.14, 5.575],
-        [7.7, 0, 5.425, 8.375, 3.14, 5.575]
-      ],
-      "Dining soffit": [
-        [1.325, 3.048, 1.33, 6.325, 3.14, 5.425]
-      ],
-      "Drawing soffit": [
-        [6.405, 2.8956, 0.08, 11.675, 3.14, 1.33],
-        [6.325, 2.8956, 1.33, 11.675, 3.14, 5.425]
-      ],
-      "Court facing dining": [
-        [1.25, 0, 5.425, 1.58, 3.14, 5.575],
-        [1.58, 0, 5.425, 4.56, 0.025, 5.575],
-        [1.58, 2.64, 5.425, 4.56, 3.14, 5.575],
-        [4.56, 0, 5.425, 4.75, 3.14, 5.575]
-      ],
-      "Dining glazed court opening glazing": [
-        [1.58, 0.025, 5.478, 4.56, 2.64, 5.522]
-      ],
-      "Dining glazed court opening jamb or mullion": [
-        [1.554, 0.025, 5.4485, 1.606, 2.64, 5.5515],
-        [2.1798, 0.025, 5.4485, 2.2318, 2.64, 5.5515],
-        [3.938, 0.025, 5.4485, 3.99, 2.64, 5.5515],
-        [4.534, 0.025, 5.4485, 4.586, 2.64, 5.5515]
-      ],
-      "Dining glazed court opening crossbar": [
-        [1.58, 0.026, 5.4485, 4.56, 0.07, 5.5515],
-        [1.58, 2.078, 5.4485, 4.56, 2.122, 5.5515],
-        [1.58, 2.595, 5.4485, 4.56, 2.639, 5.5515]
-      ],
-      "Bedroom court wall": [
-        [0, 0, 10.3, 2.94, 3.14, 10.45],
-        [2.94, 2.54, 10.3, 4.6, 3.14, 10.45],
-        [4.6, 0, 10.3, 4.75, 3.14, 10.45]
-      ],
-      "Bedroom 1 court entry glazing": [
-        [2.94, 0, 10.353, 3.64, 2.54, 10.397]
-      ],
-      "Bedroom 1 court entry door": [
-        [3.64, 0, 10.35, 4.6, 2.03, 10.4]
-      ],
-      "Bedroom 1 court entry transom": [
-        [3.64, 2.03, 10.353, 4.6, 2.54, 10.397]
-      ],
-      "Bedroom 1 court entry jamb or mullion": [
-        [2.914, 0, 10.3235, 2.966, 2.54, 10.4265],
-        [3.614, 0, 10.3235, 3.666, 2.54, 10.4265],
-        [4.574, 0, 10.3235, 4.626, 2.54, 10.4265]
-      ],
-      "Bedroom 1 court entry crossbar": [
-        [2.94, 0.001, 10.3235, 4.6, 0.045, 10.4265],
-        [2.94, 2.008, 10.3235, 4.6, 2.052, 10.4265],
-        [2.94, 2.495, 10.3235, 4.6, 2.539, 10.4265],
-        [2.94, 0.76, 10.3235, 3.64, 0.804, 10.4265]
-      ],
-      "Courtyard sunken bed": [
-        [1.12, -0.37, 6.69, 3.64, -0.315, 10.29]
-      ],
-      "Court approach step": [
-        [0.55, -0.4, 5.5, 0.86, -0.27, 6.69],
-        [0.86, -0.4, 5.5, 1.18, -0.14, 6.69]
-      ],
-      "Lobby wall by WC, small room, stair and kitchen": [
-        [8.3, 0, 5.5, 8.45, 3.14, 5.97],
-        [8.3, 2.12, 5.97, 8.45, 3.14, 6.83],
-        [8.3, 0, 6.83, 8.45, 3.14, 7.56],
-        [8.3, 2.12, 7.56, 8.45, 3.14, 8.43],
-        [8.3, 0, 8.43, 8.45, 3.14, 9.23],
-        [8.3, 2.7, 9.23, 8.45, 3.14, 10.21],
-        [8.3, 0, 10.21, 8.45, 3.14, 10.53],
-        [8.3, 2.14, 10.53, 8.45, 3.14, 11.48],
-        [8.3, 0, 11.48, 8.45, 3.14, 11.82],
-        [8.3, 0, 11.82, 8.45, 0.72, 12.66],
-        [8.3, 2.03, 11.82, 8.45, 3.14, 12.66],
-        [8.3, 0, 12.66, 8.45, 3.14, 15.375]
-      ],
-      "Guest WC lobby jamb": [
-        [8.3, 0, 5.97, 8.45, 2.12, 6.015],
-        [8.3, 0, 6.785, 8.45, 2.12, 6.83]
-      ],
-      "Guest WC lobby lintel": [
-        [8.3, 2.075, 6.015, 8.45, 2.12, 6.785]
-      ],
-      "Guest WC lobby door": [
-        [8.355, 0, 6.015, 8.395, 2.075, 6.785]
-      ],
-      "Small room lobby jamb": [
-        [8.3, 0, 7.56, 8.45, 2.12, 7.605],
-        [8.3, 0, 8.385, 8.45, 2.12, 8.43]
-      ],
-      "Small room lobby lintel": [
-        [8.3, 2.075, 7.605, 8.45, 2.12, 8.385]
-      ],
-      "Small room lobby door": [
-        [8.355, 0, 7.605, 8.395, 2.075, 8.385]
-      ],
-      "Kitchen lobby jamb": [
-        [8.3, 0, 10.53, 8.45, 2.14, 10.575],
-        [8.3, 0, 11.435, 8.45, 2.14, 11.48]
-      ],
-      "Kitchen lobby lintel": [
-        [8.3, 2.095, 10.575, 8.45, 2.14, 11.435]
-      ],
-      "Open kitchen lobby door": [
-        [8.42, 0, 10.575, 9.28, 2.095, 10.615]
-      ],
-      "Small room front wall": [
-        [8.375, 0, 7.095, 10.36, 3.14, 7.245]
-      ],
-      "WC wall and under-stair store door": [
-        [10.36, 0, 7.095, 10.71, 3.14, 7.245],
-        [10.71, 1.91, 7.095, 11.46, 3.14, 7.245],
-        [11.46, 0, 7.095, 11.75, 3.14, 7.245]
-      ],
-      "Small room rear and inner stair enclosure": [
-        [8.375, 0, 9.065, 10.54, 3.14, 9.215]
-      ],
-      "Small room end wall": [
-        [10.285, 0, 7.17, 10.435, 3.14, 9.14]
-      ],
-      "Kitchen serving sill": [
-        [8.24, 0.66, 11.79, 8.51, 0.72, 12.69]
-      ],
-      "Kitchen base cabinets": [
-        [8.46, 0, 12.8, 8.95, 0.785, 15.27],
-        [11.13, 0, 10.55, 11.65, 0.675, 15.27],
-        [11.13, 0.675, 10.55, 11.65, 0.785, 14.55],
-        [11.13, 0.675, 14.94, 11.65, 0.785, 15.27],
-        [11.13, 0.675, 14.55, 11.22, 0.785, 14.94],
-        [11.54, 0.675, 14.55, 11.65, 0.785, 14.94]
-      ],
-      "Kitchen worktop": [
-        [8.435, 0.785, 12.8, 8.975, 0.85, 15.27],
-        [11.105, 0.785, 10.55, 11.675, 0.85, 14.55],
-        [11.105, 0.785, 14.94, 11.675, 0.85, 15.27],
-        [11.105, 0.785, 14.55, 11.22, 0.85, 14.94],
-        [11.54, 0.785, 14.55, 11.675, 0.85, 14.94]
-      ],
-      "Kitchen rear window counter return": [
-        [10.53, 0.785, 14.99, 11.105, 0.85, 15.27]
-      ],
-      "Kitchen sink drainer and rim": [
-        [11.16, 0.85, 14.06, 11.6, 0.865, 14.55],
-        [11.16, 0.85, 14.94, 11.6, 0.865, 14.99],
-        [11.16, 0.85, 14.55, 11.22, 0.865, 14.94],
-        [11.54, 0.85, 14.55, 11.6, 0.865, 14.94]
-      ],
-      "Kitchen sink bowl bottom": [
-        [11.22, 0.675, 14.55, 11.54, 0.687, 14.94]
-      ],
-      "Kitchen sink bowl wall": [
-        [11.22, 0.687, 14.55, 11.54, 0.865, 14.562],
-        [11.22, 0.687, 14.928, 11.54, 0.865, 14.94],
-        [11.22, 0.687, 14.562, 11.232, 0.865, 14.928],
-        [11.528, 0.687, 14.562, 11.54, 0.865, 14.928]
-      ],
-      "Kitchen tap stem": [
-        [11.57, 0.865, 14.69, 11.593, 1.055, 14.713]
-      ],
-      "Kitchen tap spout": [
-        [11.43, 1.032, 14.69, 11.57, 1.055, 14.713]
-      ],
-      "Kitchen rear access": [
-        [8.375, 0, 15.3, 8.9, 3.14, 15.45],
-        [8.9, 0, 15.3, 9.52, 0.78, 15.45],
-        [8.9, 2.4, 15.3, 9.52, 3.14, 15.45],
-        [9.52, 0, 15.3, 9.54, 3.14, 15.45],
-        [9.54, 2.4, 15.3, 10.46, 3.14, 15.45],
-        [10.46, 0, 15.3, 10.47, 3.14, 15.45],
-        [10.47, 0, 15.3, 11.15, 0.78, 15.45],
-        [10.47, 2.4, 15.3, 11.15, 3.14, 15.45],
-        [11.15, 0, 15.3, 11.75, 3.14, 15.45]
-      ],
-      "Kitchen rear light left glazing": [
-        [8.9, 0.78, 15.353, 9.52, 2.4, 15.397]
-      ],
-      "Kitchen rear light left jamb or mullion": [
-        [8.874, 0.78, 15.3235, 8.926, 2.4, 15.4265],
-        [9.494, 0.78, 15.3235, 9.546, 2.4, 15.4265]
-      ],
-      "Kitchen rear light left crossbar": [
-        [8.9, 0.781, 15.3235, 9.52, 0.825, 15.4265],
-        [8.9, 1.998, 15.3235, 9.52, 2.042, 15.4265],
-        [8.9, 2.355, 15.3235, 9.52, 2.399, 15.4265]
-      ],
-      "Kitchen door toward service bay door": [
-        [9.54, 0, 15.35, 10.46, 2.02, 15.4]
-      ],
-      "Kitchen door toward service bay transom": [
-        [9.54, 2.02, 15.353, 10.46, 2.4, 15.397]
-      ],
-      "Kitchen door toward service bay jamb or mullion": [
-        [9.514, 0, 15.3235, 9.566, 2.4, 15.4265],
-        [10.434, 0, 15.3235, 10.486, 2.4, 15.4265]
-      ],
-      "Kitchen door toward service bay crossbar": [
-        [9.54, 0.001, 15.3235, 10.46, 0.045, 15.4265],
-        [9.54, 1.998, 15.3235, 10.46, 2.042, 15.4265],
-        [9.54, 2.355, 15.3235, 10.46, 2.399, 15.4265]
-      ],
-      "Kitchen rear light right glazing": [
-        [10.47, 0.78, 15.353, 11.15, 2.4, 15.397]
-      ],
-      "Kitchen rear light right jamb or mullion": [
-        [10.444, 0.78, 15.3235, 10.496, 2.4, 15.4265],
-        [11.124, 0.78, 15.3235, 11.176, 2.4, 15.4265]
-      ],
-      "Kitchen rear light right crossbar": [
-        [10.47, 0.781, 15.3235, 11.15, 0.825, 15.4265],
-        [10.47, 1.998, 15.3235, 11.15, 2.042, 15.4265],
-        [10.47, 2.355, 15.3235, 11.15, 2.399, 15.4265]
-      ],
-      "Bedroom 2 utility-side wall": [
-        [8.3, 0, 15.375, 8.45, 3.14, 16.95]
-      ],
-      "Bedroom 2 lobby wall": [
-        [4.75, 0, 13.095, 4.86, 3.14, 13.245],
-        [4.86, 2.14, 13.095, 5.71, 3.14, 13.245],
-        [5.71, 0, 13.095, 8.375, 3.14, 13.245]
-      ],
-      "Ground bathroom dividing wall": [
-        [2.025, 0, 16.785, 4.75, 3.14, 16.935]
-      ],
-      "Bedroom 2 bathroom wall": [
-        [4.675, 0, 14.875, 4.825, 3.14, 17.34],
-        [4.675, 2.1, 17.34, 4.825, 3.14, 18.13],
-        [4.675, 0, 18.13, 4.825, 3.14, 19]
-      ],
-      "Rear solid exterior wall": [
-        [2.025, 0, 18.92, 7.12, 3.14, 19.08],
-        [7.12, 2.66, 18.92, 8.375, 3.14, 19.08]
-      ],
-      "Rear entry recess wall": [
-        [7.12, 0, 18.485, 7.3, 3.14, 18.635],
-        [7.3, 2.4, 18.485, 8.19, 3.14, 18.635],
-        [8.19, 0, 18.485, 8.375, 3.14, 18.635]
-      ],
-      "Rear entry recess cheek": [
-        [7.055, 0, 18.56, 7.185, 2.66, 19]
-      ],
-      "Rear entry recess hood": [
-        [7.185, 2.48, 18.635, 8.375, 2.66, 19.12]
-      ],
-      "Rear screened bedroom entrance door": [
-        [7.3, 0, 18.535, 8.19, 2.02, 18.585]
-      ],
-      "Rear screened bedroom entrance transom": [
-        [7.3, 2.02, 18.538, 8.19, 2.4, 18.582]
-      ],
-      "Rear screened bedroom entrance jamb or mullion": [
-        [7.274, 0, 18.5085, 7.326, 2.4, 18.6115],
-        [8.164, 0, 18.5085, 8.216, 2.4, 18.6115]
-      ],
-      "Rear screened bedroom entrance crossbar": [
-        [7.3, 0.001, 18.5085, 8.19, 0.045, 18.6115],
-        [7.3, 1.998, 18.5085, 8.19, 2.042, 18.6115],
-        [7.3, 2.355, 18.5085, 8.19, 2.399, 18.6115]
-      ],
-      "Rear bamboo screen slat": [
-        [7.33, 0.07, 18.612, 7.385, 1.96, 18.646],
-        [7.411, 0.07, 18.612, 7.466, 1.96, 18.646],
-        [7.492, 0.07, 18.612, 7.547, 1.96, 18.646],
-        [7.573, 0.07, 18.612, 7.628, 1.96, 18.646],
-        [7.654, 0.07, 18.612, 7.709, 1.96, 18.646],
-        [7.735, 0.07, 18.612, 7.79, 1.96, 18.646],
-        [7.816, 0.07, 18.612, 7.871, 1.96, 18.646],
-        [7.897, 0.07, 18.612, 7.952, 1.96, 18.646],
-        [7.978, 0.07, 18.612, 8.033, 1.96, 18.646],
-        [8.059, 0.07, 18.612, 8.114, 1.96, 18.646],
-        [8.14, 0.07, 18.612, 8.195, 1.96, 18.646]
-      ],
-      "Rear screen crosspiece": [
-        [7.33, 0.16, 18.647, 8.2, 0.208, 18.687],
-        [7.33, 0.91, 18.647, 8.2, 0.958, 18.687],
-        [7.33, 1.78, 18.647, 8.2, 1.828, 18.687]
-      ],
-      "Bedroom 1 niche back": [
-        [-0.02, 0, 10.36, 0.13, 3.14, 11.9]
-      ],
-      "Bedroom 1 niche lining": [
-        [0.13, 0, 10.36, 0.53, 3.14, 10.5],
-        [0.13, 0, 10.5, 0.53, 0.12, 11.82],
-        [0.13, 2.9, 10.5, 0.53, 3.14, 11.82],
-        [0.13, 0, 11.82, 0.53, 3.14, 11.9]
-      ],
-      "Bedroom 1 partition downstand": [
-        [4.5, 2.9, 10.45, 4.695, 3.14, 14.795]
-      ],
-      "Bedroom 1 road-side overhang": [
-        [0.02, 2.81, 11.9, 0.53, 3.14, 14.87]
-      ],
-      "Courtyard door transom jamb": [
-        [4.69, 1.88, 5.977, 4.81, 2.43, 6.023],
-        [4.69, 1.88, 6.902, 4.81, 2.43, 6.948]
-      ],
-      "Courtyard door transom rail": [
-        [4.69, 1.86, 6, 4.81, 1.9, 6.925],
-        [4.69, 2.41, 6, 4.81, 2.45, 6.925]
-      ]
-    },
-    "first": {
-      "Master bedroom floor": [
-        [1.325, 3.14, 1.2, 8.445, 3.3, 5.295]
-      ],
-      "Dressing room floor": [
-        [8.555, 3.14, 3.305, 11.675, 3.3, 5.3]
-      ],
-      "First floor slab": [
-        [8.42, 3.14, -0.08, 11.825, 3.3, 1.05],
-        [1.175, 3.14, 1.05, 11.825, 3.3, 1.2],
-        [1.175, 3.14, 5.3, 11.825, 3.3, 5.455],
-        [1.175, 3.14, 5.295, 8.555, 3.3, 5.3],
-        [11.675, 3.14, 5.295, 11.825, 3.3, 5.3],
-        [1.175, 3.14, 1.2, 1.325, 3.3, 5.295],
-        [8.445, 3.14, 1.2, 11.825, 3.3, 3.305],
-        [8.445, 3.14, 3.305, 8.555, 3.3, 5.295],
-        [11.675, 3.14, 3.305, 11.825, 3.3, 5.295],
-        [4.67, 3.14, 5.455, 11.825, 3.3, 7.24],
-        [4.67, 3.14, 7.24, 4.83, 3.3, 7.41],
-        [6.385, 3.14, 7.24, 11.825, 3.3, 7.41],
-        [4.67, 3.14, 10.23, 4.83, 3.3, 10.375],
-        [6.385, 3.14, 10.23, 11.825, 3.3, 10.375],
-        [4.67, 3.14, 9.25, 4.83, 3.3, 10.23],
-        [6.385, 3.14, 9.25, 9.17, 3.3, 10.23],
-        [11.58, 3.14, 9.25, 11.825, 3.3, 10.23],
-        [4.67, 3.14, 7.41, 4.83, 3.3, 9.25],
-        [6.385, 3.14, 7.41, 10.54, 3.3, 9.25],
-        [11.58, 3.14, 7.41, 11.825, 3.3, 9.25],
-        [4.8, 3.14, 10.375, 11.825, 3.3, 13.655],
-        [4.8, 3.14, 13.655, 9.195, 3.3, 14.795],
-        [1.945, 3.14, 14.795, 9.195, 3.3, 15.955],
-        [1.945, 3.14, 15.955, 8.58, 3.3, 18.85],
-        [1.945, 3.14, 18.85, 4.955, 3.3, 19.08]
-      ],
-      "Terrace 02": [
-        [-0.08, 3.14, 14.795, 1.945, 3.3, 14.955],
-        [-0.08, 3.14, 13.655, 4.8, 3.3, 14.795],
-        [-0.08, 3.14, 10.375, 4.8, 3.3, 13.655],
-        [-0.08, 3.14, 10.125, 4.67, 3.3, 10.375]
-      ],
-      "Service terrace": [
-        [8.58, 3.14, 15.955, 11.825, 3.3, 16.95],
-        [9.195, 3.14, 14.795, 11.825, 3.3, 15.955],
-        [9.195, 3.14, 13.655, 11.825, 3.3, 14.795]
-      ],
-      "Rear stair landing": [
-        [10.79, 3.14, 16.95, 11.325, 3.3, 17.06]
-      ],
-      "Front balcony slab": [
-        [4.625, 3.14, -0.2, 8.5, 3.3, -0.08],
-        [4.625, 3.14, -0.08, 8.42, 3.3, 1.05]
-      ],
-      "Roof over ground-floor setbacks": [
-        [1.175, 3.14, 5.455, 4.67, 3.3, 5.575],
-        [4.955, 3.14, 18.85, 8.45, 3.3, 19.08]
-      ],
-      "Main stair first flight": [
-        [8.48, 3.3, 9.26, 8.71, 3.485882, 10.18],
-        [8.71, 3.381765, 9.26, 8.94, 3.671765, 10.18],
-        [8.94, 3.567647, 9.26, 9.17, 3.857647, 10.18],
-        [9.17, 3.753529, 9.26, 9.4, 4.043529, 10.18],
-        [9.4, 3.939412, 9.26, 9.63, 4.229412, 10.18],
-        [9.63, 4.125294, 9.26, 9.86, 4.415294, 10.18],
-        [9.86, 4.311176, 9.26, 10.09, 4.601176, 10.18],
-        [10.09, 4.497059, 9.26, 10.32, 4.787059, 10.18],
-        [10.32, 4.682941, 9.26, 10.55, 4.972941, 10.18]
-      ],
-      "Main stair second flight": [
-        [10.57, 4.908824, 9.02, 11.5, 5.158824, 9.26],
-        [10.57, 5.094706, 8.79, 11.5, 5.344706, 9.02],
-        [10.57, 5.280588, 8.56, 11.5, 5.530588, 8.79],
-        [10.57, 5.466471, 8.33, 11.5, 5.716471, 8.56],
-        [10.57, 5.652353, 8.1, 11.5, 5.902353, 8.33],
-        [10.57, 5.838235, 7.87, 11.5, 6.088235, 8.1],
-        [10.57, 6.024118, 7.64, 11.5, 6.274118, 7.87],
-        [10.57, 6.21, 7.41, 11.5, 6.46, 7.64]
-      ],
-      "Main stair landing": [
-        [10.55, 4.682941, 9.26, 11.55, 4.972941, 10.18]
-      ],
-      "First floor front bathroom wall": [
-        [8.5, 3.3, -0.08, 9.25, 6.3, 0.08],
-        [9.25, 3.3, -0.08, 11, 4.08, 0.08],
-        [9.25, 5.55, -0.08, 11, 6.3, 0.08],
-        [11, 3.3, -0.08, 11.75, 6.3, 0.08]
-      ],
-      "Upper front right window frame": [
-        [9.25, 4.08, -0.055, 9.3, 5.55, 0.055],
-        [10.47, 4.08, -0.055, 10.52, 5.55, 0.055],
-        [10.95, 4.08, -0.055, 11, 5.55, 0.055]
-      ],
-      "Upper front right window horizontal frame": [
-        [9.3, 4.08, -0.055, 10.47, 4.13, 0.055],
-        [9.3, 4.4, -0.055, 10.47, 4.45, 0.055],
-        [9.3, 4.72, -0.055, 10.47, 4.77, 0.055],
-        [9.3, 5.04, -0.055, 10.47, 5.09, 0.055],
-        [9.3, 5.5, -0.055, 10.47, 5.55, 0.055],
-        [10.52, 4.08, -0.055, 10.95, 4.13, 0.055],
-        [10.52, 5.04, -0.055, 10.95, 5.09, 0.055],
-        [10.52, 5.5, -0.055, 10.95, 5.55, 0.055]
-      ],
-      "Upper front right window glass": [
-        [9.3, 4.13, -0.022, 10.47, 4.4, 0.022],
-        [9.3, 4.45, -0.022, 10.47, 4.72, 0.022],
-        [9.3, 4.77, -0.022, 10.47, 5.04, 0.022],
-        [9.3, 5.09, -0.022, 10.47, 5.5, 0.022],
-        [10.52, 4.13, -0.022, 10.95, 5.04, 0.022]
-      ],
-      "Upper front vent panel": [
-        [10.52, 5.09, -0.03, 10.95, 5.5, 0.03]
-      ],
-      "Upper front vent louvre": [
-        [10.56, 5.17, -0.05, 10.91, 5.2, -0.03],
-        [10.56, 5.235, -0.05, 10.91, 5.265, -0.03],
-        [10.56, 5.3, -0.05, 10.91, 5.33, -0.03],
-        [10.56, 5.365, -0.05, 10.91, 5.395, -0.03],
-        [10.56, 5.43, -0.05, 10.91, 5.46, -0.03]
-      ],
-      "Upper front accent sill": [
-        [9.05, 3.88, -0.43, 11.14, 4.08, -0.08]
-      ],
-      "Upper front accent frame left": [
-        [9.05, 4.08, -0.43, 9.25, 5.63, -0.08]
-      ],
-      "Upper front accent canopy": [
-        [9.05, 5.63, -0.43, 11.14, 5.83, -0.08]
-      ],
-      "First floor front step wall": [
-        [8.42, 3.3, 0, 8.58, 6.3, 1.125]
-      ],
-      "First floor rear bathroom wall": [
-        [1.945, 3.3, 14.875, 2.105, 6.3, 15.86],
-        [1.945, 3.3, 15.86, 2.105, 4.69, 16.78],
-        [1.945, 5.92, 15.86, 2.105, 6.3, 16.78],
-        [1.945, 3.3, 16.78, 2.105, 6.3, 17.24],
-        [1.945, 3.3, 17.24, 2.105, 4.69, 18.16],
-        [1.945, 5.92, 17.24, 2.105, 6.3, 18.16],
-        [1.945, 3.3, 18.16, 2.105, 6.3, 19]
-      ],
-      "Upper rear bathroom light 2 glass": [
-        [1.99, 4.69, 15.86, 2.06, 5.92, 16.78]
-      ],
-      "Upper rear bathroom light 2 mullion": [
-        [1.97, 4.69, 15.837, 2.08, 5.92, 15.883],
-        [1.97, 4.69, 16.757, 2.08, 5.92, 16.803]
-      ],
-      "Upper rear bathroom light 2 rail": [
-        [1.965, 4.668, 15.86, 2.085, 4.712, 16.78],
-        [1.965, 5.438, 15.86, 2.085, 5.482, 16.78],
-        [1.965, 5.898, 15.86, 2.085, 5.942, 16.78]
-      ],
-      "Upper rear bathroom light 2 upper divider": [
-        [1.97, 5.482, 16.297, 2.08, 5.898, 16.343]
-      ],
-      "Upper rear bathroom light 1 glass": [
-        [1.99, 4.69, 17.24, 2.06, 5.92, 18.16]
-      ],
-      "Upper rear bathroom light 1 mullion": [
-        [1.97, 4.69, 17.217, 2.08, 5.92, 17.263],
-        [1.97, 4.69, 18.137, 2.08, 5.92, 18.183]
-      ],
-      "Upper rear bathroom light 1 rail": [
-        [1.965, 4.668, 17.24, 2.085, 4.712, 18.16],
-        [1.965, 5.438, 17.24, 2.085, 5.482, 18.16],
-        [1.965, 5.898, 17.24, 2.085, 5.942, 18.16]
-      ],
-      "Upper rear bathroom light 1 upper divider": [
-        [1.97, 5.482, 17.677, 2.08, 5.898, 17.723]
-      ],
-      "Front balcony railing post": [
-        [4.625, 3.3, -0.27, 4.645, 4.22, -0.23],
-        [5.258, 3.3, -0.27, 5.278, 4.22, -0.23],
-        [5.891, 3.3, -0.27, 5.911, 4.22, -0.23],
-        [6.524, 3.3, -0.27, 6.544, 4.22, -0.23],
-        [7.157, 3.3, -0.27, 7.177, 4.22, -0.23],
-        [7.79, 3.3, -0.27, 7.81, 4.22, -0.23],
-        [8.423, 3.3, -0.27, 8.443, 4.22, -0.23],
-        [4.675, 3.3, -0.27, 4.695, 4.22, -0.23],
-        [5.308, 3.3, -0.27, 5.328, 4.22, -0.23],
-        [5.941, 3.3, -0.27, 5.961, 4.22, -0.23],
-        [6.574, 3.3, -0.27, 6.594, 4.22, -0.23],
-        [7.207, 3.3, -0.27, 7.227, 4.22, -0.23],
-        [7.84, 3.3, -0.27, 7.86, 4.22, -0.23],
-        [8.473, 3.3, -0.27, 8.493, 4.22, -0.23]
-      ],
-      "Front balcony side post": [
-        [4.625, 3.3, 0.16, 4.665, 4.22, 0.18],
-        [4.625, 3.3, 0.57, 4.665, 4.22, 0.59],
-        [4.625, 3.3, 0.98, 4.665, 4.22, 1],
-        [4.625, 3.3, 0.21, 4.665, 4.22, 0.23],
-        [4.625, 3.3, 0.62, 4.665, 4.22, 0.64],
-        [4.625, 3.3, 1.03, 4.665, 4.22, 1.05]
-      ],
-      "Front balcony railing": [
-        [4.62, 3.44, -0.27, 8.5, 3.458, -0.23],
-        [4.62, 3.59, -0.27, 8.5, 3.608, -0.23],
-        [4.62, 3.74, -0.27, 8.5, 3.758, -0.23],
-        [4.62, 3.89, -0.27, 8.5, 3.908, -0.23],
-        [4.62, 4.04, -0.27, 8.5, 4.058, -0.23],
-        [4.62, 4.2, -0.27, 8.5, 4.24, -0.23]
-      ],
-      "Front balcony left return rail": [
-        [4.62, 3.44, -0.23, 4.66, 3.458, 1.05],
-        [4.62, 3.59, -0.23, 4.66, 3.608, 1.05],
-        [4.62, 3.74, -0.23, 4.66, 3.758, 1.05],
-        [4.62, 3.89, -0.23, 4.66, 3.908, 1.05],
-        [4.62, 4.04, -0.23, 4.66, 4.058, 1.05],
-        [4.62, 4.2, -0.23, 4.66, 4.24, 1.05]
-      ],
-      "Front balcony right return rail": [
-        [8.46, 3.44, -0.23, 8.5, 3.458, -0.08],
-        [8.46, 3.59, -0.23, 8.5, 3.608, -0.08],
-        [8.46, 3.74, -0.23, 8.5, 3.758, -0.08],
-        [8.46, 3.89, -0.23, 8.5, 3.908, -0.08],
-        [8.46, 4.04, -0.23, 8.5, 4.058, -0.08],
-        [8.46, 4.2, -0.23, 8.5, 4.24, -0.08]
-      ],
-      "Front balcony fascia": [
-        [4.625, 3.08, -0.33, 8.5, 3.3, -0.2]
-      ],
-      "Master dressing partition": [
-        [8.445, 3.3, 1.125, 8.555, 6.3, 4],
-        [8.445, 5.45, 4, 8.555, 6.3, 5],
-        [8.445, 3.3, 5, 8.555, 6.3, 5.375]
-      ],
-      "Dressing bathroom partition": [
-        [8.5, 3.3, 3.195, 9.625, 6.3, 3.305],
-        [9.625, 5.45, 3.195, 10.55, 6.3, 3.305],
-        [10.55, 3.3, 3.195, 11.75, 6.3, 3.305]
-      ],
-      "First bathroom inner partition": [
-        [4.82, 3.3, 14.955, 4.93, 6.3, 14.97],
-        [4.82, 5.45, 14.97, 4.93, 6.3, 15.795],
-        [4.82, 3.3, 15.795, 4.93, 6.3, 17.3],
-        [4.82, 5.45, 17.3, 4.93, 6.3, 18.125],
-        [4.82, 3.3, 18.125, 4.93, 6.3, 18.69]
-      ],
-      "Upper courtyard back wall": [
-        [4.67, 3.3, 5.375, 4.83, 6.3, 6],
-        [4.67, 3.3, 6, 4.83, 4.7, 6.88],
-        [4.67, 5.95, 6, 4.83, 6.3, 6.88],
-        [4.67, 3.3, 6.88, 4.83, 6.3, 7.75],
-        [4.67, 3.3, 7.75, 4.83, 4.1, 9.875],
-        [4.67, 5.95, 7.75, 4.83, 6.3, 9.875],
-        [4.67, 3.3, 9.875, 4.83, 6.3, 10.375]
-      ],
-      "Upper courtyard large window glass": [
-        [4.715, 4.1, 7.75, 4.785, 5.95, 9.875]
-      ],
-      "Upper courtyard large window mullion": [
-        [4.695, 4.1, 7.727, 4.805, 5.95, 7.773],
-        [4.695, 4.1, 8.25825, 4.805, 5.95, 8.30425],
-        [4.695, 4.1, 9.32075, 4.805, 5.95, 9.36675],
-        [4.695, 4.1, 9.852, 4.805, 5.95, 9.898]
-      ],
-      "Upper courtyard large window rail": [
-        [4.69, 4.078, 7.75, 4.81, 4.122, 9.875],
-        [4.69, 4.633, 7.75, 4.81, 4.677, 9.875],
-        [4.69, 5.528, 7.75, 4.81, 5.572, 9.875],
-        [4.69, 5.928, 7.75, 4.81, 5.972, 9.875]
-      ],
-      "Upper courtyard small window glass": [
-        [4.715, 4.7, 6, 4.785, 5.95, 6.88]
-      ],
-      "Upper courtyard small window mullion": [
-        [4.695, 4.7, 5.977, 4.805, 5.95, 6.023],
-        [4.695, 4.7, 6.5402, 4.805, 5.95, 6.5862],
-        [4.695, 4.7, 6.857, 4.805, 5.95, 6.903]
-      ],
-      "Upper courtyard small window rail": [
-        [4.69, 4.678, 6, 4.81, 4.722, 6.88],
-        [4.69, 5.478, 6, 4.81, 5.522, 6.88],
-        [4.69, 5.928, 6, 4.81, 5.972, 6.88]
-      ],
-      "Upper courtyard small window sash": [
-        [4.7025, 4.722, 6.023, 4.7975, 4.767, 6.5402],
-        [4.7025, 5.433, 6.023, 4.7975, 5.478, 6.5402],
-        [4.7025, 4.767, 6.023, 4.7975, 5.433, 6.068],
-        [4.7025, 4.767, 6.4952, 4.7975, 5.433, 6.5402]
-      ],
-      "Rear bathroom stacked outer wall": [
-        [2.025, 3.3, 14.795, 4.875, 6.3, 14.955]
-      ],
-      "Study wall with terrace door": [
-        [8.5, 3.3, 13.495, 9.675, 6.3, 13.655],
-        [9.675, 5.45, 13.495, 10.575, 6.3, 13.655],
-        [10.575, 3.3, 13.495, 11.75, 6.3, 13.655]
-      ],
-      "Study door to service terrace": [
-        [9.675, 3.3, 13.52, 10.575, 5.45, 13.63]
-      ],
-      "Study terrace door frame": [
-        [9.65, 3.3, 13.5, 9.7, 5.48, 13.65],
-        [10.55, 3.3, 13.5, 10.6, 5.48, 13.65]
-      ],
-      "Study terrace door lintel": [
-        [9.675, 5.43, 13.5, 10.575, 5.48, 13.65]
-      ],
-      "Servant room terrace wall": [
-        [8.42, 3.3, 15.875, 8.58, 6.3, 16],
-        [8.42, 5.45, 16, 8.58, 6.3, 16.875],
-        [8.42, 3.3, 16.875, 8.58, 6.3, 17.15],
-        [8.42, 3.3, 17.15, 8.58, 4.1, 18.45],
-        [8.42, 5.75, 17.15, 8.58, 6.3, 18.45],
-        [8.42, 3.3, 18.45, 8.58, 6.3, 18.77]
-      ],
-      "Servant room door to terrace": [
-        [8.445, 3.3, 16, 8.555, 5.45, 16.875]
-      ],
-      "Servant room south wall": [
-        [4.875, 3.3, 15.795, 8.5, 6.3, 15.955]
-      ],
-      "Lounge void side curb": [
-        [6.385, 3.3, 7.24, 6.575, 3.42, 10.375]
-      ],
-      "Lounge void rear curb": [
-        [4.83, 3.3, 10.375, 6.575, 3.42, 10.565]
-      ],
-      "Lounge guard side post": [
-        [6.455, 3.42, 7.27, 6.505, 4.32, 7.288],
-        [6.455, 3.42, 8.05, 6.505, 4.32, 8.068],
-        [6.455, 3.42, 8.83, 6.505, 4.32, 8.848],
-        [6.455, 3.42, 9.61, 6.505, 4.32, 9.628],
-        [6.455, 3.42, 10.39, 6.505, 4.32, 10.408],
-        [6.455, 3.42, 7.32, 6.505, 4.32, 7.338],
-        [6.455, 3.42, 8.1, 6.505, 4.32, 8.118],
-        [6.455, 3.42, 8.88, 6.505, 4.32, 8.898],
-        [6.455, 3.42, 9.66, 6.505, 4.32, 9.678],
-        [6.455, 3.42, 10.44, 6.505, 4.32, 10.458]
-      ],
-      "Lounge guard rear post": [
-        [4.87, 3.42, 10.445, 4.888, 4.32, 10.495],
-        [5.54, 3.42, 10.445, 5.558, 4.32, 10.495],
-        [6.21, 3.42, 10.445, 6.228, 4.32, 10.495],
-        [4.92, 3.42, 10.445, 4.938, 4.32, 10.495],
-        [5.59, 3.42, 10.445, 5.608, 4.32, 10.495],
-        [6.26, 3.42, 10.445, 6.278, 4.32, 10.495]
-      ],
-      "Lounge guard side rail": [
-        [6.4695, 3.56, 7.24, 6.4905, 3.581, 10.4595],
-        [6.4695, 3.71, 7.24, 6.4905, 3.731, 10.4595],
-        [6.4695, 3.86, 7.24, 6.4905, 3.881, 10.4595],
-        [6.4695, 4.01, 7.24, 6.4905, 4.031, 10.4595],
-        [6.4695, 4.16, 7.24, 6.4905, 4.181, 10.4595],
-        [6.456, 4.3, 7.24, 6.504, 4.348, 10.446]
-      ],
-      "Lounge guard rear rail": [
-        [4.83, 3.56, 10.4595, 6.4905, 3.581, 10.4805],
-        [4.83, 3.71, 10.4595, 6.4905, 3.731, 10.4805],
-        [4.83, 3.86, 10.4595, 6.4905, 3.881, 10.4805],
-        [4.83, 4.01, 10.4595, 6.4905, 4.031, 10.4805],
-        [4.83, 4.16, 10.4595, 6.4905, 4.181, 10.4805],
-        [4.83, 4.3, 10.446, 6.504, 4.348, 10.494]
-      ],
-      "Rear solid exterior wall": [
-        [2.025, 3.3, 18.92, 4.875, 6.3, 19.08]
-      ],
-      "Servant terrace window": [
-        [8.465, 4.1, 17.15, 8.535, 5.75, 18.45]
-      ],
-      "Servant terrace window upright": [
-        [8.44, 4.1, 17.13, 8.55, 5.75, 17.175],
-        [8.44, 4.1, 17.78, 8.55, 5.75, 17.825],
-        [8.44, 4.1, 18.43, 8.55, 5.75, 18.475]
-      ],
-      "Servant terrace window rail": [
-        [8.44, 4.08, 17.15, 8.55, 4.125, 18.45],
-        [8.44, 5.73, 17.15, 8.55, 5.775, 18.45]
-      ],
-      "First floor neighbour wall": [
-        [11.675, 3.3, 0, 11.825, 6.3, 13.575]
-      ],
-      "First floor front master wall": [
-        [1.25, 3.3, 1.05, 4.65, 6.3, 1.2],
-        [4.65, 3.3, 1.05, 5.78, 3.35, 1.2],
-        [4.65, 5.74, 1.05, 5.78, 6.3, 1.2],
-        [5.78, 3.3, 1.05, 6.04, 6.3, 1.2],
-        [6.04, 5.74, 1.05, 8.07, 6.3, 1.2],
-        [8.07, 3.3, 1.05, 8.5, 6.3, 1.2]
-      ],
-      "Master front window group glazing": [
-        [4.65, 3.35, 1.103, 5.78, 5.74, 1.147]
-      ],
-      "Master front window group jamb or mullion": [
-        [4.624, 3.35, 1.0735, 4.676, 5.74, 1.1765],
-        [5.754, 3.35, 1.0735, 5.806, 5.74, 1.1765]
-      ],
-      "Master front window group crossbar": [
-        [4.65, 3.351, 1.0735, 5.78, 3.395, 1.1765],
-        [4.65, 3.878, 1.0735, 5.78, 3.922, 1.1765],
-        [4.65, 5.198, 1.0735, 5.78, 5.242, 1.1765],
-        [4.65, 5.695, 1.0735, 5.78, 5.739, 1.1765]
-      ],
-      "Master balcony access glazing": [
-        [6.04, 3.3, 1.103, 7.18, 5.74, 1.147]
-      ],
-      "Master balcony access door": [
-        [7.18, 3.3, 1.1, 8.07, 5.22, 1.15]
-      ],
-      "Master balcony access transom": [
-        [7.18, 5.22, 1.103, 8.07, 5.74, 1.147]
-      ],
-      "Master balcony access jamb or mullion": [
-        [6.014, 3.3, 1.0735, 6.066, 5.74, 1.1765],
-        [7.154, 3.3, 1.0735, 7.206, 5.74, 1.1765],
-        [8.044, 3.3, 1.0735, 8.096, 5.74, 1.1765]
-      ],
-      "Master balcony access crossbar": [
-        [6.04, 3.301, 1.0735, 8.07, 3.345, 1.1765],
-        [6.04, 5.198, 1.0735, 8.07, 5.242, 1.1765],
-        [6.04, 5.695, 1.0735, 8.07, 5.739, 1.1765],
-        [6.04, 3.878, 1.0735, 7.18, 3.922, 1.1765]
-      ],
-      "Master balcony casement divider": [
-        [5.19, 3.922, 1.0735, 5.24, 5.198, 1.1765],
-        [6.58, 3.922, 1.0735, 6.63, 5.198, 1.1765]
-      ],
-      "First floor master side wall": [
-        [1.175, 3.3, 1.125, 1.325, 6.3, 1.34],
-        [1.175, 3.3, 1.34, 1.325, 3.36, 1.72],
-        [1.175, 5.81, 1.34, 1.325, 6.3, 1.72],
-        [1.175, 3.3, 1.72, 1.325, 6.3, 3.02],
-        [1.175, 3.3, 3.02, 1.325, 3.705, 5.295],
-        [1.175, 5.34, 3.02, 1.325, 6.3, 5.295],
-        [1.175, 3.3, 5.295, 1.325, 6.3, 5.375]
-      ],
-      "Master side corner light glass": [
-        [1.215, 3.36, 1.34, 1.285, 5.81, 1.72]
-      ],
-      "Master side corner light mullion": [
-        [1.195, 3.36, 1.317, 1.305, 5.81, 1.363],
-        [1.195, 3.36, 1.697, 1.305, 5.81, 1.743]
-      ],
-      "Master side corner light rail": [
-        [1.19, 3.338, 1.34, 1.31, 3.382, 1.72],
-        [1.19, 5.788, 1.34, 1.31, 5.832, 1.72]
-      ],
-      "Master bay lower apron": [
-        [0.855, 3.49, 3.02, 1.175, 3.705, 5.295]
-      ],
-      "Master bay interior sill": [
-        [0.855, 3.705, 3.02, 1.45, 3.78, 5.295]
-      ],
-      "Master bay head": [
-        [0.855, 5.34, 3.02, 1.175, 5.55, 5.295]
-      ],
-      "Master bay front reveal": [
-        [1.175, 3.78, 3.02, 1.325, 5.34, 3.09]
-      ],
-      "Master bay rear cheek": [
-        [0.855, 3.49, 5.295, 1.175, 5.55, 5.455]
-      ],
-      "Master side ribbon window jamb": [
-        [0.855, 3.78, 3.02, 0.925, 5.34, 3.09],
-        [0.855, 3.78, 5.225, 0.925, 5.34, 5.295]
-      ],
-      "Master side ribbon window rail": [
-        [0.855, 3.78, 3.09, 0.925, 3.815, 5.225],
-        [0.855, 4.3, 3.09, 0.925, 4.335, 5.225],
-        [0.855, 4.82, 3.09, 0.925, 4.855, 5.225],
-        [0.855, 5.305, 3.09, 0.925, 5.34, 5.225]
-      ],
-      "Master bay return rail": [
-        [0.925, 3.78, 3.02, 1.175, 3.815, 3.09],
-        [0.925, 4.3, 3.02, 1.175, 4.335, 3.09],
-        [0.925, 4.82, 3.02, 1.175, 4.855, 3.09],
-        [0.925, 5.305, 3.02, 1.175, 5.34, 3.09]
-      ],
-      "Master bay return jamb": [
-        [1.14, 3.78, 3.02, 1.175, 5.34, 3.09]
-      ],
-      "Master bay return glass": [
-        [0.925, 3.815, 3.039, 1.14, 4.3, 3.071],
-        [0.925, 4.335, 3.039, 1.14, 4.82, 3.071],
-        [0.925, 4.855, 3.039, 1.14, 5.305, 3.071]
-      ],
-      "Master side ribbon window glass": [
-        [0.874, 3.815, 3.09, 0.906, 4.3, 4.05075],
-        [0.874, 3.87, 4.10575, 0.906, 4.245, 5.17],
-        [0.874, 4.335, 3.09, 0.906, 4.82, 3.4743],
-        [0.874, 4.39, 3.5293, 0.906, 4.765, 4.5722],
-        [0.874, 4.335, 4.6272, 0.906, 4.82, 5.225],
-        [0.874, 4.855, 3.09, 0.906, 5.305, 4.05075],
-        [0.874, 4.91, 4.10575, 0.906, 5.25, 5.17]
-      ],
-      "Master side ribbon window sash stile": [
-        [0.86, 3.815, 4.05075, 0.92, 4.3, 4.10575],
-        [0.86, 3.815, 5.17, 0.92, 4.3, 5.225],
-        [0.86, 4.335, 3.4743, 0.92, 4.82, 3.5293],
-        [0.86, 4.335, 4.5722, 0.92, 4.82, 4.6272],
-        [0.86, 4.855, 4.05075, 0.92, 5.305, 4.10575],
-        [0.86, 4.855, 5.17, 0.92, 5.305, 5.225]
-      ],
-      "Master side ribbon window sash rail": [
-        [0.86, 3.815, 4.10575, 0.92, 3.87, 5.17],
-        [0.86, 4.245, 4.10575, 0.92, 4.3, 5.17],
-        [0.86, 4.335, 3.5293, 0.92, 4.39, 4.5722],
-        [0.86, 4.765, 3.5293, 0.92, 4.82, 4.5722],
-        [0.86, 4.855, 4.10575, 0.92, 4.91, 5.17],
-        [0.86, 5.25, 4.10575, 0.92, 5.305, 5.17]
-      ],
-      "Master wall toward court": [
-        [1.25, 3.3, 5.295, 4.75, 6.3, 5.455]
-      ],
-      "Master bedroom inner wall": [
-        [4.75, 3.3, 5.3, 7.22, 6.3, 5.45],
-        [7.22, 5.46, 5.3, 8.14, 6.3, 5.45],
-        [8.14, 3.3, 5.3, 8.5, 6.3, 5.45]
-      ],
-      "Bedroom 3 and landing terrace wall": [
-        [4.8, 3.3, 10.375, 4.95, 6.3, 11.98],
-        [4.8, 5.76, 11.98, 4.95, 6.3, 14.74],
-        [4.8, 3.3, 14.74, 4.95, 6.3, 14.875]
-      ],
-      "Bedroom 3 terrace opening glazing": [
-        [4.853, 3.3, 11.98, 4.897, 5.76, 13.83]
-      ],
-      "Bedroom 3 terrace opening door": [
-        [4.85, 3.3, 13.83, 4.9, 5.23, 14.74]
-      ],
-      "Bedroom 3 terrace opening transom": [
-        [4.853, 5.23, 13.83, 4.897, 5.76, 14.74]
-      ],
-      "Bedroom 3 terrace opening jamb or mullion": [
-        [4.8235, 3.3, 11.954, 4.9265, 5.76, 12.006],
-        [4.8235, 3.3, 12.864, 4.9265, 5.76, 12.916],
-        [4.8235, 3.3, 13.804, 4.9265, 5.76, 13.856],
-        [4.8235, 3.3, 14.714, 4.9265, 5.76, 14.766]
-      ],
-      "Bedroom 3 terrace opening crossbar": [
-        [4.8235, 3.301, 11.98, 4.9265, 3.345, 14.74],
-        [4.8235, 5.208, 11.98, 4.9265, 5.252, 14.74],
-        [4.8235, 5.715, 11.98, 4.9265, 5.759, 14.74],
-        [4.8235, 3.888, 11.98, 4.9265, 3.932, 13.83]
-      ],
-      "Bedroom 3 landing wall": [
-        [4.875, 3.3, 11.3, 7.37, 6.3, 11.45],
-        [7.37, 5.46, 11.3, 8.35, 6.3, 11.45],
-        [8.35, 3.3, 11.3, 8.5, 6.3, 11.45]
-      ],
-      "Study and bedroom partition": [
-        [8.425, 3.3, 10.375, 8.575, 6.3, 10.43],
-        [8.425, 5.46, 10.43, 8.575, 6.3, 11.32],
-        [8.425, 3.3, 11.32, 8.575, 6.3, 13.575]
-      ],
-      "Study wall along stair": [
-        [8.5, 3.3, 10.3, 11.75, 6.3, 10.45]
-      ],
-      "Bedroom 3 service terrace return": [
-        [9.045, 3.3, 13.575, 9.195, 6.3, 15.875]
-      ],
-      "Bedroom 3 recess plinth": [
-        [8.5, 3.3, 13.655, 9.045, 3.43, 15.795]
-      ],
-      "Bedroom 3 recess beam": [
-        [8.5, 5.92, 13.655, 9.045, 6.3, 15.795]
-      ],
-      "Recess return at service room": [
-        [8.5, 3.3, 15.795, 9.12, 6.3, 15.955]
-      ],
-      "First bathroom dividing wall": [
-        [2.025, 3.3, 17.05, 4.875, 6.3, 17.2]
-      ],
-      "Service terrace rear parapet": [
-        [8.58, 3.3, 16.81, 10.79, 4.27, 16.95]
-      ],
-      "Puja reveal beside lounge opening": [
-        [4.82, 3.3, 7.175, 6.48, 6.3, 7.305]
-      ],
-      "Terrace 02 opening pier": [
-        [-0.08, 3.3, 10.125, 0.27, 6.18, 10.36],
-        [-0.08, 3.3, 11.54, 0.27, 6.18, 11.78]
-      ],
-      "Terrace 02 seat back wall": [
-        [-0.08, 3.3, 10.36, 0.08, 4.28, 11.54]
-      ],
-      "Terrace 02 masonry seat": [
-        [0.08, 3.3, 10.36, 0.55, 3.68, 11.54]
-      ],
-      "Terrace 02 seat cap": [
-        [0.08, 3.68, 10.36, 0.55, 3.745, 11.54]
-      ],
-      "Terrace 02 road parapet": [
-        [-0.08, 3.3, 11.78, 0.08, 4.28, 14.795]
-      ],
-      "Terrace 02 rear parapet": [
-        [-0.08, 3.3, 14.795, 2.025, 4.28, 14.955]
-      ],
-      "Terrace 02 planter base": [
-        [-0.4, 3.86, 10.125, -0.08, 3.92, 11.78]
-      ],
-      "Terrace 02 planter front": [
-        [-0.4, 3.92, 10.125, -0.34, 4.24, 11.78]
-      ],
-      "Terrace 02 planter end": [
-        [-0.34, 3.92, 10.125, -0.08, 4.24, 10.185],
-        [-0.34, 3.92, 11.72, -0.08, 4.24, 11.78]
-      ],
-      "Terrace 02 court end wall": [
-        [0.27, 3.3, 10.125, 1.275, 4.28, 10.285]
-      ],
-      "Terrace 02 inner guard return": [
-        [4.67, 3.3, 10.125, 4.83, 4.28, 10.295]
-      ],
-      "Terrace 02 guard post": [
-        [1.605, 3.3, 10.18, 1.623, 4.28, 10.23],
-        [2.025, 3.3, 10.18, 2.043, 4.28, 10.23],
-        [2.445, 3.3, 10.18, 2.463, 4.28, 10.23],
-        [2.865, 3.3, 10.18, 2.883, 4.28, 10.23],
-        [3.285, 3.3, 10.18, 3.303, 4.28, 10.23],
-        [3.705, 3.3, 10.18, 3.723, 4.28, 10.23],
-        [4.125, 3.3, 10.18, 4.143, 4.28, 10.23],
-        [1.655, 3.3, 10.18, 1.673, 4.28, 10.23],
-        [2.075, 3.3, 10.18, 2.093, 4.28, 10.23],
-        [2.495, 3.3, 10.18, 2.513, 4.28, 10.23],
-        [2.915, 3.3, 10.18, 2.933, 4.28, 10.23],
-        [3.335, 3.3, 10.18, 3.353, 4.28, 10.23],
-        [3.755, 3.3, 10.18, 3.773, 4.28, 10.23],
-        [4.175, 3.3, 10.18, 4.193, 4.28, 10.23]
-      ],
-      "Terrace 02 guard end post": [
-        [1.475, 3.3, 10.18, 1.515, 4.28, 10.23],
-        [4.63, 3.3, 10.18, 4.67, 4.28, 10.23]
-      ],
-      "Terrace 02 guard rail": [
-        [1.475, 3.49, 10.18, 4.67, 3.522, 10.23],
-        [1.475, 3.68, 10.18, 4.67, 3.712, 10.23],
-        [1.475, 3.87, 10.18, 4.67, 3.902, 10.23],
-        [1.475, 4.06, 10.18, 4.67, 4.092, 10.23],
-        [1.475, 4.26, 10.18, 4.67, 4.292, 10.23]
-      ],
-      "Service terrace side parapet": [
-        [11.675, 3.3, 13.575, 11.825, 4.27, 16.95]
-      ],
-      "Service terrace outer stair return": [
-        [11.325, 3.3, 16.8, 11.675, 4.27, 16.95]
-      ],
-      "Upper stair enclosure by flight": [
-        [8.46, 3.3, 9.075, 10.52, 6.3, 9.225]
-      ],
-      "Upper rear window drip hood": [
-        [8.47, 5.8, 16.02, 8.97, 5.97, 18.63]
-      ],
-      "Upper bathroom and dressing rear wall": [
-        [8.5, 3.3, 5.3, 11.75, 6.3, 5.45]
-      ],
-      "Rear upper bedroom face": [
-        [4.875, 3.3, 18.69, 8.5, 6.3, 18.85]
-      ],
-      "Rear upper wall return": [
-        [4.795, 3.3, 18.77, 4.955, 6.3, 19]
-      ],
-      "Rear courtyard corner return": [
-        [4.75, 3.3, 10.295, 4.875, 6.3, 10.455]
-      ]
-    },
-    "roof": {
-      "Roof slab": [
-        [8.42, 6.3, -0.08, 11.825, 6.46, 1.05],
-        [1.175, 6.3, 1.05, 11.825, 6.46, 5.455],
-        [4.67, 6.3, 5.455, 11.825, 6.46, 7.41],
-        [4.67, 6.3, 10.23, 11.825, 6.46, 10.375],
-        [4.67, 6.3, 9.25, 9.17, 6.46, 10.23],
-        [11.58, 6.3, 9.25, 11.825, 6.46, 10.23],
-        [4.67, 6.3, 7.41, 10.54, 6.46, 9.25],
-        [11.58, 6.3, 7.41, 11.825, 6.46, 9.25],
-        [4.8, 6.3, 10.375, 11.825, 6.46, 13.655],
-        [4.8, 6.3, 13.655, 9.195, 6.46, 14.795],
-        [1.945, 6.3, 14.795, 9.195, 6.46, 15.955],
-        [1.945, 6.3, 15.955, 8.58, 6.46, 18.85],
-        [1.945, 6.3, 18.85, 4.955, 6.46, 19.08]
-      ]
-    },
-    "spiral": {
-      "Rear spiral centre pole": [
-        [10.77, -0.07, 17.82, 10.88, 4, 17.93]
-      ],
-      "Rear spiral tread": [
-        [10.753495, -0.07, 17.295158, 11.541333, -0.015, 17.964641],
-        [10.781842, 0.125, 17.512474, 11.63534, 0.18, 17.977658],
-        [10.814664, 0.32, 17.767375, 11.645332, 0.375, 17.980031],
-        [10.782459, 0.515, 17.772189, 11.636371, 0.57, 18.232762],
-        [10.753993, 0.71, 17.785005, 11.543961, 0.765, 18.451057],
-        [10.732888, 0.905, 17.807152, 11.37701, 0.96, 18.609627],
-        [10.721333, 1.1, 17.836333, 11.152827, 1.155, 18.692032],
-        [10.684849, 1.295, 17.860496, 10.930333, 1.35, 18.698756],
-        [10.433201, 1.49, 17.828047, 10.926613, 1.545, 18.678188],
-        [10.222174, 1.685, 17.800466, 10.912358, 1.74, 18.574348],
-        [10.073647, 1.88, 17.780613, 10.889046, 1.935, 18.398],
-        [10.003019, 2.075, 17.770546, 10.859094, 2.13, 18.167428],
-        [9.998907, 2.27, 17.697372, 10.844314, 2.325, 17.980473],
-        [10.031709, 2.465, 17.449999, 10.876265, 2.52, 17.975199],
-        [10.146758, 2.66, 17.24669, 10.902901, 2.715, 17.959535],
-        [10.332127, 2.855, 17.108524, 10.92146, 2.91, 17.935107],
-        [10.568596, 3.05, 17.049825, 10.930019, 3.105, 17.904448],
-        [10.719611, 3.245, 17.048332, 11.039727, 3.3, 17.899082]
-      ],
-      "Rear spiral railing post": [
-        [11.396675, -0.07, 17.399926, 11.442675, 0.88, 17.445926],
-        [11.548996, 0.32, 17.849608, 11.594996, 1.27, 17.895608],
-        [11.399557, 0.71, 18.300257, 11.445557, 1.66, 18.346257],
-        [11.008725, 1.1, 18.569826, 11.054725, 2.05, 18.615826],
-        [10.534384, 1.49, 18.549417, 10.580384, 2.44, 18.595417],
-        [10.16815, 1.88, 18.247276, 10.21415, 2.83, 18.293276],
-        [10.05797, 2.27, 17.785457, 10.10397, 3.22, 17.831457],
-        [10.248352, 2.66, 17.350519, 10.294352, 3.61, 17.396519],
-        [10.662389, 3.05, 17.118162, 10.708389, 4, 17.164162],
-        [10.902834, 3.245, 17.111837, 10.948834, 4.195, 17.157837]
-      ],
-      "Rear spiral handrail": [
-        [11.391389, 0.861357, 17.398319, 11.560798, 1.093643, 17.65995],
-        [11.506357, 1.056357, 17.616495, 11.598152, 1.288643, 17.891457],
-        [11.507948, 1.251357, 17.853896, 11.598081, 1.483643, 18.128834],
-        [11.394285, 1.446357, 18.085605, 11.562304, 1.678643, 18.347773],
-        [11.2216, 1.641357, 18.29548, 11.450084, 1.873643, 18.517696],
-        [11.007796, 1.836357, 18.461759, 11.273057, 2.068643, 18.620985],
-        [10.77504, 2.031357, 18.567205, 11.049575, 2.263643, 18.646931],
-        [10.537707, 2.226357, 18.545846, 10.812567, 2.458643, 18.647881],
-        [10.324475, 2.421357, 18.422871, 10.582532, 2.653643, 18.600763],
-        [10.163138, 2.616357, 18.243094, 10.377636, 2.848643, 18.4784],
-        [10.070421, 2.811357, 18.025153, 10.219122, 3.043643, 18.293477],
-        [10.055938, 3.006357, 17.791644, 10.123425, 3.238643, 18.065166],
-        [10.053969, 3.201357, 17.554861, 10.167688, 3.433643, 17.829057],
-        [10.112326, 3.396357, 17.347792, 10.299712, 3.628643, 17.601188],
-        [10.244572, 3.591357, 17.195383, 10.486199, 3.823643, 17.401707],
-        [10.436997, 3.786357, 17.113437, 10.707811, 4.018643, 17.251297],
-        [10.669649, 3.981357, 17.110448, 10.941574, 4.213643, 17.165551]
-      ]
-    },
-    "facade": {
-      "Master side red window sill": [
-        [0.64, 3.33, 2.86, 1.175, 3.49, 5.455]
-      ],
-      "Master side red window canopy": [
-        [0.64, 5.55, 2.86, 1.175, 5.73, 5.455]
-      ],
-      "Master side red window return": [
-        [0.64, 3.49, 5.295, 0.855, 5.55, 5.455]
-      ],
-      "Terrace 02 planter lintel": [
-        [-0.08, 6.18, 10.125, 0.27, 6.7, 11.78]
-      ],
-      "Terrace 02 pergola beam": [
-        [0.27, 6.18, 10.125, 4.83, 6.38, 10.305],
-        [0.27, 6.18, 11.6, 4.83, 6.38, 11.78]
-      ],
-      "Terrace 02 pergola wall beam": [
-        [4.65, 6.18, 10.305, 4.83, 6.38, 11.6]
-      ],
-      "Terrace 02 pergola slat": [
-        [0.45, 6.24, 10.305, 0.515, 6.35, 11.6],
-        [1, 6.24, 10.305, 1.065, 6.35, 11.6],
-        [1.55, 6.24, 10.305, 1.615, 6.35, 11.6],
-        [2.1, 6.24, 10.305, 2.165, 6.35, 11.6],
-        [2.65, 6.24, 10.305, 2.715, 6.35, 11.6],
-        [3.2, 6.24, 10.305, 3.265, 6.35, 11.6],
-        [3.75, 6.24, 10.305, 3.815, 6.35, 11.6],
-        [4.3, 6.24, 10.305, 4.365, 6.35, 11.6]
-      ],
-      "Front stone surround upright": [
-        [1.125, 0, 0.66, 1.775, 3.3, 1.17],
-        [1.125, 3.3, 0.66, 1.775, 5.95, 1.05]
-      ],
-      "Front stone surround top": [
-        [1.125, 5.95, 0.66, 8.5, 6.8, 1.05]
-      ],
-      "Front stone roof return": [
-        [1.125, 6.46, 1.05, 8.5, 6.8, 1.3]
-      ],
-      "Front tower red accent": [
-        [11.5, 0, -0.14, 11.75, 7.4, -0.08]
-      ],
-      "Front tower above roof": [
-        [11.15, 6.46, -0.08, 11.82, 7.4, 1.25]
-      ],
-      "Court pergola side beam": [
-        [1.225, 6.23, 5.455, 1.475, 6.45, 10.125]
-      ],
-      "Court pergola support": [
-        [1.275, 3.3, 10.075, 1.475, 6.23, 10.25]
-      ],
-      "Courtyard canopy red fascia": [
-        [1.1, 6.2, 5.455, 1.225, 6.38, 10.125]
-      ],
-      "Rear side window canopy": [
-        [1.77, 2.68, 15.5, 2.04, 2.84, 18.72],
-        [1.77, 5.98, 15.5, 2.04, 6.14, 18.72]
-      ],
-      "Court pergola slat": [
-        [1.475, 6.25, 6.15, 4.72, 6.38, 6.227],
-        [1.475, 6.25, 6.72, 4.72, 6.38, 6.797],
-        [1.475, 6.25, 7.29, 4.72, 6.38, 7.367],
-        [1.475, 6.25, 7.86, 4.72, 6.38, 7.937],
-        [1.475, 6.25, 8.43, 4.72, 6.38, 8.507],
-        [1.475, 6.25, 9, 4.72, 6.38, 9.077],
-        [1.475, 6.25, 9.57, 4.72, 6.38, 9.647]
-      ],
-      "Rear vent shaft face": [
-        [1.42, 0, 14.88, 1.56, 2.3, 15.68],
-        [1.42, 2.86, 14.88, 1.56, 6.11, 15.68],
-        [1.42, 6.71, 14.88, 1.56, 7.65, 15.68]
-      ],
-      "Vent shaft jamb": [
-        [1.42, 2.3, 14.88, 1.56, 2.86, 15.01],
-        [1.42, 2.3, 15.55, 1.56, 2.86, 15.68],
-        [1.42, 6.11, 14.88, 1.56, 6.71, 15.01],
-        [1.42, 6.11, 15.55, 1.56, 6.71, 15.68]
-      ],
-      "Vent stack side return": [
-        [1.55, 0, 14.88, 2.03, 7.65, 14.99],
-        [1.55, 0, 15.57, 2.03, 7.65, 15.68]
-      ],
-      "Vent shaft recess backing": [
-        [1.66, 2.3, 14.99, 2.03, 2.86, 15.57],
-        [1.66, 6.11, 14.99, 2.03, 6.71, 15.57]
-      ],
-      "Vent stack cap": [
-        [1.42, 7.62, 14.88, 2.06, 7.71, 15.69]
-      ]
-    },
-    "roof-head": {
-      "Rooftop room back wall": [
-        [8.45, 6.46, 10.23, 11.65, 8.5, 10.35]
-      ],
-      "Rooftop room side wall": [
-        [8.45, 6.46, 6.69, 8.57, 8.5, 10.35],
-        [11.53, 6.46, 6.69, 11.65, 8.5, 10.35]
-      ],
-      "Rooftop room roof": [
-        [8.45, 8.5, 6.69, 11.65, 8.64, 10.35]
-      ],
-      "Water tank platform": [
-        [9.3, 8.64, 7.525, 10.75, 8.82, 8.975]
-      ],
-      "Water tank": [
-        [9.425, 8.82, 7.65, 10.625, 10.09, 8.85]
-      ],
-      "Water tank lid": [
-        [9.805, 10.09, 8.03, 10.245, 10.16, 8.47]
-      ],
-      "Rooftop room front jamb": [
-        [8.45, 6.46, 6.675, 10.48, 8.5, 6.825],
-        [10.48, 8.4, 6.675, 11.42, 8.5, 6.825],
-        [11.42, 6.46, 6.675, 11.65, 8.5, 6.825]
-      ],
-      "Rooftop room door": [
-        [10.48, 6.46, 6.7175, 11.42, 8.4, 6.7825]
-      ],
-      "Roof parapet": [
-        [8.43, 6.46, 0, 8.57, 7.21, 1.125],
-        [8.5, 6.46, -0.07, 9.75, 7.21, 0.07],
-        [11.125, 6.46, -0.07, 11.15, 7.21, 0.07],
-        [11.68, 6.46, 1.25, 11.82, 7.32, 13.575],
-        [9.12, 6.46, 13.505, 11.75, 7.32, 13.645],
-        [9.05, 6.46, 13.575, 9.19, 7.32, 15.875],
-        [8.5, 6.46, 15.805, 9.12, 7.32, 15.945],
-        [8.43, 6.46, 15.875, 8.57, 7.32, 18.77],
-        [4.875, 6.46, 18.7, 8.5, 7.32, 18.84],
-        [4.805, 6.46, 18.77, 4.945, 7.32, 19],
-        [2.025, 6.46, 18.93, 4.875, 7.32, 19.07],
-        [1.955, 6.46, 14.875, 2.095, 7.32, 19],
-        [2.025, 6.46, 14.805, 4.875, 7.32, 14.945],
-        [4.805, 6.46, 10.375, 4.945, 7.32, 14.875],
-        [4.75, 6.46, 10.305, 4.875, 7.32, 10.445],
-        [4.68, 6.46, 5.375, 4.82, 7.32, 10.375],
-        [1.25, 6.46, 5.305, 4.75, 7.32, 5.445],
-        [1.18, 6.46, 1.125, 1.32, 7.32, 5.375]
-      ],
-      "Front roof guard rail": [
-        [9.75, 6.55, -0.02, 11.125, 6.585, 0.02],
-        [9.75, 6.673, -0.02, 11.125, 6.708, 0.02],
-        [9.75, 6.796, -0.02, 11.125, 6.831, 0.02],
-        [9.75, 6.919, -0.02, 11.125, 6.954, 0.02],
-        [9.75, 7.042, -0.02, 11.125, 7.077, 0.02],
-        [9.75, 7.165, -0.02, 11.125, 7.2, 0.02]
-      ],
-      "Front roof guard post": [
-        [9.75, 6.46, -0.025, 9.785, 7.2, 0.025],
-        [10.085, 6.46, -0.025, 10.12, 7.2, 0.025],
-        [10.42, 6.46, -0.025, 10.455, 7.2, 0.025],
-        [10.755, 6.46, -0.025, 10.79, 7.2, 0.025],
-        [11.09, 6.46, -0.025, 11.125, 7.2, 0.025]
-      ]
-    },
-    "site": {
-      "Paved side driveway": [
-        [-2.1, -0.45, -4.9725, 0.15, -0.37, 20.8]
-      ],
-      "Garden boundary path": [
-        [0.9, -0.13, -5.00437, 11.85, -0.07, -4.59]
-      ],
-      "Garden right side path": [
-        [11.35, -0.13, -4.59, 12, -0.07, -0.4]
-      ],
-      "Garden side retaining curb": [
-        [1.13, -0.39, -4.63, 1.29, -0.03, -1.5]
-      ],
-      "Front garden apron curb": [
-        [2.31, -0.37, -0.46, 11.51, 0.01, -0.33]
-      ],
-      "Front entrance steps": [
-        [0.25, -0.4, -0.42, 0.56, -0.27, 1.35],
-        [0.56, -0.4, -0.42, 0.87, -0.14, 1.35],
-        [0.87, -0.4, -0.42, 1.18, -0.01, 1.35]
-      ],
-      "Rear path": [
-        [2.03, -0.25, 19.16, 11.92, -0.07, 20.37]
-      ],
-      "Side road approach paving": [
-        [-0.02, -0.43, 1.35, 1.14, -0.36, 10.37]
-      ],
-      "Rear side paving": [
-        [0.05, -0.43, 14.9, 2.01, -0.35, 20.39]
-      ],
-      "Site soil": [
-        [-2.25, -0.6, -5.1, 12.25, -0.46, 21]
-      ],
-      "Front paved apron": [
-        [1.18, -0.38, -0.4, 11.74, 0, -0.08],
-        [1.18, -0.38, -0.08, 6.245, 0, 1.17]
-      ],
-      "Rear service paving": [
-        [8.38, -0.25, 19.08, 11.88, -0.07, 19.16],
-        [8.45, -0.25, 16.95, 11.88, -0.07, 19.08],
-        [11.825, -0.25, 15.38, 11.88, -0.07, 16.95]
-      ],
-      "Garden soil": [
-        [1.19, -0.43, -4.58, 11.35, -0.09, -1.53],
-        [1.192043, -0.43, -1.53, 11.35, -0.09, -1.394999],
-        [1.208346, -0.43, -1.394999, 11.35, -0.09, -1.261966],
-        [1.240713, -0.43, -1.261966, 11.35, -0.09, -1.132843],
-        [1.288672, -0.43, -1.132843, 11.35, -0.09, -1.00951],
-        [1.351525, -0.43, -1.00951, 11.35, -0.09, -0.893767],
-        [1.428355, -0.43, -0.893767, 11.35, -0.09, -0.787303],
-        [1.51804, -0.43, -0.787303, 11.35, -0.09, -0.691668],
-        [1.619275, -0.43, -0.691668, 11.35, -0.09, -0.608258],
-        [1.730582, -0.43, -0.608258, 11.35, -0.09, -0.538289],
-        [1.850338, -0.43, -0.538289, 11.35, -0.09, -0.482782],
-        [1.976797, -0.43, -0.482782, 11.35, -0.09, -0.442545],
-        [2.108114, -0.43, -0.442545, 11.35, -0.09, -0.418166],
-        [2.242376, -0.43, -0.418166, 11.35, -0.09, -0.41]
-      ],
-      "Curved garden edging": [
-        [1.117643, -0.38, -1.541466, 1.266444, 0.01, -1.383286],
-        [1.125973, -0.38, -1.414504, 1.290718, 0.01, -1.241725],
-        [1.151569, -0.38, -1.289226, 1.329856, 0.01, -1.104367],
-        [1.194058, -0.38, -1.167459, 1.383286, 0.01, -0.973216],
-        [1.25282, -0.38, -1.050979, 1.45023, 0.01, -0.850184],
-        [1.326998, -0.38, -0.941484, 1.529711, 0.01, -0.737066],
-        [1.41551, -0.38, -0.840571, 1.620571, 0.01, -0.63551],
-        [1.517066, -0.38, -0.749711, 1.721484, 0.01, -0.546998],
-        [1.630184, -0.38, -0.67023, 1.830979, 0.01, -0.47282],
-        [1.753216, -0.38, -0.603286, 1.947459, 0.01, -0.414058],
-        [1.884367, -0.38, -0.549856, 2.069226, 0.01, -0.371569],
-        [2.021725, -0.38, -0.510718, 2.194504, 0.01, -0.345973],
-        [2.163286, -0.38, -0.486444, 2.321466, 0.01, -0.337643]
-      ]
-    },
-    "boundary": {
-      "Front utility wall": [
-        [1.25, -0.5, -5.1, 1.91, 1.25, -4.98525],
-        [1.91, -0.5, -5.1, 2.22, 0.58, -4.98525],
-        [1.91, 0.93, -5.1, 2.22, 1.25, -4.98525],
-        [2.22, -0.5, -5.1, 3.15, 1.25, -4.98525]
-      ],
-      "Recessed utility meter panel": [
-        [1.91, 0.58, -5.055, 2.22, 0.93, -4.995]
-      ],
-      "Front compound wall": [
-        [3.15, -0.5, -5.1, 12.25, 1.2, -4.98525]
-      ],
-      "Side compound wall": [
-        [-2.25, -0.5, -4.94063, -2.07, 1.1, -4.4625],
-        [-2.25, -0.5, -4.284, -2.07, 1.1, -1.275],
-        [-2.25, -0.5, -1.0965, -2.07, 1.1, 20.75]
-      ],
-      "Rear compound wall": [
-        [0.5, -0.5, 20.82, 12.07, 1.05, 21]
-      ],
-      "Side boundary pier": [
-        [-2.25, -0.5, -4.4625, -1.97, 1.36, -4.284],
-        [-2.25, -0.5, -1.275, -1.97, 1.36, -1.0965]
-      ],
-      "Front gate pillar": [
-        [-2.25, -0.5, -5.1, -2, 1.25, -4.94063],
-        [1, -0.5, -5.1, 1.25, 1.25, -4.94063]
-      ],
-      "Front gate horizontal rail": [
-        [-2, -0.32, -5.075, -0.03, -0.288, -5.025],
-        [-2, -0.114571, -5.075, -0.03, -0.082571, -5.025],
-        [-2, 0.090857, -5.075, -0.03, 0.122857, -5.025],
-        [-2, 0.296286, -5.075, -0.03, 0.328286, -5.025],
-        [-2, 0.501714, -5.075, -0.03, 0.533714, -5.025],
-        [-2, 0.707143, -5.075, -0.03, 0.739143, -5.025],
-        [-2, 0.912571, -5.075, -0.03, 0.944571, -5.025],
-        [-2, 1.118, -5.075, -0.03, 1.15, -5.025],
-        [-0.01, -0.32, -5.075, 1, -0.288, -5.025],
-        [-0.01, -0.114571, -5.075, 1, -0.082571, -5.025],
-        [-0.01, 0.090857, -5.075, 1, 0.122857, -5.025],
-        [-0.01, 0.296286, -5.075, 1, 0.328286, -5.025],
-        [-0.01, 0.501714, -5.075, 1, 0.533714, -5.025],
-        [-0.01, 0.707143, -5.075, 1, 0.739143, -5.025],
-        [-0.01, 0.912571, -5.075, 1, 0.944571, -5.025],
-        [-0.01, 1.118, -5.075, 1, 1.15, -5.025]
-      ],
-      "Front gate upright": [
-        [-2, -0.32, -5.075, -1.968, 1.15, -5.025],
-        [-1.0938, -0.32, -5.075, -1.0618, 1.15, -5.025],
-        [-1.0338, -0.32, -5.075, -1.0018, 1.15, -5.025],
-        [-0.062, -0.32, -5.075, -0.03, 1.15, -5.025],
-        [-0.01, -0.32, -5.075, 0.022, 1.15, -5.025],
-        [0.4546, -0.32, -5.075, 0.4866, 1.15, -5.025],
-        [0.5146, -0.32, -5.075, 0.5466, 1.15, -5.025],
-        [0.968, -0.32, -5.075, 1, 1.15, -5.025]
-      ],
-      "Neighbour boundary wall": [
-        [12.07, -0.5, -4.98525, 12.25, 1.8, -1.1173],
-        [12.07, -0.5, -1.1173, 12.25, 2.6, -0.15032],
-        [12.07, -0.5, -0.15032, 12.25, 7.9, 16.44947],
-        [12.07, -0.5, 16.44947, 12.25, 6.85, 17.96632],
-        [12.07, -0.5, 17.96632, 12.25, 5.1, 19.48316],
-        [12.07, -0.5, 19.48316, 12.25, 3.5, 21]
-      ],
-      "Rear entrance brick pillar": [
-        [-2.25, -0.5, 20.75, -1.93, 1.35, 21.07],
-        [0.18, -0.5, 20.75, 0.5, 1.35, 21.07]
-      ],
-      "Rear boundary rail post": [
-        [0.5, 1.05, 20.86, 0.533, 1.68, 20.9],
-        [1.453917, 1.05, 20.86, 1.486917, 1.68, 20.9],
-        [2.407833, 1.05, 20.86, 2.440833, 1.68, 20.9],
-        [3.36175, 1.05, 20.86, 3.39475, 1.68, 20.9],
-        [4.315667, 1.05, 20.86, 4.348667, 1.68, 20.9],
-        [5.269583, 1.05, 20.86, 5.302583, 1.68, 20.9],
-        [6.2235, 1.05, 20.86, 6.2565, 1.68, 20.9],
-        [7.177417, 1.05, 20.86, 7.210417, 1.68, 20.9],
-        [8.131333, 1.05, 20.86, 8.164333, 1.68, 20.9],
-        [9.08525, 1.05, 20.86, 9.11825, 1.68, 20.9],
-        [10.039167, 1.05, 20.86, 10.072167, 1.68, 20.9],
-        [10.993083, 1.05, 20.86, 11.026083, 1.68, 20.9],
-        [11.947, 1.05, 20.86, 11.98, 1.68, 20.9]
-      ],
-      "Rear boundary rail": [
-        [0.5, 1.2, 20.86, 11.98, 1.223, 20.9],
-        [0.5, 1.39, 20.86, 11.98, 1.413, 20.9],
-        [0.5, 1.58, 20.86, 11.98, 1.603, 20.9]
-      ]
     }
   }
 }
