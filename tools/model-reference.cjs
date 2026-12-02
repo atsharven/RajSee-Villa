@@ -20,7 +20,7 @@ function geometryIndex(parts, solids) {
       }
     }
     const level = index[part.level] ??= {};
-    (level[part.name] ??= []).push([...low, ...high].map(n => Number(n.toFixed(6))));
+    (level[part.name] ??= []).push([...low, ...high].map(n => Number(n.toFixed(6)) || 0));
   }
   return index;
 }

@@ -9,6 +9,7 @@ RajSee.finishes = (() => {
     "red": "#aa6d5e",
     "frame": "#f3ebdd",
     "glass": "#557b85",
+    "frosted": "#b1c2c1",
     "door": "#b99977",
     "front-door": "#b99977",
     "metal": "#535d59",
@@ -98,5 +99,6 @@ RajSee.finishes = (() => {
     return rgb(hex).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   }
 
-  return { choices, samples, palette, rgb, linearRgb };
+  const isGlass = material => material === "glass" || material === "frosted";
+  return { choices, samples, palette, rgb, linearRgb, isGlass };
 })();

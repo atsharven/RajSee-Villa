@@ -2,14 +2,16 @@
 RajSee.data = (() => {
   const ground = 0;
   const { first, roof, deckThickness } = RajSee.dimensions.levels;
-  const soffit = height => Number((height - deckThickness).toFixed(2));
+  const soffit = height => height - deckThickness;
   const levels = {
     ground, first, roof, deckThickness,
     groundCeiling: soffit(first),
     firstCeiling: soffit(roof),
     sectionHeight: 1.22
   };
-  const labelHeights = { ground: ground + 0.18, first: first + 0.18, roof: 10.12 };
+  const head = RajSee.dimensions.roofHead;
+  const tankTop = roof + head.clearHeight + head.slabThickness + head.platformThickness + head.tankHeight;
+  const labelHeights = { ground: ground + 0.18, first: first + 0.18, roof: tankTop + 0.03 };
 
   const labels = {
     ground: [

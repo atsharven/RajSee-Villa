@@ -224,7 +224,7 @@ test("Finish studies override known surfaces and leave the base palette and geom
 });
 
 test("Glazing clears the villa's walls, decks, doors and projecting trim", () => {
-  const panes = parts.filter(p => p.material === "glass");
+  const panes = parts.filter(p => finishes.isGlass(p.material));
   const solidBoxes = parts.filter(p => !p.yaw && !p.tilt && !p.shape && p.material !== "frame");
   for (const pane of panes) for (const solid of solidBoxes) {
     if (pane !== solid) assert.ok(!overlaps(pane, solid), pane.name + " intersects " + solid.name);
@@ -300,4 +300,89 @@ test("Missing front tiles leave a continuous lintel and front boundary", () => {
   for (const y of [0,.45,1.18]) assert.ok(hasPoint(front[0],8,y,-5.04));
   assert.ok(parts.some(p => p.name === "Front stone surround top" && hasPoint(p,6.55,6.1,.75)));
   assert.ok(!parts.some(p => hasPoint(p,6.55,6.1,.64)), "Face ahead of the lintel must be clear");
+});
+
+test("The photo reference covers the original files, evidence links and every built solid", () => {
+  const { createHash } = require("node:crypto");
+  const { reference, geometryIndex } = require("../tools/model-reference.cjs");
+  const { photos, plan, dimensions } = reference;
+  const folder = path.resolve(__dirname, "..", reference.sourceFolder);
+  assert.deepEqual(fs.readdirSync(folder).sort(), [...Object.keys(photos), plan.file].sort());
+  const digest = name => createHash("sha256").update(fs.readFileSync(path.join(folder, name))).digest("hex");
+  assert.equal(digest(plan.file), plan.sha256);
+  assert.equal(photos[plan.image].kind, "drawing");
+  for (const [name, photo] of Object.entries(photos)) {
+    assert.equal(digest(name), photo.file.sha256, name);
+    assert.ok(photo.area, name);
+    for (const [group, evidence] of Object.entries(photo.dimensionEvidence || {})) {
+      assert.ok(photo.dimensionRefs.includes(group) && evidence.trim(), name + ": " + group);
+    }
+    const gps = photo.file.exif?.gps;
+    if (gps) {
+      assert.equal(typeof gps.hasCoordinates, "boolean", name);
+      assert.ok(Object.keys(gps).every(k => k === "hasCoordinates" || k === "method"), name);
+    }
+    if (photo.derivedFrom) assert.equal(photos[photo.derivedFrom].kind, "site photo", name);
+    assert.ok(photo.visible && photo.interpretedView && photo.assumptionsAndLimits, name);
+    for (const key of photo.dimensionRefs) assert.ok(key === "plan" || key in dimensions, name + ": " + key);
+    if (photo.kind === "concept") assert.deepEqual(photo.dimensionRefs, []);
+    for (const alias of photo.identicalFiles || []) assert.equal(photo.file.sha256, photos[alias].file.sha256);
+  }
+  for (const [key, group] of Object.entries(dimensions)) {
+    assert.ok(group.basis && group.definition && Object.values(group.values).every(Number.isFinite), key);
+    assert.ok(group.referenceViews?.length || group.evidenceLimit, key + " needs a source or an explicit limit");
+    for (const name of group.referenceViews || []) {
+      assert.equal(photos[name].kind, "site photo");
+      assert.ok(photos[name].dimensionRefs.includes(key), name + ": " + key);
+    }
+  }
+  assert.deepEqual(geometryIndex(parts, solids), reference.geometryIndex, "regenerate with node tools/export-model.cjs");
+});
+
+test("Changing reference values moves the corresponding floor, bay and kitchen geometry", () => {
+  const dimensions = structuredClone(RajSee.dimensions);
+  dimensions.levels.first += 0.20;
+  dimensions.levels.roof += 0.20;
+  dimensions.masterBay.sillAboveFirst += 0.05;
+  dimensions.kitchen.worktopHeight += 0.04;
+  const context = vm.createContext({ RajSee: { dimensions } });
+  for (const name of ["data", "build", "ground", "first", "exterior", "villa"]) {
+    vm.runInContext(fs.readFileSync(path.resolve(__dirname, "../src/model", name + ".js"), "utf8"), context);
+  }
+  const revised = context.RajSee.model.parts;
+  function offset(name, delta) {
+    const a = parts.find(p => p.name === name), b = revised.find(p => p.name === name);
+    assert.ok(near(b.p[1] - a.p[1], delta), name);
+  }
+  offset("Master bay interior sill", 0.25);
+  offset("Master side red window canopy", 0.25);
+  offset("Master balcony access glazing", 0.20);
+  offset("Water tank lid", 0.20);
+  offset("Kitchen tap stem", 0.04);
+  offset("Drawing soffit", 0);
+});
+
+test("Photographed door clearances, sidelight rails and rear vents survive reconstruction", () => {
+  const part = name => parts.find(p => p.name === name);
+  const partition = part("Servant room south wall");
+  const bathWall = parts.filter(p => p.name === "First bathroom inner partition");
+  const doorClearance = { p: [4.85, levels.first, 14.97], s: [0.05, 2.15, 0.825] };
+  assert.ok([partition, ...bathWall].every(p => !overlaps(p, doorClearance)));
+  assert.ok(end(doorClearance, 2) <= partition.p[2] + 1e-6);
+  const hood = part("Rear entry recess hood"), recess = part("Rear entry recess wall");
+  assert.ok(hood.p[2] >= end(recess, 2) - 1e-6);
+
+  const sidelight = part("Existing right sidelight"), rail = part("Existing right sidelight rail");
+  assert.ok(near(rail.p[0], sidelight.p[0]) && near(end(rail, 0), end(sidelight, 0)));
+  assert.ok(rail.p[1] > 0 && end(rail, 1) < end(sidelight, 1));
+  const dividers = parts.filter(p => /rear bathroom light [12] upper divider/i.test(p.name));
+  assert.equal(dividers.length, 4);
+  for (const divider of dividers) {
+    const name = divider.name.replace(" upper divider", "");
+    const glass = part(name + " glass");
+    assert.equal(glass.material, "frosted");
+    assert.ok(divider.p[1] > glass.p[1] + glass.s[1] / 2);
+    const midZ = solids.center(divider)[2], lowY = glass.p[1] + glass.s[1] / 3;
+    assert.ok(!parts.some(p => p.name.startsWith(name) && p.material === "frame" && hasPoint(p, 2.025, lowY, midZ)));
+  }
 });
