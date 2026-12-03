@@ -6,6 +6,7 @@
   const message = status.querySelector("[role=status]"), retry = get("real-retry");
   const comparison = get("photo-comparison"), photo = get("site-photo");
   const cameraSelect = get("real-camera"), timeSelect = get("real-light"), qualitySelect = get("real-quality");
+  const garden = get("real-garden");
   const details = get("real-details"), brightness = get("real-brightness");
   const scripts = ["math", "sun", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
   const { floors, labels, boundary } = RajSee.controls;
@@ -103,7 +104,7 @@
         view: RajSee.controls.view, boundary: boundary.checked,
         camera: cameraPose(width / height),
         slot: Number(timeSelect.value), exposureStops: Number(brightness.value), quality: qualitySelect.value, appearance,
-        details: details.checked,
+        details: details.checked, lawn: garden.value === "grass",
         floorMirror: camera.floorMirror === true,
       });
       if (projection) roomLabels.draw(projection.project, width, height);
@@ -112,7 +113,9 @@
   function saveImage() {
     const note = get("image-status");
     const light = timeSelect.selectedOptions[0].text.split(" · ")[0].toLowerCase().replaceAll(" ", "-");
-    const filename = ["RajSee", RajSee.controls.view, cameraSelect.value, get("real-palette").value, light].join("-");
+    const nameParts = ["RajSee", RajSee.controls.view, cameraSelect.value, get("real-palette").value, light];
+    if (RajSee.controls.view === "villa") nameParts.push(garden.value);
+    const filename = nameParts.join("-");
     // Capture in the same task as the draw, before WebGL releases its drawing buffer.
     draw(canvas.clientWidth, canvas.clientHeight);
     if (!projection) return;
@@ -171,6 +174,7 @@
 
   function setFloor() {
     const view = RajSee.controls.view;
+    get("garden-option").hidden = view !== "villa";
     const { cameras, sectionAngles } = RajSee.adv.scene;
     const catalog = view === "villa" ? cameras : sectionAngles;
     if (catalog !== cameraCatalog) {
@@ -202,6 +206,7 @@
     };
     timeSelect.onchange = syncLight;
     brightness.onchange = qualitySelect.onchange = details.onchange = redraw;
+    garden.onchange = () => { clearHint(); redraw(); };
     syncLight();
   }
 
@@ -246,21 +251,27 @@
   }
   retry.onclick = openRenderer;
 
-  button.onclick = () => {
-    const opened = section.hidden;
+  function showMode(opened) {
     planning.hidden = opened;
     section.hidden = !opened;
-    button.firstChild.data = opened ? "Planning view " : "Realistic view ";
-    button.querySelector("span").textContent = opened ? "↙" : "↗";
-    button.setAttribute("aria-expanded", String(opened));
+    button.setAttribute("aria-pressed", String(opened));
+    get("planning-mode").setAttribute("aria-pressed", String(!opened));
     get("view-options").hidden = opened ? !renderer : get("model").hidden;
     clearHint();
     if (opened) openRenderer();
+  }
+  get("planning-mode").onclick = () => showMode(false);
+  get("open-planning").onclick = () => {
+    showMode(false);
+    if (RajSee.controls.view === "villa") floors.querySelector('[data-view="ground"]').click();
+  };
+  button.onclick = () => showMode(true);
+  get("open-realistic").onclick = () => {
+    floors.querySelector('[data-view="villa"]').click();
+    showMode(true);
   };
 
   if (typeof ResizeObserver === "function" && typeof WebGL2RenderingContext === "function" && typeof DecompressionStream === "function") {
-    button.hidden = false;
-    button.setAttribute("aria-controls","realistic");
-    button.setAttribute("aria-expanded","false");
+    button.hidden = get("open-realistic").hidden = false;
   }
 })();

@@ -1,7 +1,7 @@
 // Illustrative street trees. Branches and leaf cards stay outside the survey model.
 RajSee.adv.foliage = (() => {
   const { add, sub, cross, norm, mul } = RajSee.adv.math;
-  function build(materials) {
+  function build(materials, parts, atlas) {
     let seed = 23797;
     function random() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -11,7 +11,9 @@ RajSee.adv.foliage = (() => {
     const bark = materials.indexOf("trunk"), green = materials.indexOf("leaf");
     const vertex = (point, normal, material, skyVisibility = 1) => {
       const index = vertices.length / 9;
-      vertices.push(...point, ...normal, material, skyVisibility, 0);
+      // Leaves carry crown openness; other unbaked context uses the atlas daylight texel.
+      const uv = material === green ? [skyVisibility, 0] : [.5/atlas.width, .5/atlas.height];
+      vertices.push(...point, ...normal, material, ...uv);
       return index;
     };
     function branch(a, b, width, tip) {
@@ -40,15 +42,25 @@ RajSee.adv.foliage = (() => {
         const skyVisibility = .42 + .48*(r/size) + .10*z;
         const right = norm(cross(n, [Math.cos(a), 0, Math.sin(a)]));
         const up = cross(n, right);
-        const length = 0.11 + random()*0.18, width = length * (0.37 + random()*0.18);
-        const angle = random()*6.28;
-        const x = add(mul(right, Math.cos(angle)), mul(up, Math.sin(angle)));
-        const y = cross(n, x);
-        const first = vertex(add(p, mul(x, -length)), n, green, skyVisibility);
-        vertex(add(p, mul(y, width)), n, green, skyVisibility);
-        vertex(add(p, mul(x, length)), n, green, skyVisibility);
-        vertex(add(p, mul(y, -width)), n, green, skyVisibility);
-        cards.push(first, first+1, first+2, first, first+2, first+3);
+        // A short spray of leaflets shares a direction, with the outer tips drooping.
+        const angle = random()*2*Math.PI;
+        const shoot = add(mul(right, Math.cos(angle)), mul(up, Math.sin(angle)));
+        const across = cross(n, shoot);
+        const reach = .10 + random()*.13;
+        for (let j = 0; j < 5; j++) {
+          const side = j%2 ? -1 : 1, t = (j+1)/5;
+          const root = add(p, mul(shoot, (t-.5)*reach*2));
+          const axis = norm(add(mul(shoot,.5+t*.45), mul(across,side*(1.15-t*.55))));
+          const breadth = cross(n,axis), length = .08+random()*.095;
+          const middle = add(root,mul(axis,length*.47));
+          const tip = add(add(root,mul(axis,length)),[0,-length*.19,0]);
+          const width = length*(.16+random()*.1);
+          const first = vertex(root,n,green,skyVisibility*.80);
+          vertex(add(middle,mul(breadth,width)), n, green, skyVisibility);
+          vertex(tip,n,green,Math.min(1,skyVisibility*1.07));
+          vertex(add(middle,mul(breadth,-width)), n, green, skyVisibility);
+          cards.push(first,first+1,first+2,first,first+2,first+3);
+        }
       }
     }
     function tree(x, z, height, width, density = 1) {
@@ -103,7 +115,29 @@ RajSee.adv.foliage = (() => {
         cards.push(v,v+1,v+2);
       }
     }
-    return { vertices: new Float32Array(vertices), bark: indices, leaves: cards };
+    // Each tuft inherits its soil face's baked light. Keep hardware and edging exposed.
+    const turf = [], greenGrass = materials.indexOf("grass");
+    const obstacles = parts.filter(p => p.name.startsWith("Garden inspection cover") || p.name === "Curved garden edging");
+    for (const [index, bed] of parts.entries()) {
+      if (bed.name !== "Garden soil") continue;
+      const [x,y,z] = bed.p, [w,h,d] = bed.s, face = atlas.byPart[index][2];
+      for (let i = 0; i < w*d*105; i++) {
+        const bx = x+.018+random()*(w-.036), bz = z+random()*d;
+        if (obstacles.some(p => bx > p.p[0]-.04 && bx < p.p[0]+p.s[0]+.04 &&
+          bz > p.p[2]-.04 && bz < p.p[2]+p.s[2]+.04)) continue;
+        const u = (face.x + (bz-z)/d*face.w)/atlas.width, v = (face.y + (bx-x)/w*face.h)/atlas.height;
+        for (let j = 0; j < 4; j++) {
+          const a = random()*2*Math.PI, dx = Math.cos(a), dz = Math.sin(a);
+          const tip = .024 + random()*.042, half = .003 + random()*.003;
+          const start = vertices.length / 9;
+          for (const [side,lean,rise] of [[-half,0,0],[half,0,0],[0,tip*.56,tip]]) {
+            vertices.push(bx+side*dz+lean*dx,y+h+rise,bz-side*dx+lean*dz, dx*.50,.866,dz*.50,greenGrass,u,v);
+          }
+          turf.push(start,start+1,start+2);
+        }
+      }
+    }
+    return { vertices: new Float32Array(vertices), bark: indices, leaves: cards, turf };
   }
   return { build };
 })();

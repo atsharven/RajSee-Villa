@@ -39,9 +39,10 @@ RajSee.adv.surfaces = (() => {
     "kitchen-accent": { color: "#924849", rough: .79, pattern: 1, scale: .7 },
     ground: { color: "#958775", rough: 0.96, pattern: 7, scale: 2.5 },
     road: { color: "#77746e", rough: 0.94, pattern: 7, scale: 3.2 },
+    grass: { color: "#708651", rough: .95, pattern: 12 },
     verge: { color: "#9c915e", rough: .97, pattern: 9 },
     trunk: { color: "#655241", rough: 0.94, pattern: 7, scale: 1 },
-    leaf: { color: "#5d7247", rough: 0.91, pattern: 9 },
+    leaf: { color: "#527341", rough: 0.91, pattern: 9 },
   };
   // Accent on the room side of the long kitchen wall. Both drawing and picking use these limits.
   const accentMin = [11.662,1.45,10.5], accentMax = [11.688,3.14,15.3];
@@ -52,7 +53,7 @@ RajSee.adv.surfaces = (() => {
   const names = {
     wall: "Exterior walls", interior: "Interior walls", floor: "Other indoor floors", "master-floor": "Master and dressing floors",
     cream: "Facade stone", red: "Accent trim", frame: "Window frames",
-    earth: "Garden soil", metal: "Metalwork", stone: "Stone details", glass: "Clear glazing", frosted: "Bathroom privacy glass", trim: "Edging and curbs",
+    earth: "Garden soil", grass: "Garden grass", metal: "Metalwork", stone: "Stone details", glass: "Clear glazing", frosted: "Bathroom privacy glass", trim: "Edging and curbs",
     stair: "Stair treads", court: "Court paving", tank: "Water tank", bamboo: "Bamboo screens",
     brick: "Brick piers", "shaft-dark": "Shaft recess", steel: "Exposed steel",
     "front-door": "Front doors", door: "Other doors", cabinet: "Cabinets", counter: "Worktops",

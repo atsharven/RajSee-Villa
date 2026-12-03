@@ -57,7 +57,7 @@ RajSee.adv.mesh = (() => {
     throw Error("Villa lightmap exceeds the atlas limit");
   }
 
-  function build(parts, materials, atlas, { interior, paintRuns }, view = "villa", boundary = true) {
+  function build(parts, materials, atlas, { interior, paintRuns }, view = "villa", boundary = true, lawn = false) {
     const vertices = [], opaque = [], panes = [];
     let faceId = 0;
     const displayed = [];
@@ -86,7 +86,8 @@ RajSee.adv.mesh = (() => {
         const runs = face && paintRuns[id];
         const exterior = RajSee.solids.faceMaterial(part, side);
         let paint = exterior;
-        if (part.deck && face?.normal[1] < -.99) paint = "ceiling";
+        if (lawn && part.name === "Garden soil" && face?.normal[1] > .99) paint = "grass";
+        else if (part.deck && face?.normal[1] < -.99) paint = "ceiling";
         else if (part.deck && ["floor","master-floor","roof","terrace"].includes(paint) && face && Math.abs(face.normal[1]) < .01) paint = "wall";
         else if (face && interior[id]) paint = "interior";
 
@@ -114,7 +115,7 @@ RajSee.adv.mesh = (() => {
       }
       if (RajSee.finishes.isGlass(part.material)) panes.push({ mid, indices });
       else opaque.push(...indices);
-      displayed.push({ part, paints });
+      displayed.push({ part: paints[2] === "grass" ? { ...part, name: "Garden grass" } : part, paints });
     }
     return { vertices: new Float32Array(vertices), opaque: new Uint32Array(opaque), panes, displayed };
   }

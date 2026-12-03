@@ -6,8 +6,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   const { keys } = surfaces;
   const parts = scene.parts(), atlas = mesh.layout(parts);
   if (atlas.checksum !== assets.layout || atlas.width !== assets.width || atlas.height !== assets.height || atlas.faces.length !== assets.interior.length) throw Error("Villa lightmap needs rebuilding");
-  let model, pick, solidCount, leafCount, glassOrder, glassOffset, currentView, currentBoundary;
-  const plants = foliage.build(keys);
+  let model, pick, solidCount, leafCount, glassOrder, glassOffset, currentView, currentBoundary, currentLawn;
+  const plants = foliage.build(keys, parts, atlas);
   let hdr = Boolean(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
   const resources = [];
   function own(value, release) {
@@ -20,6 +20,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   const sceneProgram = clip => makeProgram(s.meshVS, s.meshFS(keys.length, keys.indexOf("floor"),
     keys.indexOf("master-floor"), keys.indexOf("leaf"), keys.indexOf("kitchen-accent"), keys.indexOf("interior"), clip));
   let programs, empty, vao, vertices, indices, lightmap, detail, emptyColor, shadow;
+  const maxShadowSize = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  let requestedShadowSize = 0;
   const renderbufferMax = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
   try {
     programs = {
@@ -48,8 +50,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     lightmap = texture(atlas.width, atlas.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, assets.light);
     detail = own(gpu.textureArray(gl, assets.images), t => gl.deleteTexture(t));
     emptyColor = texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
-    const shadowSize = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
-    shadow = own(gpu.target(gl, shadowSize, shadowSize, false, false, true), t => t.dispose());
+    resources.push(() => shadow?.dispose());
   } catch (error) {
     resources.reverse().forEach(release => release());
     throw error;
@@ -57,21 +58,24 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   const drawElements = (count, offset = 0) => gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, offset);
 
   // Reuse the same buffers. Floor changes are infrequent and only the visible mesh is resident.
-  function setSection(view, boundary) {
-    if (view === currentView && boundary === currentBoundary) return;
+  function setSection(view, boundary, lawn) {
+    lawn = view === "villa" && lawn;
+    if (view === currentView && boundary === currentBoundary && lawn === currentLawn) return;
+    currentLawn = lawn;
     currentView = view;
     currentBoundary = boundary;
-    model = mesh.build(parts, keys, atlas, assets, view, boundary);
+    model = mesh.build(parts, keys, atlas, assets, view, boundary, lawn);
     pick = RajSee.makePicker(model.displayed);
     const outdoors = view === "villa";
     const plantStart = model.vertices.length / mesh.stride;
     solidCount = model.opaque.length + (outdoors ? plants.bark.length : 0);
-    leafCount = outdoors ? plants.leaves.length : 0;
+    leafCount = outdoors ? plants.leaves.length + (lawn ? plants.turf.length : 0) : 0;
     const opaque = new Uint32Array(solidCount + leafCount);
     opaque.set(model.opaque);
     if (outdoors) {
       opaque.set(plants.bark.map(i => i + plantStart), model.opaque.length);
       opaque.set(plants.leaves.map(i => i + plantStart), solidCount);
+      if (lawn) opaque.set(plants.turf.map(i => i + plantStart), solidCount + plants.leaves.length);
     }
     glassOrder = new Uint32Array(model.panes.reduce((count, pane) => count + pane.indices.length, 0));
     glassOffset = opaque.byteLength;
@@ -97,9 +101,10 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   }
 
   function resize(quality, wantMirror, wantBloom, wantTransmission) {
-    const limit = quality === "detail" ? 2_200_000 : 850_000;
+    const ultra = quality === "ultra", balanced = quality === "balanced";
+    const limit = ultra ? 4_200_000 : balanced ? 850_000 : 2_200_000;
     const cssW = Math.max(canvas.clientWidth, 2), cssH = Math.max(canvas.clientHeight, 2);
-    const dpr = Math.min(devicePixelRatio || 1, quality === "detail" ? 1.8 : 1.05, Math.sqrt(limit/(cssW*cssH)), renderbufferMax/Math.max(cssW,cssH));
+    const dpr = Math.min((devicePixelRatio || 1) * (ultra ? 1.65 : 1), ultra ? 2.5 : balanced ? 1.05 : 1.8, Math.sqrt(limit/(cssW*cssH)), renderbufferMax/Math.max(cssW,cssH));
     function dimension(css) {
       const pixels = css * dpr;
       return pixels < 16 ? Math.max(2, Math.round(pixels)) : Math.floor(pixels / 16) * 16;
@@ -127,6 +132,24 @@ RajSee.adv.createRenderer = (canvas, assets) => {
       hdr = false;
       image = gpu.target(gl, w, h, false, true);
     }
+  }
+
+  function setShadowQuality(quality) {
+    const size = Math.min(maxShadowSize, quality === "ultra" ? 4096 : 2048);
+    if (size === requestedShadowSize) return;
+    requestedShadowSize = size;
+    if (shadow?.w === size) return;
+    let next;
+    try {
+      next = gpu.target(gl, size, size, false, false, true);
+    } catch (error) {
+      if (shadow && !gl.isContextLost()) return;
+      if (size <= 2048 || gl.isContextLost()) throw error;
+      next = gpu.target(gl, 2048, 2048, false, false, true);
+    }
+    shadow?.dispose();
+    shadow = next;
+    shadowSlot = lightSlot = -2;
   }
 
   function updateLight(slot) {
@@ -275,17 +298,18 @@ RajSee.adv.createRenderer = (canvas, assets) => {
 
   function draw(settings) {
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
-    setSection(settings.view ?? "villa", settings.boundary ?? true);
+    setSection(settings.view ?? "villa", settings.boundary ?? true, settings.lawn ?? false);
     const { eye, target, fov, inside } = settings.camera;
-    const wantBloom = hdr && settings.slot >= 0 && settings.quality === "detail";
+    const wantBloom = hdr && settings.slot >= 0 && settings.quality !== "balanced";
     let plane = null;
     if (hdr && currentView === "villa" && settings.slot >= 0) {
       if (settings.floorMirror) plane = floorPlane;
-      else if (settings.quality === "detail" && eye[2] < -.5 && target[2] > eye[2]) plane = glassPlane;
+      else if (settings.quality !== "balanced" && eye[2] < -.5 && target[2] > eye[2]) plane = glassPlane;
     }
-    const wantTransmission = hdr && currentView === "villa" && settings.quality === "detail" && settings.slot >= 0 && glassOrder.length > 0;
+    const wantTransmission = hdr && currentView === "villa" && settings.quality !== "balanced" && settings.slot >= 0 && glassOrder.length > 0;
     resize(settings.quality, Boolean(plane), wantBloom, wantTransmission);
     if (!mirror) plane = null;
+    setShadowQuality(settings.quality);
     updateLight(settings.slot);
     const exposure = lighting.studio ? 1 : (settings.camera.exposure ?? (inside ? 2.14 : .94)) * 2 ** (settings.exposureStops ?? 0);
     outputExposure = hdr ? 0 : exposure;
@@ -311,7 +335,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     if (levels.length) drawBloom(exposure);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.viewport(0,0,w,h);
-    programs.post.use().i("uScene",0).i("uBloom",1).f("uBloomK",levels.length ? .09 : 0)
+    programs.post.use().i("uScene",0).i("uBloom",1).f("uBloomK",levels.length ? .055 : 0)
       .v2("uPixel", [1/w, 1/h])
       .f("uStudio",Number(lighting.studio || !hdr)).f("uExposure",hdr ? exposure : 1);
     gpu.bind(gl,0,image.tex);

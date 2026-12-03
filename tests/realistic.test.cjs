@@ -109,6 +109,18 @@ test("Realistic meshes share the model and finish edits pack by material", () =>
   assert.notEqual(palette.wall,RajSee.finishes.palette().wall);
 });
 
+test("Grass replaces only the upper faces of the raised garden in the optional study", () => {
+  const surfacesFor = lawn => mesh.build(parts, surfaces.keys, atlas, paint, "villa", true, lawn).displayed;
+  const existing = surfacesFor(false), planted = surfacesFor(true);
+  const beds = existing.filter(({part}) => part.name === "Garden soil");
+  assert.ok(beds.length > 1);
+  for (const [i, { part, paints }] of existing.entries()) {
+    const grassFaces = planted[i].paints.flatMap((material, face) => material === "grass" ? [face] : []);
+    assert.deepEqual(grassFaces, part.name === "Garden soil" ? [2] : []);
+    if (grassFaces.length) assert.equal(paints[2], "earth");
+  }
+});
+
 test("Material samples switch the shader pattern, scan and metalness independently of tint edits", () => {
   const palette = RajSee.finishes.palette("chalk");
   const metal = surfaces.keys.indexOf("metal") * 4;

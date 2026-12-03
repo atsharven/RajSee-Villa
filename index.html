@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7f2">
   <meta name="description" content="Explore the existing Ansal A-60 villa, floor cutaways and finish studies.">
-  <title>RajSee Villa · Existing model</title>
+  <title>RajSee Villa · Renovation studio</title>
   <link rel="stylesheet" href="styles.css">
   <script src="src/model/dimensions.js" defer></script>
   <script src="src/model/data.js" defer></script>
@@ -26,22 +26,44 @@
 </head>
 <body>
   <header class="header">
-    <div>
-      <p class="location">Ansal A-60 · Ajmer</p>
-      <h1>RajSee Villa</h1>
-    </div>
-    <div class="header-actions">
-      <button class="mode-switch" id="view-mode" type="button" hidden>Realistic view <span aria-hidden="true">↗</span></button>
-      <a class="download" href="assets/rajsee-villa.glb" download>Download GLB <span aria-hidden="true">↓</span></a>
-    </div>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>RajSee Studio</a>
+    <nav aria-label="Main navigation"><a href="#workspace">Workspace</a><a href="#references">Project files</a></nav>
   </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="villa-name">
+      <div class="hero-copy">
+        <p class="location">Ansal A-60 <span> / </span> Ajmer, Rajasthan</p>
+        <h1 id="villa-name">RajSee<br><em>Villa</em></h1>
+        <p class="intro">Explore the house in daylight. Study its rooms, garden and finishes before choosing what to change.</p>
+        <div class="hero-actions">
+          <a class="primary-action" href="#workspace" id="open-realistic" hidden>Explore in 3D</a>
+          <a class="text-action" href="#workspace" id="open-planning">Open floor plans</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="assets/front-garden.webp" width="1280" height="960" alt="The villa seen from its front garden, with sandstone-coloured cladding framing the recessed balcony.">
+        <figcaption>Front garden <span>/</span> Site photograph</figcaption>
+      </figure>
+    </section>
 
-  <main>
-    <div class="views" id="floor-views" role="group" aria-label="Model view">
-      <button type="button" data-view="villa" aria-pressed="true">Whole villa</button>
-      <button type="button" data-view="ground" aria-pressed="false">Ground floor</button>
-      <button type="button" data-view="first" aria-pressed="false">First floor</button>
-      <button type="button" data-view="roof" aria-pressed="false">Roof</button>
+    <div class="workspace-heading" id="workspace">
+      <h2>Model workspace</h2>
+      <div class="modes" role="group" aria-label="Viewer mode">
+        <button id="planning-mode" type="button" aria-controls="planning" aria-pressed="true">Planning</button>
+        <button id="view-mode" type="button" aria-controls="realistic" aria-pressed="false" hidden>Realistic</button>
+      </div>
+    </div>
+    <div class="workspace-options">
+      <div class="views" id="floor-views" role="group" aria-label="Model view">
+        <button type="button" data-view="villa" aria-pressed="true">Whole villa</button>
+        <button type="button" data-view="ground" aria-pressed="false">Ground floor</button>
+        <button type="button" data-view="first" aria-pressed="false">First floor</button>
+        <button type="button" data-view="roof" aria-pressed="false">Roof</button>
+      </div>
+      <div class="view-options" id="view-options" hidden>
+        <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
+        <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
+      </div>
     </div>
     <section id="planning" aria-label="Villa model viewer">
       <div class="toolbar">
@@ -103,6 +125,11 @@
         <label>Quality <select id="real-quality">
           <option value="balanced">Balanced</option>
           <option value="detail">High</option>
+          <option value="ultra">Ultra · supersampled</option>
+        </select></label>
+        <label id="garden-option">Front garden <select id="real-garden">
+          <option value="grass" selected>Grass study</option>
+          <option value="soil">Existing soil</option>
         </select></label>
       </div>
       <div class="realistic-workspace">
@@ -125,7 +152,7 @@
         </div>
         <aside inert class="finish-panel" aria-labelledby="finish-heading">
           <h2 id="finish-heading">Finish study</h2>
-          <p>Pick a surface in the model or the list. Edits apply wherever that surface is used in this palette.</p>
+          <p>Select a surface to change its finish throughout this palette.</p>
           <details id="photo-comparison" hidden>
             <summary>Compare site photo</summary>
             <img id="site-photo" alt="">
@@ -150,16 +177,12 @@
         </aside>
       </div>
     </section>
-      <div class="view-options" id="view-options" hidden>
-        <span>Drag to rotate · Scroll or pinch to zoom</span>
-        <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
-        <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
-      </div>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" id="references">
     <p>Photo-based model · Approximate dimensions</p>
     <nav aria-label="Planning files">
+      <a href="assets/rajsee-villa.glb" download>Download 3D model</a>
       <a href="assets/existing-floor-cutaways.png">Floor cutaways</a>
       <a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan</a>
       <a href="docs/existing-condition-review.md">Model notes</a>

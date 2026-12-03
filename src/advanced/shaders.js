@@ -228,6 +228,14 @@ void main() {
         base *= mix(vec3(1.), vec3(.48,.68,.41),grass*.86);
       }
     }
+    if (pattern == 12) {
+      // Uneven growth across the bed, with finer blades fading into the distant canopy.
+      float growth = fbm(vec3(vW.xz * .85, 17.));
+      float fine = vnoise(vec3(vW.x * 105., vW.z * 43., 8.)) - .5;
+      float resolved = 1. - smoothstep(.008, .035, max(length(px), length(py)));
+      base *= mix(vec3(.61,.72,.65), vec3(1.24,1.14,.88), smoothstep(.27,.66,growth))
+        * (1. + .38 * fine * resolved);
+    }
     if (leaf) {
       float cluster = vnoise(vW * 1.6);
       base *= mix(vec3(.61,.71,.62),vec3(1.25,1.17,.91),cluster) * (.87 + .26*vnoise(vW*9.));
