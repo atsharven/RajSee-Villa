@@ -8,9 +8,10 @@
   const cameraSelect = get("real-camera"), timeSelect = get("real-light"), qualitySelect = get("real-quality");
   const garden = get("real-garden");
   const details = get("real-details"), brightness = get("real-brightness");
-  const scripts = ["math", "sun", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
+  const scripts = ["math", "sun", "daylight", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
   const { floors, labels, boundary } = RajSee.controls;
   const roomLabels = RajSee.roomLabels(get("real-labels"));
+  const brightnessValue = get("brightness-value");
   let projection, selectSurface;
   const clearHint = RajSee.bindInspect(canvas, (x,y) => projection?.pick(x,y), hit => {
     selectSurface(RajSee.adv.surfaces.pickMaterial(hit));
@@ -113,7 +114,8 @@
   }
   function saveImage() {
     const note = get("image-status");
-    const light = timeSelect.selectedOptions[0].text.split(" · ")[0].toLowerCase().replaceAll(" ", "-");
+    const light = timeSelect.selectedOptions[0].text.toLowerCase()
+      .replaceAll(" · ", "-").replaceAll(":", "-").replaceAll(" ", "-");
     const nameParts = ["RajSee", RajSee.controls.view, cameraSelect.value, get("real-palette").value, light];
     if (RajSee.controls.view === "villa") nameParts.push(garden.value);
     const filename = nameParts.join("-");
@@ -205,10 +207,16 @@
       brightness.disabled = Number(timeSelect.value) < 0;
       redraw();
     };
+    const syncBrightness = () => {
+      const stops = Number(brightness.value);
+      brightnessValue.value = stops === 0 ? "0 stops" : `${stops > 0 ? "+" : ""}${stops.toFixed(1)} stops`;
+    };
     timeSelect.onchange = syncLight;
-    brightness.onchange = qualitySelect.onchange = details.onchange = redraw;
+    brightness.oninput = () => { syncBrightness(); redraw(); };
+    qualitySelect.onchange = details.onchange = redraw;
     garden.onchange = () => { clearHint(); redraw(); };
     syncLight();
+    syncBrightness();
   }
 
   function initialize() {

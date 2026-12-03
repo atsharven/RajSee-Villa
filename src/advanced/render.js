@@ -88,11 +88,11 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, glassOffset + glassOrder.byteLength, gl.DYNAMIC_DRAW);
     gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, opaque);
     paneEye = null;
-    shadowSlot = lightSlot = -2;
+    shadowSlot = lightTime = -2;
   }
 
   let image, mirror, transmission, levels = [], lighting, palette, paletteRevision, shadowSlot = -1;
-  let lightSlot = -1, paneEye;
+  let lightTime = -2, lightIndex = 0, lightBlend = 0, paneEye;
 
   function releaseTargets() {
     image?.dispose(); mirror?.dispose(); transmission?.dispose();
@@ -149,21 +149,25 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     }
     shadow?.dispose();
     shadow = next;
-    shadowSlot = lightSlot = -2;
+    shadowSlot = lightTime = -2;
   }
 
-  function updateLight(slot) {
-    if (lightSlot === slot) return;
-    lightSlot = slot;
-    const studio = slot < 0, dir = sun.direction(sun.times[studio ? 1 : slot]);
+  function updateLight(hour) {
+    if (lightTime === hour) return;
+    lightTime = hour;
+    const studio = hour < 0;
+    const sample = RajSee.adv.daylight(studio ? sun.times[1] : hour);
+    const dir = sun.direction(sample.hour);
+    lightIndex = sample.index;
+    lightBlend = sample.blend;
     const p = sky.params(Math.asin(dir[1]), { studio });
     const sh = new Float32Array(sky.sh9(p, dir).flat());
     const midpoint = [5.1, 3.6, 8.2];
     const view = m.lookAt(m.add(midpoint, m.mul(dir, 48)), midpoint, [0,1,0]);
     const vp = m.multiply(m.ortho(-25,25,-23,23,0.1,85), view);
-    lighting = { studio, dir, p, sh, vp, energy: p.sunColor.map(c => c * p.sunIrradiance) };
-    if (studio || slot === shadowSlot) return;
-    shadowSlot = slot;
+    lighting = { studio, dir, p, sh, vp, lightIndex, lightBlend, energy: p.sunColor.map(c => c * p.sunIrradiance) };
+    if (studio || hour === shadowSlot) return;
+    shadowSlot = hour;
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadow.fbo);
     gl.viewport(0, 0, shadow.w, shadow.h);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -215,7 +219,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     skyUniforms(program.use()).mat("uVP", matrix).mat("uSunVP", sunVP)
       .v3("uCam", cameraPos).v3("uSunE", energy).v3("uSH[0]", sh)
       .v4("uMatA[0]", palette.A).v4("uMatB[0]", palette.B)
-      .v4("uClip", mirrored ? plane.clip : [0,0,0,1]).i("uLightSlot", Math.max(lightSlot, 0))
+      .v4("uClip", mirrored ? plane.clip : [0,0,0,1])
+      .i("uLightSlot", lighting.lightIndex).f("uLightBlend", lighting.lightBlend)
       .f("uDetails", Number(Boolean(settings.details && assets.images))).f("uShadowTexel", 1/shadow.w)
       .v2("uSceneSize", [w, h]).v2("uReflectionPixel", sampleMirror ? [1/mirror.w, 1/mirror.h] : [0,0])
       .i("uShadow",0).i("uLight",1).i("uDetailsMap",2).i("uReflection",3);

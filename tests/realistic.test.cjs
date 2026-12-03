@@ -4,7 +4,7 @@ const { gunzipSync } = require("node:zlib");
 const { readFileSync, existsSync } = require("node:fs");
 const path = require("node:path");
 const { fingerprint } = require("../tools/bake-light.cjs");
-for (const name of ["sky", "surfaces", "light-data"]) require("../src/advanced/" + name + ".js");
+for (const name of ["sun", "daylight", "sky", "surfaces", "light-data"]) require("../src/advanced/" + name + ".js");
 
 const { sun, sky, scene, mesh, surfaces, lightmap } = RajSee.adv;
 const parts = scene.parts();
@@ -43,6 +43,21 @@ test("Lighting uses IST solar directions, with morning east and afternoon west",
   const neutral = { zen: [1,1,1], hor: [1,1,1], gnd: [1,1,1], sunColor: [0,0,0], sunIrradiance: 0 };
   const sh = sky.sh9(neutral,[0,1,0]);
   for (const direction of [[0,1,0],[1,0,0],[0,0,-1]]) assert.ok(Math.abs(sky.irradiance(sh,direction)[0] - Math.PI) < .03);
+});
+
+test("Daylight options interpolate between baked times and clamp to the baked range", () => {
+  const morning = RajSee.adv.daylight(10);
+  assert.equal(morning.index, 0);
+  assert.ok(Math.abs(morning.blend - 2 / 7) < 1e-9);
+  assert.deepEqual(sun.direction(morning.hour), sun.direction(10));
+
+  const afternoon = RajSee.adv.daylight(14);
+  assert.equal(afternoon.index, 1);
+  assert.equal(afternoon.blend, .375);
+  assert.deepEqual(sun.direction(afternoon.hour), sun.direction(14));
+
+  assert.deepEqual(RajSee.adv.daylight(8), { hour: 9, index: 0, blend: 0 });
+  assert.deepEqual(RajSee.adv.daylight(18), { hour: 16.5, index: 1, blend: 1 });
 });
 
 test("The lightmap matches current geometry and preserves separate paint and time-dependent bounce", () => {

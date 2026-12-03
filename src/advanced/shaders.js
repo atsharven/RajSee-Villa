@@ -108,6 +108,7 @@ uniform vec3 uCam, uSunE;
 uniform float uShadowTexel, uDetails;
 uniform vec4 uClip;
 uniform int uLightSlot;
+uniform float uLightBlend;
 uniform vec2 uReflectionPixel, uSceneSize;
 uniform sampler2DShadow uShadow;
 uniform sampler2D uLight, uReflection;
@@ -261,7 +262,7 @@ void main() {
     direct = diffuse * uSunE * visible * (.22 + .60*abs(dot(n,uSunDir)) + through*vec3(.54,.68,.24));
   }
 
-  float transfer = baked[uLightSlot + 1];
+  float transfer = mix(baked[uLightSlot + 1], baked[uLightSlot + 2], uLightBlend);
   // Approximate the remaining diffuse bounces using the current sky and ground colours.
   vec3 roomBounce = mix(uGnd,uHor,.62) * vec3(1.06,1.0,.90);
   vec3 skyLight = max(shIrradiance(normalize(mix(n,normal,.4))), 0.);
