@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f2">
+  <meta name="theme-color" content="#192e39">
   <meta name="description" content="Explore the existing Ansal A-60 villa, floor cutaways and finish studies.">
   <title>RajSee Villa · Renovation studio</title>
   <link rel="stylesheet" href="styles.css">
+  <noscript><style>.modes, .inspector { display: none; } .workspace { display: block; } #fallback { grid-template-rows: minmax(0,1fr) auto; }</style></noscript>
   <script src="src/model/dimensions.js" defer></script>
   <script src="src/model/data.js" defer></script>
   <script src="src/model/build.js" defer></script>
@@ -25,164 +26,169 @@
   <script src="src/viewer/realistic.js" defer></script>
 </head>
 <body>
-  <header class="header">
-    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>RajSee Studio</a>
-    <nav aria-label="Main navigation"><a href="#workspace">Workspace</a><a href="#references">Project files</a></nav>
+  <a class="skip" href="#workspace">Skip to model</a>
+  <header class="masthead">
+    <a class="brand" href="#top"><i aria-hidden="true"></i>RajSee <span>Studio</span></a>
+    <nav aria-label="Project navigation"><a href="#references">Project files</a><a class="download" href="assets/rajsee-villa.glb" download>Download GLB</a></nav>
   </header>
+
   <main id="top">
-    <section class="hero" aria-labelledby="villa-name">
-      <div class="hero-copy">
-        <p class="location">Ansal A-60 <span> / </span> Ajmer, Rajasthan</p>
-        <h1 id="villa-name">RajSee<br><em>Villa</em></h1>
-        <p class="intro">Explore the house in daylight. Study its rooms, garden and finishes before choosing what to change.</p>
-        <div class="hero-actions">
-          <a class="primary-action" href="#workspace" id="open-realistic" hidden>Explore in 3D</a>
-          <a class="text-action" href="#workspace" id="open-planning">Open floor plans</a>
-        </div>
+    <header class="project">
+      <div>
+        <p class="location">Ansal A-60 <span>/</span> Ajmer, Rajasthan</p>
+        <h1>RajSee <em>Villa</em></h1>
       </div>
-      <figure class="hero-photo">
-        <img src="assets/front-garden.webp" width="1280" height="960" alt="The villa seen from its front garden, with sandstone-coloured cladding framing the recessed balcony.">
-        <figcaption>Front garden <span>/</span> Site photograph</figcaption>
-      </figure>
-    </section>
-
-    <div class="workspace-heading" id="workspace">
-      <h2>Model workspace</h2>
       <div class="modes" role="group" aria-label="Viewer mode">
-        <button id="planning-mode" type="button" aria-controls="planning" aria-pressed="true">Planning</button>
-        <button id="view-mode" type="button" aria-controls="realistic" aria-pressed="false" hidden>Realistic</button>
+        <button id="planning-mode" type="button" aria-pressed="true" aria-controls="planning">Planning</button>
+        <button id="view-mode" type="button" aria-pressed="false" aria-controls="realistic" hidden>Realistic</button>
       </div>
-    </div>
-    <div class="workspace-options">
-      <div class="views" id="floor-views" role="group" aria-label="Model view">
-        <button type="button" data-view="villa" aria-pressed="true">Whole villa</button>
-        <button type="button" data-view="ground" aria-pressed="false">Ground floor</button>
-        <button type="button" data-view="first" aria-pressed="false">First floor</button>
-        <button type="button" data-view="roof" aria-pressed="false">Roof</button>
-      </div>
-      <div class="view-options" id="view-options" hidden>
-        <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
-        <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
-      </div>
-    </div>
-    <section id="planning" aria-label="Villa model viewer">
-      <div class="toolbar">
-        <div class="settings" data-webgl hidden>
-          <label><span>Angle</span>
-            <select id="angle">
-              <option value="axon">Axonometric</option>
-              <option value="plan">Top plan</option>
-              <option value="front">Front</option>
-              <option value="court">Court side</option>
-              <option value="rear">Rear</option>
-              <option value="neighbour">Neighbour side</option>
-              <option value="custom" hidden>Free orbit</option>
-            </select>
-          </label>
-          <label><span>Finishes</span> <select id="finish"></select></label>
-        </div>
-      </div>
+    </header>
 
-      <div class="stage">
-        <div class="viewport">
-          <canvas id="model" role="img" tabindex="0" hidden aria-label="Interactive villa. Drag or use arrow keys to rotate, use plus and minus to zoom, or press Home to reset."></canvas>
-          <div id="room-labels" aria-hidden="true"></div>
-          <div id="fallback">
-            <img alt="" hidden>
-            <p>Interactive viewing needs JavaScript and WebGL. Open the <a href="assets/existing-floor-cutaways.png">floor cutaways</a> for a static view.</p>
-          </div>
-        </div>
-        <div class="stage-footer">
-          <div class="model-level"><span id="datum-label">Floor levels</span> <output id="datum" aria-live="polite"></output></div>
-          <div class="scale" data-webgl hidden><span id="scale-line"></span>2 m</div>
-          <div class="tools" role="group" aria-label="Camera controls" data-webgl hidden>
-            <button type="button" id="out" aria-label="Zoom out" title="Zoom out">−</button>
-            <button type="button" id="in" aria-label="Zoom in" title="Zoom in">+</button>
-            <button type="button" id="reset" aria-label="Reset view" title="Reset view">↺</button>
-          </div>
-        </div>
-      </div>
-
-    </section>
-    <section id="realistic" aria-label="Realistic villa viewer" hidden>
-      <div class="realistic-toolbar" inert>
-        <label>Camera <select id="real-camera">
-        </select></label>
-        <label>Light <select id="real-light">
-          <option value="0">Morning · 09:00</option>
-          <option value="1" selected>Midday · 12:30</option>
-          <option value="2">Late afternoon · 16:30</option>
-          <option value="-1">Neutral colour check</option>
-        </select></label>
-        <label>Brightness <select id="real-brightness" title="Adjust daylight exposure">
-          <option value="-1">−1 stop</option>
-          <option value="-0.5">−½ stop</option>
-          <option value="0" selected>Default</option>
-          <option value="0.5">+½ stop</option>
-          <option value="1">+1 stop</option>
-          <option value="1.5">+1½ stops</option>
-        </select></label>
-        <label>Quality <select id="real-quality">
-          <option value="balanced">Balanced</option>
-          <option value="detail">High</option>
-          <option value="ultra">Ultra · supersampled</option>
-        </select></label>
-        <label id="garden-option">Front garden <select id="real-garden">
-          <option value="grass" selected>Grass study</option>
-          <option value="soil">Existing soil</option>
-        </select></label>
-      </div>
-      <div class="realistic-workspace">
-        <div class="stage realistic-stage">
-          <div class="viewport">
-            <canvas id="real-canvas" role="img" tabindex="0" aria-label="Realistic villa. Drag or use arrow keys to look around. Use plus and minus to zoom, or Home to reset."></canvas>
-            <div id="real-labels" aria-hidden="true"></div>
-            <div id="real-status"><span role="status">Loading realistic view…</span>
-              <button type="button" id="real-retry" hidden>Try again</button>
+    <div class="workspace" id="workspace" tabindex="-1">
+      <div class="drawing">
+        <section id="planning" aria-label="Villa planning model">
+          <div class="stage">
+            <div class="viewport">
+              <canvas id="model" role="img" tabindex="0" hidden aria-label="Interactive villa. Drag or use arrow keys to rotate, use plus and minus to zoom, or press Home to reset."></canvas>
+              <div id="room-labels" aria-hidden="true"></div>
+              <div id="fallback">
+                <img alt="" hidden>
+                <noscript><img src="assets/existing-floor-cutaways.png" alt="Ground and first-floor cutaways from the villa model"></noscript>
+                <p>Interactive viewing needs JavaScript and WebGL. Open the <a href="assets/existing-floor-cutaways.png">floor cutaways</a> for a static view.</p>
+              </div>
+            </div>
+            <div class="stage-footer">
+              <span class="orbit-help" data-webgl hidden>Drag to orbit</span>
+              <div class="model-level"><span id="datum-label">Floor levels</span> <output id="datum" aria-live="polite"></output></div>
+              <div class="scale" data-webgl hidden><span id="scale-line"></span>2 m</div>
+              <div class="tools" role="group" aria-label="Camera controls" data-webgl hidden>
+                <button type="button" id="out" aria-label="Zoom out" title="Zoom out">−</button>
+                <button type="button" id="in" aria-label="Zoom in" title="Zoom in">+</button>
+                <button type="button" id="reset" aria-label="Reset view" title="Reset view">↺</button>
+              </div>
             </div>
           </div>
-          <div class="stage-footer">
-            <div class="real-caption"><span id="real-caption"></span><a id="real-reference" target="_blank" rel="noopener" hidden>Reference photo ↗</a></div>
-            <div class="tools" inert role="group" aria-label="Realistic camera controls">
-              <button type="button" id="real-out" aria-label="Zoom out">−</button>
-              <button type="button" id="real-in" aria-label="Zoom in">+</button>
-              <button type="button" id="real-reset" aria-label="Reset camera">↺</button>
+        </section>
+        <section id="realistic" aria-label="Realistic villa viewer" hidden>
+          <div class="stage realistic-stage">
+            <div class="viewport">
+              <canvas id="real-canvas" role="img" tabindex="0" aria-label="Realistic villa. Drag or use arrow keys to look around. Use plus and minus to zoom, or Home to reset."></canvas>
+              <div id="real-labels" aria-hidden="true"></div>
+              <div id="real-status"><span role="status">Loading realistic view…</span>
+                <button type="button" id="real-retry" hidden>Try again</button>
+              </div>
+            </div>
+            <div class="stage-footer">
+              <div class="real-caption"><span id="real-caption"></span><a id="real-reference" target="_blank" rel="noopener" hidden>Reference photo</a></div>
+              <div class="tools" inert role="group" aria-label="Realistic camera controls">
+                <button type="button" id="real-out" aria-label="Zoom out">−</button>
+                <button type="button" id="real-in" aria-label="Zoom in">+</button>
+                <button type="button" id="real-reset" aria-label="Reset camera">↺</button>
+              </div>
             </div>
           </div>
+        </section>
+        <button id="expand-view" type="button" aria-pressed="false" hidden>Expand view</button>
+      </div>
+
+      <aside class="inspector" aria-label="Model settings">
+        <fieldset>
+          <legend>Floor selection</legend>
+          <div class="views" id="floor-views" role="group" aria-label="Model view">
+            <button type="button" data-view="villa" aria-pressed="true"><span class="plates" aria-hidden="true"></span>Whole villa</button>
+            <button type="button" data-view="ground" aria-pressed="false"><span class="plates" aria-hidden="true"></span>Ground floor</button>
+            <button type="button" data-view="first" aria-pressed="false"><span class="plates" aria-hidden="true"></span>First floor</button>
+            <button type="button" data-view="roof" aria-pressed="false"><span class="plates" aria-hidden="true"></span>Roof</button>
+          </div>
+        </fieldset>
+        <div class="view-options" id="view-options" hidden>
+          <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
+          <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
         </div>
-        <aside inert class="finish-panel" aria-labelledby="finish-heading">
-          <h2 id="finish-heading">Finish study</h2>
-          <p>Select a surface to change its finish throughout this palette.</p>
+        <div id="planning-settings">
+          <div class="settings" data-webgl hidden>
+            <label>Camera
+              <select id="angle">
+                <option value="axon">Axonometric</option>
+                <option value="plan">Top plan</option>
+                <option value="front">Front</option>
+                <option value="court">Court side</option>
+                <option value="rear">Rear</option>
+                <option value="neighbour">Neighbour side</option>
+                <option value="custom" hidden>Free orbit</option>
+              </select>
+            </label>
+            <label>Palette <select id="finish"></select></label>
+          </div>
+        </div>
+        <div id="real-settings" inert hidden>
+          <div class="settings">
+            <label>Camera <select id="real-camera">
+            </select></label>
+            <label>Light <select id="real-light">
+              <option value="0">Morning · 09:00</option>
+              <option value="1" selected>Midday · 12:30</option>
+              <option value="2">Late afternoon · 16:30</option>
+              <option value="-1">Neutral colour check</option>
+            </select></label>
+            <label id="garden-option">Front garden <select id="real-garden">
+              <option value="grass" selected>Grass study</option>
+              <option value="soil">Existing soil</option>
+            </select></label>
+          </div>
+          <details class="finish-panel">
+            <summary>Finish study</summary>
+            <p>Select a surface in the model or choose one below.</p>
+            <label>Palette <select id="real-palette"></select></label>
+            <label>Surface <select id="real-surface"></select></label>
+            <label>Material sample <select id="real-sample"><option value="">Palette finish</option></select></label>
+            <label class="swatch-row">Colour
+              <input type="color" id="real-colour">
+              <output id="real-hex" for="real-colour"></output>
+            </label>
+            <label class="roughness-row"><span>Roughness <output id="rough-value" for="real-rough"></output></span>
+              <input type="range" id="real-rough" min="0.12" max="1" step="0.01">
+            </label>
+            <label class="check-row"><input type="checkbox" id="real-details" checked> Material detail</label>
+            <label class="check-row"><input type="checkbox" id="real-compare"> Preview preset</label>
+            <button type="button" id="real-clear">Reset selected surface</button>
+            <p id="real-save" role="status" hidden>Edits saved in this browser.</p>
+            <p>Confirm colours with physical samples.</p>
+          </details>
+          <details>
+            <summary>Render settings</summary>
+            <div class="settings">
+              <label>Brightness <select id="real-brightness" title="Adjust daylight exposure">
+                <option value="-1">−1 stop</option>
+                <option value="-0.5">−½ stop</option>
+                <option value="0" selected>Default</option>
+                <option value="0.5">+½ stop</option>
+                <option value="1">+1 stop</option>
+                <option value="1.5">+1½ stops</option>
+              </select></label>
+              <label>Quality <select id="real-quality">
+                <option value="balanced">Balanced</option>
+                <option value="detail">High</option>
+                <option value="ultra">Ultra · supersampled</option>
+              </select></label>
+            </div>
+          </details>
           <details id="photo-comparison" hidden>
             <summary>Compare site photo</summary>
             <img id="site-photo" alt="">
           </details>
-          <label>Palette <select id="real-palette"></select></label>
-          <label>Surface <select id="real-surface"></select></label>
-          <label>Material sample <select id="real-sample"><option value="">Palette finish</option></select></label>
-          <label class="swatch-row">Colour
-            <input type="color" id="real-colour">
-            <output id="real-hex" for="real-colour"></output>
-          </label>
-          <label class="roughness-row"><span>Roughness <output id="rough-value" for="real-rough"></output></span>
-            <input type="range" id="real-rough" min="0.12" max="1" step="0.01">
-          </label>
-          <label class="check-row"><input type="checkbox" id="real-details" checked> Material detail</label>
-          <label class="check-row"><input type="checkbox" id="real-compare"> Preview preset</label>
-          <button type="button" id="real-clear">Reset selected surface</button>
-          <button type="button" id="real-image">Save view as PNG</button>
-          <p id="image-status" role="status" hidden></p>
-          <p id="real-save" role="status" hidden>Edits saved in this browser.</p>
-          <p>Colours are approximate. Confirm paint and tile choices with physical samples.</p>
-        </aside>
-      </div>
-    </section>
+          <div id="export-view">
+            <button type="button" id="real-image">Save view as PNG</button>
+            <p id="image-status" role="status" hidden></p>
+          </div>
+        </div>
+      </aside>
+    </div>
   </main>
 
-  <footer class="footer" id="references">
-    <p>Photo-based model · Approximate dimensions</p>
-    <nav aria-label="Planning files">
-      <a href="assets/rajsee-villa.glb" download>Download 3D model</a>
+  <footer id="references">
+    <div><h2>Project files</h2><p>Model dimensions are approximate.</p></div>
+    <nav aria-label="Project files">
       <a href="assets/existing-floor-cutaways.png">Floor cutaways</a>
       <a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan</a>
       <a href="docs/existing-condition-review.md">Model notes</a>

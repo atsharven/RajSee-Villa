@@ -1,7 +1,7 @@
 
 # RajSee Villa
 
-Open [index.html](index.html) in a browser to explore the existing villa, floor cutaways and roof. The viewer runs offline. Drag to orbit, scroll or pinch to zoom, and choose **Top plan** for a straight-down view. **Neighbour side** hides the boundary walls for a clear elevation. The **Boundary walls** checkbox brings them back.
+Open [index.html](index.html) in a browser to explore the existing villa, floor cutaways and roof. The landing page opens on the interactive planning model. Choose a floor in **Floor selection** or use **Expand view** for a larger drawing. The viewer runs offline. Drag to orbit, scroll or pinch to zoom, and choose **Top plan** for a straight-down view. **Neighbour side** hides the boundary walls for a clear elevation. The **Boundary walls** checkbox brings them back.
 
 The floor buttons, boundary and room names carry across to **Realistic view**. Hover to identify a model part. In Realistic, click a villa surface to try a material sample, then adjust its colour or roughness. **Save view as PNG** exports the current camera and lighting for a side-by-side comparison. Choose a whole-villa camera to see the street, garden or rooms, or select a floor for an overhead or angled cutaway. Open **Compare site photo** to check the camera against the original while editing. **Warm chalk · white frames** is a renovation palette with tan stone and charcoal metalwork. Choose **Garden from the balcony** to compare the grass study with existing soil. **Ultra** increases image and shadow resolution. Realistic loads on demand and runs offline. [Realistic view and research](docs/realistic-view.md)
 

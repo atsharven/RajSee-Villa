@@ -111,6 +111,7 @@ RajSee.finishPanel = onChange => {
   window.addEventListener("pagehide", saveStudies);
   return material => {
     if (!Object.hasOwn(RajSee.adv.surfaces.names,material)) return;
+    surfaceSelect.closest("details").open = true;
     surfaceSelect.value = material;
     showSurface();
   };

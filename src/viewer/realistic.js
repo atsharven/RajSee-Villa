@@ -62,7 +62,8 @@
     return { width, height, layout, paintRuns, images, light: new Uint8Array(buffer,0,lightBytes), interior: new Uint8Array(buffer,lightBytes) };
   }
 
-  const realControls = section.querySelectorAll("[inert]");
+  const realSettings = get("real-settings");
+  const realControls = [realSettings, section.querySelector(".tools")];
   function setReady(ready) {
     for (const group of realControls) group.inert = !ready;
     status.hidden = ready;
@@ -252,7 +253,8 @@
   retry.onclick = openRenderer;
 
   function showMode(opened) {
-    planning.hidden = opened;
+    planning.hidden = get("planning-settings").hidden = opened;
+    realSettings.hidden = !opened;
     section.hidden = !opened;
     button.setAttribute("aria-pressed", String(opened));
     get("planning-mode").setAttribute("aria-pressed", String(!opened));
@@ -261,17 +263,9 @@
     if (opened) openRenderer();
   }
   get("planning-mode").onclick = () => showMode(false);
-  get("open-planning").onclick = () => {
-    showMode(false);
-    if (RajSee.controls.view === "villa") floors.querySelector('[data-view="ground"]').click();
-  };
   button.onclick = () => showMode(true);
-  get("open-realistic").onclick = () => {
-    floors.querySelector('[data-view="villa"]').click();
-    showMode(true);
-  };
 
   if (typeof ResizeObserver === "function" && typeof WebGL2RenderingContext === "function" && typeof DecompressionStream === "function") {
-    button.hidden = get("open-realistic").hidden = false;
+    button.hidden = false;
   }
 })();
