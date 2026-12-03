@@ -22,7 +22,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   let programs, empty, vao, vertices, indices, lightmap, detail, emptyColor, shadow;
   const maxShadowSize = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
   let requestedShadowSize = 0;
-  const renderbufferMax = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+  const maxTargetSize = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE));
   try {
     programs = {
       depth: makeProgram(s.depthVS, s.depthFS),
@@ -102,9 +102,9 @@ RajSee.adv.createRenderer = (canvas, assets) => {
 
   function resize(quality, wantMirror, wantBloom, wantTransmission) {
     const ultra = quality === "ultra", balanced = quality === "balanced";
-    const limit = ultra ? 4_200_000 : balanced ? 850_000 : 2_200_000;
+    const limit = ultra ? 8_294_400 : balanced ? 850_000 : 2_200_000;
     const cssW = Math.max(canvas.clientWidth, 2), cssH = Math.max(canvas.clientHeight, 2);
-    const dpr = Math.min((devicePixelRatio || 1) * (ultra ? 1.65 : 1), ultra ? 2.5 : balanced ? 1.05 : 1.8, Math.sqrt(limit/(cssW*cssH)), renderbufferMax/Math.max(cssW,cssH));
+    const dpr = Math.min((devicePixelRatio || 1) * (ultra ? 1.65 : 1), ultra ? 3 : balanced ? 1.05 : 1.8, Math.sqrt(limit/(cssW*cssH)), maxTargetSize/Math.max(cssW,cssH));
     function dimension(css) {
       const pixels = css * dpr;
       return pixels < 16 ? Math.max(2, Math.round(pixels)) : Math.floor(pixels / 16) * 16;

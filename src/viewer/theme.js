@@ -8,6 +8,7 @@
     const dark = theme === "dark";
     root.dataset.theme = dark ? "dark" : "light";
     button.setAttribute("aria-pressed", String(dark));
+    button.textContent = dark ? "Light mode" : "Dark mode";
     themeColor.content = dark ? "#111b20" : "#192e39";
   }
 

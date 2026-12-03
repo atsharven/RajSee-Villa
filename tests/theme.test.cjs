@@ -11,6 +11,7 @@ function createTheme(savedTheme, storageThrows = false) {
   const listeners = {};
   const root = { dataset: {} };
   const button = {
+    textContent: "",
     setAttribute: (name, value) => { attributes[name] = value; },
     addEventListener: (name, listener) => { listeners[name] = listener; },
   };
@@ -36,18 +37,20 @@ function createTheme(savedTheme, storageThrows = false) {
     localStorage: storage,
     console: { warn: (...values) => warnings.push(values) },
   });
-  return { root, attributes, listeners, themeColor, writes, warnings };
+  return { root, button, attributes, listeners, themeColor, writes, warnings };
 }
 
 test("The saved theme is applied and the toggle persists changes", () => {
   const state = createTheme("dark");
   assert.equal(state.root.dataset.theme, "dark");
   assert.equal(state.attributes["aria-pressed"], "true");
+  assert.equal(state.button.textContent, "Light mode");
   assert.equal(state.themeColor.content, "#111b20");
 
   state.listeners.click();
   assert.equal(state.root.dataset.theme, "light");
   assert.equal(state.attributes["aria-pressed"], "false");
+  assert.equal(state.button.textContent, "Dark mode");
   assert.equal(state.themeColor.content, "#192e39");
   assert.deepEqual(state.writes, [["rajsee-theme", "light"]]);
 });
@@ -55,8 +58,10 @@ test("The saved theme is applied and the toggle persists changes", () => {
 test("Theme toggling still works when browser storage is unavailable", () => {
   const state = createTheme(undefined, true);
   assert.equal(state.root.dataset.theme, "light");
+  assert.equal(state.button.textContent, "Dark mode");
   state.listeners.click();
   assert.equal(state.root.dataset.theme, "dark");
+  assert.equal(state.button.textContent, "Light mode");
   assert.equal(state.attributes["aria-pressed"], "true");
   assert.equal(state.warnings.length, 2);
 });

@@ -10,7 +10,7 @@ The room cameras use brighter default exposures. Under **Render settings**, **Br
 
 In the whole-villa view, **Front garden** switches between the proposed **Grass study** and **Existing soil**. The grass follows the raised bed around its curved edge and shares its baked shade. **Garden from the balcony** looks back across the bed and gate. Paths, the inspection cover and the roadside keep their existing finishes. Whole-villa PNG filenames include the garden choice. The lawn colour and blade length are illustrative.
 
-**Ultra** supersamples the scene (up to 4.2 million pixels) and requests a 4096-pixel sun shadow map. High remains the desktop default and Balanced is the compact-screen default. Midday daylight has a more neutral tint and less bloom to keep pale finishes distinct.
+**Ultra · 4K render** supersamples the scene up to 8.3 million pixels and requests a 4096-pixel sun shadow map. The actual render size is limited by the viewport and graphics hardware; Ultra is opt-in and can use substantially more GPU memory. High remains the desktop default and Balanced is the compact-screen default. Midday daylight has a more neutral tint and less bloom to keep pale finishes distinct.
 
 ## What the photos support
 
