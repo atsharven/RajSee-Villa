@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860">
+  <defs>
+    <pattern id="granite" width="37" height="31" patternUnits="userSpaceOnUse">
+      <rect width="37" height="31" fill="#705747"/>
+      <circle cx="5" cy="7" r="1.2" fill="#a1846e"/><circle cx="19" cy="4" r="1" fill="#463a33"/>
+      <circle cx="30" cy="15" r="1.4" fill="#92755e"/><circle cx="12" cy="24" r="1.2" fill="#51433a"/>
+      <circle cx="34" cy="29" r=".9" fill="#b0967b"/><circle cx="23" cy="26" r=".8" fill="#40362f"/>
+    </pattern>
+    <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#b8c9c5"/><stop offset="1" stop-color="#71888b"/></linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+      <path d="M0 0L8 4 0 8z" fill="#42565b"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="860" fill="#f4f1e9"/>
+  <text x="52" y="58" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#705747">RAJSEE VILLA · RENOVATION STUDY</text>
+  <text x="52" y="105" font-family="Georgia, serif" font-size="36" fill="#192e39">Ground-floor window + door proposal</text>
+  <text x="52" y="137" font-family="Segoe UI, sans-serif" font-size="16" fill="#536169">Assumed proportions based on your dimensions and reference style</text>
+
+  <!-- Wall and coffee-brown granite surround -->
+  <rect x="82" y="190" width="770" height="540" rx="3" fill="#e9e2d4"/>
+  <rect x="145" y="245" width="378" height="432" fill="url(#granite)"/>
+  <!-- White uPVC outer frame -->
+  <rect x="162" y="262" width="344" height="397" fill="#f5f3ed"/>
+  <!-- Raised granite sill / plinth -->
+  <rect x="172" y="529" width="324" height="119" fill="url(#granite)"/>
+  <path d="M172 529h324" stroke="#45382f" stroke-width="3"/>
+  <!-- Vent and two sliding glass leaves -->
+  <rect x="176" y="278" width="316" height="62" fill="url(#glass)" stroke="#deddd4" stroke-width="5"/>
+  <rect x="176" y="343" width="316" height="177" fill="url(#glass)" stroke="#deddd4" stroke-width="5"/>
+  <path d="M330 343v177M337 343v177" stroke="#f6f3ec" stroke-width="6"/>
+  <!-- Vent divisions and dark iron safety bars -->
+  <path d="M180 295h308M180 310h308M180 325h308" stroke="#30312f" stroke-width="3"/>
+  <path d="M184 389h300M184 432h300M184 475h300" stroke="#30312f" stroke-width="5"/>
+  <!-- Small pull and mesh-track cue -->
+  <rect x="326" y="395" width="4" height="28" rx="2" fill="#ecebe3"/>
+  <rect x="340" y="395" width="3" height="28" rx="1" fill="#deddd4"/>
+  <!-- Adjacent single-leaf walnut door with a matching granite frame -->
+  <rect x="565" y="245" width="223" height="475" fill="url(#granite)"/>
+  <rect x="581" y="261" width="191" height="443" fill="#f5f3ed"/>
+  <rect x="591" y="271" width="171" height="423" fill="#79563e"/>
+  <path d="M607 277v410M619 277v410M631 277v410M643 277v410M655 277v410M667 277v410M679 277v410M691 277v410M703 277v410M715 277v410M727 277v410M739 277v410" stroke="#8b684d" stroke-width="2" opacity=".5"/>
+  <rect x="742" y="449" width="8" height="62" rx="4" fill="#30312f"/>
+  <circle cx="738" cy="519" r="5" fill="#d7d0c1"/>
+  <text x="165" y="703" font-family="Segoe UI, sans-serif" font-size="15" fill="#f7f2e9">Raised granite sill</text>
+
+  <!-- Dimension leaders -->
+  <path d="M162 710v34M506 710v34M162 733h344" stroke="#42565b" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="300" y="716" width="70" height="30" rx="4" fill="#f4f1e9"/>
+  <text x="313" y="737" font-family="Segoe UI, sans-serif" font-weight="700" font-size="17" fill="#42565b">6 ft</text>
+  <path d="M525 264h36M525 658h36M548 264v394" stroke="#42565b" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="555" y="438" width="82" height="30" rx="4" fill="#f4f1e9"/>
+  <text x="563" y="459" font-family="Segoe UI, sans-serif" font-weight="700" font-size="17" fill="#42565b">6.5 ft</text>
+  <path d="M208 529h-30M208 658h-30M188 529v129" stroke="#42565b" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="96" y="575" width="82" height="30" rx="4" fill="#f4f1e9"/>
+  <text x="105" y="596" font-family="Segoe UI, sans-serif" font-weight="700" font-size="17" fill="#42565b">2 ft sill</text>
+
+  <!-- Finish legend -->
+  <text x="860" y="205" font-family="Segoe UI, sans-serif" font-weight="700" font-size="15" letter-spacing="1" fill="#705747">PROPOSED PALETTE</text>
+  <rect x="862" y="231" width="40" height="32" rx="3" fill="#e9e2d4" stroke="#c5bcad"/>
+  <text x="916" y="253" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">Warm ivory wall · #E9E2D4</text>
+  <rect x="862" y="278" width="40" height="32" rx="3" fill="#f4f2eb" stroke="#c5bcad"/>
+  <text x="916" y="300" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">White uPVC · #F4F2EB</text>
+  <rect x="862" y="325" width="40" height="32" rx="3" fill="url(#granite)"/>
+  <text x="916" y="347" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">Coffee Brown granite</text>
+  <rect x="862" y="372" width="40" height="32" rx="3" fill="#30312f"/>
+  <text x="916" y="394" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">Matte dark iron · #30312F</text>
+  <text x="860" y="460" font-family="Segoe UI, sans-serif" font-weight="700" font-size="15" letter-spacing="1" fill="#705747">ASSUMED WINDOW + DOOR</text>
+  <text x="860" y="498" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">2 ft raised granite sill</text>
+  <text x="860" y="528" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">6.5 ft frame incl. ventilator</text>
+  <text x="860" y="558" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">Approx. 6 ft window width</text>
+  <text x="860" y="588" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">2 glass sliders + 1 mesh track</text>
+  <text x="860" y="618" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">Horizontal iron bars only</text>
+  <text x="860" y="648" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">Matching granite door surround</text>
+  <text x="860" y="678" font-family="Segoe UI, sans-serif" font-size="17" fill="#192e39">Walnut-brown door · approx. 3 ft*</text>
+  <text x="860" y="727" font-family="Segoe UI, sans-serif" font-size="14" fill="#536169">*Door width is illustrative; confirm on site.</text>
+
+  <path d="M52 782h1096" stroke="#c9c6bb"/>
+  <text x="52" y="817" font-family="Segoe UI, sans-serif" font-size="15" fill="#536169">Concept detail, not a survey drawing. Granite texture and colors are illustrative; view physical samples beside the existing sandstone.</text>
+</svg>
