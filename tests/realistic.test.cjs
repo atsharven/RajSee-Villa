@@ -4,7 +4,7 @@ const { gunzipSync } = require("node:zlib");
 const { readFileSync, existsSync } = require("node:fs");
 const path = require("node:path");
 const { fingerprint } = require("../tools/bake-light.cjs");
-for (const name of ["sky", "surfaces", "light-data"]) require("../src/advanced/" + name + ".js");
+for (const name of ["sun", "daylight", "sky", "surfaces", "light-data"]) require("../src/advanced/" + name + ".js");
 
 const { sun, sky, scene, mesh, surfaces, lightmap } = RajSee.adv;
 const parts = scene.parts();
@@ -45,6 +45,21 @@ test("Lighting uses IST solar directions, with morning east and afternoon west",
   for (const direction of [[0,1,0],[1,0,0],[0,0,-1]]) assert.ok(Math.abs(sky.irradiance(sh,direction)[0] - Math.PI) < .03);
 });
 
+test("Daylight options interpolate between baked times and clamp to the baked range", () => {
+  const morning = RajSee.adv.daylight(10);
+  assert.equal(morning.index, 0);
+  assert.ok(Math.abs(morning.blend - 2 / 7) < 1e-9);
+  assert.deepEqual(sun.direction(morning.hour), sun.direction(10));
+
+  const afternoon = RajSee.adv.daylight(14);
+  assert.equal(afternoon.index, 1);
+  assert.equal(afternoon.blend, .375);
+  assert.deepEqual(sun.direction(afternoon.hour), sun.direction(14));
+
+  assert.deepEqual(RajSee.adv.daylight(8), { hour: 9, index: 0, blend: 0 });
+  assert.deepEqual(RajSee.adv.daylight(18), { hour: 16.5, index: 1, blend: 1 });
+});
+
 test("The lightmap matches current geometry and preserves separate paint and time-dependent bounce", () => {
   assert.equal(lightmap.source, fingerprint(), "Run node tools/bake-light.cjs to update daylight");
   assert.equal(atlas.width, lightmap.width);
@@ -69,11 +84,27 @@ test("The lightmap matches current geometry and preserves separate paint and tim
   const isCourt = face => parts[face.part].name === "Courtyard back wall";
   const room = atlas.faces.findIndex(f => isCourt(f) && f.normal[0] === 1);
   const court = atlas.faces.findIndex(f => isCourt(f) && f.normal[0] === -1);
-  const { x, y } = atlas.faces[room];
-  const address = 4 * (y*atlas.width+x);
+  const { x, y, w, h } = atlas.faces[room];
+  const energy = slot => {
+    let sum = 0;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      sum += bytes[4*((y+j)*atlas.width+x+i) + 1 + slot] ** 2;
+    }
+    return sum;
+  };
   assert.equal(flags[room],1);
   assert.equal(flags[court],0);
-  assert.ok(bytes[address+3] > bytes[address+1], "Afternoon bounce reaches the shaded lounge wall");
+  assert.ok(energy(2) > energy(0), "Afternoon bounce reaches the shaded lounge wall");
+});
+
+test("Master wall intersections receive less indirect light than the open wall face", () => {
+  const face = atlas.faces.find(f => parts[f.part].name === "Master dressing partition"
+    && f.normal[0] === -1 && f.size.every(length => length > 2));
+  // The first atlas axis runs from floor to ceiling on this wall.
+  const row = face.y + Math.floor(face.h/2);
+  const indirect = column => bytes[4*(row*atlas.width + face.x + column)];
+  const centre = indirect(Math.floor(face.w/2));
+  assert.ok(indirect(0) < .85*centre && indirect(face.w-1) < .85*centre);
 });
 
 test("Realistic meshes share the model and finish edits pack by material", () => {
@@ -91,6 +122,18 @@ test("Realistic meshes share the model and finish edits pack by material", () =>
   assert.deepEqual(after.A.slice(interior,interior+4), before.A.slice(interior,interior+4));
   assert.deepEqual(after.A.slice(exterior,exterior+3), new Float32Array([1,1,1]));
   assert.notEqual(palette.wall,RajSee.finishes.palette().wall);
+});
+
+test("Grass replaces only the upper faces of the raised garden in the optional study", () => {
+  const surfacesFor = lawn => mesh.build(parts, surfaces.keys, atlas, paint, "villa", true, lawn).displayed;
+  const existing = surfacesFor(false), planted = surfacesFor(true);
+  const beds = existing.filter(({part}) => part.name === "Garden soil");
+  assert.ok(beds.length > 1);
+  for (const [i, { part, paints }] of existing.entries()) {
+    const grassFaces = planted[i].paints.flatMap((material, face) => material === "grass" ? [face] : []);
+    assert.deepEqual(grassFaces, part.name === "Garden soil" ? [2] : []);
+    if (grassFaces.length) assert.equal(paints[2], "earth");
+  }
 });
 
 test("Material samples switch the shader pattern, scan and metalness independently of tint edits", () => {

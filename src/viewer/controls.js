@@ -13,6 +13,25 @@ RajSee.controls = (() => {
     document.getElementById("labels-option").hidden = view === "villa";
     floors.dispatchEvent(new Event("change"));
   });
+  const expand = document.getElementById("expand-view");
+  const drawing = expand.closest(".drawing");
+  if (document.fullscreenEnabled && drawing.requestFullscreen) {
+    expand.hidden = false;
+    expand.onclick = async () => {
+      try {
+        if (document.fullscreenElement === drawing) await document.exitFullscreen();
+        else await drawing.requestFullscreen();
+      } catch {
+        // Embedded previews can expose the API while denying a fullscreen request.
+        expand.hidden = true;
+      }
+    };
+    document.addEventListener("fullscreenchange", () => {
+      const expanded = document.fullscreenElement === drawing;
+      expand.textContent = expanded ? "Exit full screen" : "Expand view";
+      expand.setAttribute("aria-pressed", String(expanded));
+    });
+  }
   return { floors, boundary, labels, get view() { return view; } };
 })();
 

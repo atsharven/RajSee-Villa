@@ -81,7 +81,13 @@ RajSee.adv.bake = (() => {
   const suns = RajSee.adv.sun.times.map(hour => RajSee.adv.sun.direction(hour));
   // Neutral reflectance keeps each finish editable without baking its RGB into the scene.
   const reflectance = 0.58;
-  const sampleCount = 64;
+  const sampleCount = 96;
+  // Uniform upper-hemisphere probes for indirect skylight at the first surface hit.
+  const skyProbes = Array.from({length: sampleCount}, (_, i) => {
+    const up = (i + .5) / sampleCount, radius = Math.sqrt(1 - up*up);
+    const angle = i * 2.399963229728653;
+    return [radius * Math.cos(angle), up, radius * Math.sin(angle)];
+  });
   const skyFloor = 0.018;
 
   // Flood the air outside a horizontal slice through both doors and windows.
@@ -148,14 +154,18 @@ RajSee.adv.bake = (() => {
       const ambientOpen = samples.reduce((sum, ray) => sum + (ray[1] >= 0 ? 1 : 0.35), 0);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
         const origin = add(pointAt(face, (i + 0.5) / w, (j + 0.5) / h), offset);
-        let ambient = 0;
+        let ambient = 0, proximity = 0;
         const bounce = [0, 0, 0];
-        for (const dir of samples) {
+        for (let k = 0; k < samples.length; k++) {
+          const dir = samples[k];
           const t = cast(origin, dir, 44, face.part, probe);
           if (!probe.box) {
             ambient += dir[1] >= 0 ? 1 : 0.35;
             continue;
           }
+          // Nearby perpendicular surfaces restrict diffuse fill at reveals and room corners.
+          const clearance = Math.max(0, 1 - t / .60);
+          proximity += clearance * clearance;
           if (t > 14) continue;
           const hit = add(origin, mul(dir, t));
           const box = probe.box;
@@ -164,16 +174,25 @@ RajSee.adv.bake = (() => {
           // Ignore backs of overlapping solids. They are not visible reflecting surfaces.
           if (dot(receiver.normal, dir) > -0.025) continue;
           const start = add(hit, mul(receiver.normal, 0.014));
-          const sky = cast(start, [0, 1, 0], 44, box.index) === Infinity;
-          if (sky) ambient += reflectance * (0.31 + 0.20 * Math.max(0, receiver.normal[1]));
+          // Oblique rays can see sky through windows below a covered ceiling.
+          // Two uniform samples weighted by cos(theta) estimate irradiance divided by pi.
+          const sample = (k * 37 + face.part) % sampleCount;
+          for (let j = 0; j < 2; j++) {
+            const skyDir = skyProbes[(sample + j * 49) % sampleCount];
+            const cosine = dot(receiver.normal, skyDir);
+            if (cosine > 0 && cast(start, skyDir, 44, box.index) === Infinity) ambient += reflectance * cosine;
+          }
           for (const [slot, sun] of suns.entries()) {
             const facing = dot(receiver.normal, sun);
             if (facing > 0 && cast(start, sun, 44, box.index) === Infinity) bounce[slot] += reflectance * facing;
           }
         }
         const sky = Math.max(skyFloor, Math.min(1, ambient / ambientOpen));
+        const contact = Math.max(.32, (1 - proximity / sampleCount) ** 2);
+        // Encode sky and near-field occlusion together; direct sun still uses the shadow map.
+        const indirect = (.135 + .865 * sky) * contact;
         const pixel = 4 * ((y + j) * atlas.width + x + i);
-        data[pixel] = Math.round(255 * sky);
+        data[pixel] = Math.round(255 * indirect);
         // Square-root encoding gives dark interior bounces more precision.
         bounce.forEach((energy, slot) => { data[pixel + 1 + slot] = Math.round(255 * Math.sqrt(energy / sampleCount)); });
       }

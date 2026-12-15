@@ -73,6 +73,16 @@ RajSee.finishes = (() => {
         red: "#938678", interior: "#f0e9dc", cabinet: "#b59b7f",
       },
     },
+    ajmer: {
+      name: "Ajmer · sandstone and graphite",
+      colors: {
+        wall: "#e9e2d4", parapet: "#e4dccd", boundary: "#d7cdbb",
+        cream: facadeStone, frame: "#f4f2eb", metal: "#30312f", rail: "#30312f",
+        red: "#756257", "front-door": "#79563e", door: "#79563e",
+        trim: "#555653", steel: "#30312f", interior: "#eee7db",
+        "master-floor": "#a48668", paving: "#aaa394", terrace: "#cbc2b2",
+      },
+    },
     stone: {
       name: "Warm stone study",
       colors: {
