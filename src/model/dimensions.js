@@ -106,7 +106,9 @@ globalThis.RajSee = { dimensions: {
   },
   "balcony": {
     "postHeight": 0.92,
-    "fasciaDepth": 0.45
+    "fasciaDepth": 0.45,
+    "lip": 0.09,
+    "setback": 0.06
   },
   "bedroom3": {
     "openingHeight": 2.46,
@@ -183,4 +185,201 @@ globalThis.RajSee = { dimensions: {
     "rearStepTop": 5.1,
     "rearTop": 3.5
   }
+}, evidence: {
+  "levels": [
+    "model estimate",
+    "IMG20260910163001.jpg",
+    "IMG20261103114710.jpg",
+    "IMG20261103115125.jpg"
+  ],
+  "hallOpening": [
+    "family-reported measurement",
+    "IMG20260926121303.jpg",
+    "IMG20261026164244.jpg"
+  ],
+  "hallCeilings": [
+    "family-reported measurement",
+    "IMG20261026164318.jpg",
+    "IMG20261026164342.jpg"
+  ],
+  "masterBay": [
+    "model estimate",
+    "IMG-20260226-WA0060.jpg",
+    "IMG20261103114816.jpg",
+    "Iphone Front left.jpeg"
+  ],
+  "frontBathroom": [
+    "model estimate",
+    "Front from Road.jpg",
+    "IMG-20260226-WA0050.jpg",
+    "IMG20261103114837.jpg"
+  ],
+  "terrace02": [
+    "model estimate",
+    "IMG20261103115012.jpg",
+    "IMG20261103115018.jpg",
+    "Iphone Wide Back Right.jpeg"
+  ],
+  "lobby": [
+    "model estimate",
+    "IMG-20260226-WA0081.jpg",
+    "IMG-20260226-WA0083.jpg",
+    "IMG20261103114722.jpg"
+  ],
+  "bedroomSide": [
+    "model estimate",
+    "IMG-20260226-WA0075.jpg",
+    "IMG20261103114635.jpg",
+    "IMG20261103114646.jpg"
+  ],
+  "stairs": [
+    "model estimate",
+    "IMG-20260226-WA0029.jpg",
+    "IMG-20260226-WA0047.jpg",
+    "IMG-20260226-WA0092.jpg"
+  ],
+  "spiral": [
+    "model estimate",
+    "Iphone Back left.jpeg",
+    "Iphone Wide Back left.jpeg"
+  ],
+  "roofHead": [
+    "model estimate"
+  ],
+  "landing": [
+    "model estimate",
+    "IMG20261103114750.jpg",
+    "IMG20261103115125.jpg"
+  ],
+  "boundary": [
+    "model estimate",
+    "IMG20260910161538.jpg",
+    "IMG20261026170021.jpg",
+    "IMG20261103114247.jpg"
+  ],
+  "kitchen": [
+    "model estimate",
+    "IMG-20260226-WA0079.jpg",
+    "IMG-20260226-WA0081.jpg",
+    "IMG-20260226-WA0090.jpg"
+  ],
+  "serviceTerrace": [
+    "model estimate",
+    "IMG-20260226-WA0037.jpg",
+    "Iphone Back left.jpeg"
+  ],
+  "yard": [
+    "model estimate",
+    "IMG20261028130950.jpg",
+    "IMG20261108113109.jpg",
+    "IMG20261108115332.jpg"
+  ],
+  "rightDoor": [
+    "model estimate",
+    "IMG20260714105951.jpg",
+    "Photo Side entry.jpg",
+    "IMG20261103114234.jpg"
+  ],
+  "rearEntry": [
+    "model estimate",
+    "IMG-20260226-WA0066.jpg",
+    "IMG-20260226-WA0069.jpg",
+    "Iphone Wide Back left.jpeg"
+  ],
+  "court": [
+    "model estimate",
+    "IMG20260926121346.jpg",
+    "Iphone Side Porch.jpeg",
+    "Iphone Wide Side Porch.jpeg"
+  ],
+  "roofParapet": [
+    "model estimate"
+  ],
+  "balcony": [
+    "model estimate",
+    "IMG-20260226-WA0059.jpg",
+    "IMG20261103114800.jpg",
+    "IMG20261103114936.jpg"
+  ],
+  "bedroom3": [
+    "model estimate",
+    "IMG-20260226-WA0044.jpg",
+    "IMG20261103114954.jpg",
+    "IMG20261103114959.jpg"
+  ],
+  "diningGlazing": [
+    "photo ratio",
+    "IMG20261014150122.jpg",
+    "IMG20260714111121.jpg",
+    "Hall Left.jpg"
+  ],
+  "rearBathroom": [
+    "model estimate",
+    "IMG-20260226-WA0041.jpg",
+    "IMG-20260226-WA0068.jpg",
+    "IMG-20260226-WA0073.jpg"
+  ],
+  "courtEntry": [
+    "model estimate",
+    "IMG20260714111133.jpg",
+    "IMG20260926121346.jpg",
+    "IMG20261014150105.jpg"
+  ],
+  "rearServiceWindow": [
+    "model estimate",
+    "IMG-20260226-WA0065.jpg",
+    "IMG-20260226-WA0069.jpg",
+    "Iphone Wide Back left.jpeg"
+  ],
+  "upperCourtWindows": [
+    "model estimate",
+    "IMG-20260226-WA0098.jpg",
+    "IMG20261103114754.jpg",
+    "IMG20261103115125.jpg"
+  ],
+  "historicGate": [
+    "model estimate",
+    "IMG20261103114247.jpg",
+    "IMG20261108120632.jpg",
+    "IMG20261108113109.jpg"
+  ],
+  "courtSideDoor": [
+    "model estimate",
+    "Iphone Side Porch.jpeg",
+    "IMG20260926121342.jpg",
+    "IMG20260714111123.jpg"
+  ],
+  "servingHatch": [
+    "model estimate",
+    "IMG-20260226-WA0081.jpg"
+  ],
+  "roofGuard": [
+    "model estimate",
+    "Iphone Front.jpeg",
+    "Iphone Front left.jpeg",
+    "IMG20261103114234.jpg"
+  ],
+  "rearRail": [
+    "model estimate",
+    "Iphone Back far.jpeg",
+    "Iphone Wide Back.jpeg"
+  ],
+  "frontTower": [
+    "model estimate",
+    "Iphone Front.jpeg",
+    "IMG-20260226-WA0089.jpg",
+    "IMG20261026170030.jpg"
+  ],
+  "frontStone": [
+    "photo estimate",
+    "IMG20261103114234.jpg",
+    "Front from Road.jpg",
+    "IMG20260910161540.jpg"
+  ],
+  "neighbourWall": [
+    "model estimate",
+    "IMG20261103114234.jpg",
+    "IMG20261108113120.jpg",
+    "IMG20261026170030.jpg"
+  ]
 } };

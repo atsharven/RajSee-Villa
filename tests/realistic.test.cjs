@@ -6,6 +6,8 @@ const path = require("node:path");
 const { fingerprint } = require("../tools/bake-light.cjs");
 for (const name of ["sun", "daylight", "sky", "surfaces", "light-data"]) require("../src/advanced/" + name + ".js");
 
+require("../src/studies/variants.js");
+
 const { sun, sky, scene, mesh, surfaces, lightmap } = RajSee.adv;
 const parts = scene.parts();
 const atlas = mesh.layout(parts);
@@ -58,6 +60,17 @@ test("Daylight options interpolate between baked times and clamp to the baked ra
 
   assert.deepEqual(RajSee.adv.daylight(8), { hour: 9, index: 0, blend: 0 });
   assert.deepEqual(RajSee.adv.daylight(18), { hour: 16.5, index: 1, blend: 1 });
+});
+
+test("Seasonal sunlight changes the noon shadow length and sky illumination", () => {
+  const shadowLength = direction => Math.hypot(direction[0], direction[2]) / direction[1];
+  const summer = sun.direction(12.5, 172), winter = sun.direction(12.5, 355);
+  assert.ok(shadowLength(summer) < .1);
+  assert.ok(shadowLength(winter) > 1);
+  assert.deepEqual(sun.direction(12.5), sun.direction(12.5, 314));
+  const illumination = direction => sky.params(Math.asin(direction[1])).sunIrradiance;
+  assert.ok(illumination(summer) > illumination(winter));
+  assert.equal(sky.params(Math.asin(summer[1]), { studio: true }).sunIrradiance, 0);
 });
 
 test("The lightmap matches current geometry and preserves separate paint and time-dependent bounce", () => {
@@ -232,6 +245,52 @@ test("Realistic cutaways use the planning solids and omit scenery", () => {
   assert.ok(!wallHidden.displayed.some(({part}) => part.level === "boundary"));
 });
 
+test("Study removals keep the baked paint and UVs of retained geometry aligned", () => {
+  const entry = { name: "Existing front fixture", level: "ground", material: "wall", p: [0,0,0], s: [1,1,1] };
+  const retained = { ...entry, name: "Retained test wall", p: [3,0,0] };
+  const base = [entry, retained];
+  const layout = mesh.layout(base);
+  const finish = { interior: [0,0,0,0,0,0,1], paintRuns: {} };
+  const original = mesh.build(base, surfaces.keys, layout, finish);
+  const retainedSpan = 24 * mesh.stride;
+  for (const variant of ["side", "infill", "wide"]) {
+    const study = RajSee.studies.parts(base, variant);
+    assert.equal(study[0].hiddenStudy, true, variant);
+    assert.deepEqual(study[1], retained, variant);
+    const updated = mesh.build(study, surfaces.keys, layout, finish);
+    assert.equal(updated.displayed[0].part, study[1]);
+    assert.equal(updated.displayed[0].paints[0], "interior");
+    assert.deepEqual(updated.vertices.slice(0, retainedSpan), original.vertices.slice(retainedSpan));
+    assert.ok(updated.displayed.slice(1).every(({part}) => part.noBake));
+  }
+});
+
+test("Study geometry and furniture use supported realistic materials", () => {
+  const used = new Set();
+  for (const variant of ["current", "side", "infill", "wide"]) {
+    const study = RajSee.studies.parts(parts, variant);
+    const furniture = RajSee.studies.furniture();
+    const added = [...study.slice(parts.length), ...furniture];
+    for (const part of added) {
+      assert.ok(part.noBake, part.name);
+      assert.ok(surfaces.keys.includes(part.material), part.material);
+      used.add(part.material);
+    }
+    const built = mesh.build([...study, ...furniture], surfaces.keys, atlas, paint);
+    assert.equal(built.displayed.length, study.filter(part => !part.hiddenStudy).length + furniture.length);
+    const screens = added.filter(part => part.material === "mesh-screen");
+    for (const part of screens) assert.ok(built.panes.some(pane => pane.part === part), part.name);
+  }
+  const palette = RajSee.finishes.palette();
+  const packed = surfaces.pack(palette, {});
+  for (const key of ["granite", "grille", "upvc", "mesh-screen", "entry-wood"]) {
+    assert.ok(used.has(key), key);
+    const index = surfaces.keys.indexOf(key);
+    assert.ok(packed.A.slice(index*4, index*4+4).every(value => Number.isFinite(value) && value > 0), key);
+  }
+  assert.equal(packed.B[surfaces.keys.indexOf("granite")*4+1], 13);
+});
+
 test("A pointer ray selects the nearest visible part and the finish of the hit face", () => {
   require("../src/viewer/inspect.js");
   const box = (name,x,z,shape) => ({ name, p:[x,0,z], s:[1,1,1], material:"wall", shape });
@@ -245,4 +304,20 @@ test("A pointer ray selects the nearest visible part and the finish of the hit f
   assert.equal(pick([3.01,2,1.01],[0,-1,0]),undefined);
   assert.equal(pick([5.5,.5,-3],[0,0,1]).name,"Trim");
   assert.equal(surfaces.pickMaterial({point:[11.675,2,13],face:1,material:"wall"}),"kitchen-accent");
+});
+
+test("Photo fits retain independent image landmarks at the original aspect", () => {
+  // Pixels are relative to the image itself, with viewer letterboxing removed.
+  for (const [key,limit,checks] of [
+    ["roadMatch",.012,[[4.65,5.74,1.05,597,230],[11.05,2.55,-.08,961,389]]],
+    ["master",.012,[[4.65,3.35,1.2,387,482],[4.65,5.74,1.2,386,233]]],
+    ["court",.055,[[4.67,2.45,7.675,292,353],[4.67,4.7,6,368,287]]]
+  ]) {
+    const { eye,target,fov,fit:[w,h] } = scene.cameras[key];
+    const m = RajSee.adv.math, d = m.norm(m.sub(target,eye)), right = m.norm(m.cross([0,1,0],d)), up = m.cross(d,right);
+    for (const [x,y,z,u,v] of checks) {
+      const p = m.sub([x,y,z],eye), scale = h/(2*Math.tan(fov/2)*m.dot(d,p));
+      assert.ok(Math.hypot(w/2+scale*m.dot(right,p)-u, h/2-scale*m.dot(up,p)-v) < w*limit,key);
+    }
+  }
 });

@@ -6,10 +6,10 @@
   const message = status.querySelector("[role=status]"), retry = get("real-retry");
   const comparison = get("photo-comparison"), photo = get("site-photo");
   const cameraSelect = get("real-camera"), timeSelect = get("real-light"), qualitySelect = get("real-quality");
-  const garden = get("real-garden");
+  const garden = get("real-garden"), season = get("season");
   const details = get("real-details"), brightness = get("real-brightness");
   const scripts = ["math", "sun", "daylight", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
-  const { floors, labels, boundary } = RajSee.controls;
+  const { floors, labels, boundary, variant, furnished, realistic } = RajSee.controls;
   const roomLabels = RajSee.roomLabels(get("real-labels"));
   const brightnessValue = get("brightness-value");
   let projection, selectSurface;
@@ -99,12 +99,13 @@
     return { eye: inside ? eye : point, target: inside ? point : target, inside, exposure, fov: Math.min(1.56, fov) };
   }
 
-  function draw(width, height) {
+  function draw(width, height, study = variant.value, pose) {
     if (!renderer) return;
     try {
       projection = renderer.draw({
         view: RajSee.controls.view, boundary: boundary.checked,
-        camera: cameraPose(width / height),
+        variant: study, furnished: furnished.checked, dayOfYear: Number(season.value),
+        camera: pose ?? cameraPose(width / height),
         slot: Number(timeSelect.value), exposureStops: Number(brightness.value), quality: qualitySelect.value, appearance,
         details: details.checked, lawn: garden.value === "grass",
         floorMirror: camera.floorMirror === true,
@@ -112,11 +113,25 @@
       if (projection) roomLabels.draw(projection.project, width, height);
     } catch (error) { fail(error); }
   }
+  RajSee.captureView = (study, matchPhoto = false) => {
+    if (!renderer || section.hidden || !canvas.clientWidth) return;
+    const style = canvas.style.cssText;
+    const fit = matchPhoto && camera.fit;
+    try {
+      if (fit) Object.assign(canvas.style, { width: fit[0]+"px", height: fit[1]+"px", maxWidth:"none", maxHeight:"none" });
+      draw(canvas.clientWidth, canvas.clientHeight, study, fit ? camera : undefined);
+      if (projection) return canvas.toDataURL("image/png");
+    } finally {
+      canvas.style.cssText = style;
+      redraw();
+    }
+  };
   function saveImage() {
     const note = get("image-status");
     const light = timeSelect.selectedOptions[0].text.toLowerCase()
       .replaceAll(" · ", "-").replaceAll(":", "-").replaceAll(" ", "-");
-    const nameParts = ["RajSee", RajSee.controls.view, cameraSelect.value, get("real-palette").value, light];
+    const nameParts = ["RajSee", variant.value, RajSee.controls.view, cameraSelect.value, get("finish").value, "day-" + season.value, light];
+    if (furnished.checked) nameParts.push("furnished");
     if (RajSee.controls.view === "villa") nameParts.push(garden.value);
     const filename = nameParts.join("-");
     // Capture in the same task as the draw, before WebGL releases its drawing buffer.
@@ -192,10 +207,20 @@
 
   function setup() {
     selectSurface ??= RajSee.finishPanel(value => { appearance = value; redraw(); });
-    qualitySelect.value = matchMedia("(min-width: 900px) and (pointer: fine)").matches ? "detail" : "balanced";
+    realistic.applyCamera = () => {
+      const key = realistic.camera;
+      if (key && [...cameraSelect.options].some(option => option.value === key)) {
+        cameraSelect.value = key;
+        selectCamera();
+      }
+      delete realistic.camera;
+    };
     setFloor();
+    realistic.applyCamera();
     floors.addEventListener("change",setFloor);
-    boundary.addEventListener("change", () => { clearHint(); redraw(); });
+    for (const field of [boundary, variant, furnished, season, garden]) {
+      field.addEventListener("change", () => { clearHint(); redraw(); });
+    }
     labels.addEventListener("change", () => { roomLabels.update(RajSee.controls.view); redraw(); });
     RajSee.bindOrbit(canvas, { orbit, magnify, reset: resetCamera });
     get("real-out").onclick = () => magnify(1/1.18);
@@ -214,7 +239,6 @@
     timeSelect.onchange = syncLight;
     brightness.oninput = () => { syncBrightness(); redraw(); };
     qualitySelect.onchange = details.onchange = redraw;
-    garden.onchange = () => { clearHint(); redraw(); };
     syncLight();
     syncBrightness();
   }

@@ -4,7 +4,7 @@
   const canvas = get("model");
   const angle = get("angle");
   const finish = get("finish");
-  const { boundary, labels, floors } = controls;
+  const { boundary, labels, floors, variant, furnished } = controls;
   const scaleLine = get("scale-line");
   const roomLabels = RajSee.roomLabels(get("room-labels"));
   const fallback = get("fallback");
@@ -28,7 +28,9 @@
   function draw(width, height) {
     if (!renderer) return;
     if (sceneDirty) {
-      const parts = viewParts(model.parts, controls.view, boundary.checked);
+      const study = RajSee.studies.parts(model.parts, variant.value).filter(part => !part.hiddenStudy);
+      if (furnished.checked) study.push(...RajSee.studies.furniture());
+      const parts = viewParts(study, controls.view, boundary.checked);
       renderer.setParts(parts);
       pick = RajSee.makePicker(parts.map(part => ({ part })));
       sceneDirty = false;
@@ -36,7 +38,8 @@
     projection = renderer.draw(yaw, pitch, zoom, fitAngle);
     if (!projection) return;
     scaleLine.style.width = 2 * projection.scale + "px";
-    roomLabels.draw(projection.project,width,height);
+    const reserved = RajSee.drawMeasures?.(projection.project, controls.view);
+    roomLabels.draw(projection.project,width,height,reserved);
   }
 
   function updateLabels() {
@@ -113,8 +116,9 @@
   get("out").onclick = () => magnify(1 / 1.2);
   get("reset").onclick = () => preset("axon", true);
   angle.onchange = () => preset(angle.value);
+  get("measure").onchange = redraw;
   finish.onchange = updateFinish;
-  boundary.addEventListener("change", updateScene);
+  for (const field of [boundary, variant, furnished]) field.addEventListener("change", updateScene);
   labels.addEventListener("change", updateLabels);
 
   function syncRenderer() {
@@ -140,6 +144,11 @@
     syncRenderer();
   }
 
+  RajSee.capturePlan = () => {
+    if (!renderer || canvas.hidden || !canvas.clientWidth) return;
+    draw(canvas.clientWidth, canvas.clientHeight);
+    if (projection) return canvas.toDataURL("image/png");
+  };
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
     renderer = null;

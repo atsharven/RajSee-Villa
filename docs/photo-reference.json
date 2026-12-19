@@ -357,17 +357,20 @@
     },
     "balcony": {
       "basis": "model estimate",
-      "definition": "Front balcony finished deck to top of metal guard posts.",
+      "definition": "Front balcony curb to guard top, total red edge depth, raised lip above deck and guard setback from the outer side.",
       "values": {
         "postHeight": 0.92,
-        "fasciaDepth": 0.45
+        "fasciaDepth": 0.45,
+        "lip": 0.09,
+        "setback": 0.06
       },
       "referenceViews": [
         "IMG-20260226-WA0059.jpg",
         "IMG20261103114800.jpg",
         "IMG20261103114936.jpg",
         "Iphone Front left.jpeg",
-        "IMG20260910161540.jpg"
+        "IMG20260910161540.jpg",
+        "IMG20261103114234.jpg"
       ],
       "evidenceLimit": "Paired posts and horizontal rails are visible. Reported station counts vary with view and the side return. Fascia depth and pitch remain estimates."
     },

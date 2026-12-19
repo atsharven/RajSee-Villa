@@ -429,3 +429,38 @@ test("Photographed door clearances, sidelight rails and rear vents survive recon
     assert.ok(!parts.some(p => p.name.startsWith(name) && p.material === "frame" && hasPoint(p, 2.025, lowY, midZ)));
   }
 });
+
+test("Balcony border wraps the deck and supports the posts all the way to the wall", () => {
+  const group = name => parts.filter(p => p.name === "Front balcony " + name);
+  const [front] = group("fascia"), [side] = group("fascia return");
+  assert.ok(near(end(front,2),side.p[2]) && near(front.p[1],side.p[1]));
+  assert.ok(near(end(side,0),group("slab")[0].p[0]));
+  const deck = group("slab"), soffits = group("soffit");
+  for (const p of soffits) {
+    assert.ok(near(p.p[1],front.p[1]) && near(end(p,1),deck[0].p[1]));
+    assert.ok(!parts.some(q => q.level==="ground" && q.material==="wall" && overlaps(p,q)));
+  }
+  for (const post of [...group("railing post"), ...group("side post")]) {
+    const [x,,z] = solids.center(post);
+    assert.ok([front,side,...group("side curb")].some(p=>near(end(p,1),post.p[1]) && hasPoint(p,x,post.p[1],z)));
+  }
+  for (const [sideName,wall] of [["left","master"],["right","bathroom"]]) {
+    const walls = parts.filter(p=>p.name==="First floor front "+wall+" wall");
+    const rails = group(sideName+" return rail");
+    assert.equal(rails.length,6);
+    for (const rail of rails) {
+      const [x,y] = solids.center(rail);
+      assert.ok(walls.some(p=>hasPoint(p,x,y,end(rail,2))));
+    }
+  }
+});
+
+test("Top spiral tread contacts the landing and the guard stays along its left edge", () => {
+  const last = name => parts.findLast(p=>p.name==="Rear spiral "+name);
+  const landing = parts.find(p=>p.name==="Rear stair landing"), tread = last("tread"), post = last("railing post");
+  assert.ok(near(end(tread,1),end(landing,1)));
+  const centre = solids.center(tread);
+  const corners = [-1,1].map(z=>solids.rotate(tread.s[0]/2,0,z*tread.s[2]/2,tread.yaw,0).map((v,i)=>v+centre[i]));
+  assert.ok(corners.some(([x,,z])=>x>=landing.p[0] && x<=end(landing,0) && z<=end(landing,2)));
+  assert.ok(end(post,0) < landing.p[0] + landing.s[0]/3);
+});

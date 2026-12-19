@@ -6,8 +6,9 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   const { keys } = surfaces;
   const parts = scene.parts(), atlas = mesh.layout(parts);
   if (atlas.checksum !== assets.layout || atlas.width !== assets.width || atlas.height !== assets.height || atlas.faces.length !== assets.interior.length) throw Error("Villa lightmap needs rebuilding");
-  let model, pick, solidCount, leafCount, glassOrder, glassOffset, currentView, currentBoundary, currentLawn;
-  const plants = foliage.build(keys, parts, atlas);
+  let model, pick, solidCount, glassOrder, glassOffset, currentView, currentBoundary, currentLawn;
+  let plants, plantVAO, barkCount, cardCount, turfCount, glassPlane;
+  let currentVariant, currentFurnished;
   let hdr = Boolean(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
   const resources = [];
   function own(value, release) {
@@ -27,7 +28,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     programs = {
       depth: makeProgram(s.depthVS, s.depthFS),
       scene: sceneProgram(false),
-      glass: makeProgram(s.meshVS, s.glassFS(keys.length)),
+      glass: makeProgram(s.meshVS, s.glassFS(keys.length, keys.indexOf("mesh-screen"))),
       sky: makeProgram(s.fullVS, s.skyFS),
       down: hdr ? makeProgram(s.fullVS, s.downFS) : null,
       up: hdr ? makeProgram(s.fullVS, s.upFS) : null,
@@ -40,12 +41,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     const texture = (...args) => own(gpu.texture(gl, ...args), t => gl.deleteTexture(t));
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-    let offset = 0;
-    [3, 3, 1, 2].forEach((width, index) => {
-      gl.enableVertexAttribArray(index);
-      gl.vertexAttribPointer(index, width, gl.FLOAT, false, mesh.stride * 4, offset);
-      offset += width * 4;
-    });
+    attributes();
 
     lightmap = texture(atlas.width, atlas.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, assets.light);
     detail = own(gpu.textureArray(gl, assets.images), t => gl.deleteTexture(t));
@@ -57,33 +53,72 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   }
   const drawElements = (count, offset = 0) => gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, offset);
 
-  // Reuse the same buffers. Floor changes are infrequent and only the visible mesh is resident.
-  function setSection(view, boundary, lawn) {
+  function attributes() {
+    let offset = 0;
+    [3, 3, 1, 2].forEach((width, index) => {
+      gl.enableVertexAttribArray(index);
+      gl.vertexAttribPointer(index, width, gl.FLOAT, false, mesh.stride * 4, offset);
+      offset += width * 4;
+    });
+  }
+  function preparePlants() {
+    if (plantVAO) return;
+    plants = foliage.build(keys, parts, atlas);
+    plantVAO = own(gl.createVertexArray(), a => gl.deleteVertexArray(a));
+    gl.bindVertexArray(plantVAO);
+    gl.bindBuffer(gl.ARRAY_BUFFER, own(gl.createBuffer(), b => gl.deleteBuffer(b)));
+    gl.bufferData(gl.ARRAY_BUFFER, plants.vertices, gl.STATIC_DRAW);
+    attributes();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, own(gl.createBuffer(), b => gl.deleteBuffer(b)));
+    barkCount = plants.bark.length;
+    cardCount = plants.leaves.length;
+    turfCount = plants.turf.length;
+    const elements = new Uint32Array(barkCount + cardCount + turfCount);
+    elements.set(plants.bark);
+    elements.set(plants.leaves, barkCount);
+    elements.set(plants.turf, barkCount + cardCount);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, elements, gl.STATIC_DRAW);
+    plants = null;
+  }
+  function drawPlants(bark = true, leaves = true) {
+    if (currentView !== "villa") return;
+    gl.bindVertexArray(plantVAO);
+    if (bark) drawElements(barkCount);
+    if (leaves) drawElements(cardCount + (currentLawn ? turfCount : 0), barkCount * 4);
+  }
+  function frontGlass(panes) {
+    // Use the largest pane of the entrance assembly. The clip keeps context
+    // on the street side of the pane and avoids reflecting the interior.
+    const entrance = panes.filter(({ part, mid }) => mid[2] >= -.4 && mid[2] < 1.6
+      && mid[1] < 3.2 && RajSee.finishes.isGlass(part.material) && part.s[2] < .15 && part.s[1] > .35 && !part.yaw);
+    const pane = entrance.reduce((largest, next) => !largest ||
+      next.part.s[0] * next.part.s[1] > largest.part.s[0] * largest.part.s[1] ? next : largest, null);
+    if (!pane) return null;
+    const height = pane.part.p[2];
+    return { axis: 2, height, clip: [0,0,-1,height-.02] };
+  }
+  function setSection(view, boundary, lawn, variant = "original", furnished = false) {
     lawn = view === "villa" && lawn;
-    if (view === currentView && boundary === currentBoundary && lawn === currentLawn) return;
+    if (view === currentView && boundary === currentBoundary && lawn === currentLawn
+      && variant === currentVariant && furnished === currentFurnished) return;
     currentLawn = lawn;
     currentView = view;
     currentBoundary = boundary;
-    model = mesh.build(parts, keys, atlas, assets, view, boundary, lawn);
+    currentVariant = variant;
+    currentFurnished = furnished;
+    const study = RajSee.studies?.parts?.(parts, variant) ?? parts;
+    const active = furnished ? [...study, ...(RajSee.studies?.furniture?.() ?? []).map(part => ({ ...part, studyFurniture: true }))] : study;
+    model = mesh.build(active, keys, atlas, assets, view, boundary, lawn);
+    glassPlane = frontGlass(model.panes);
+    if (view === "villa") preparePlants();
     pick = RajSee.makePicker(model.displayed);
-    const outdoors = view === "villa";
-    const plantStart = model.vertices.length / mesh.stride;
-    solidCount = model.opaque.length + (outdoors ? plants.bark.length : 0);
-    leafCount = outdoors ? plants.leaves.length + (lawn ? plants.turf.length : 0) : 0;
-    const opaque = new Uint32Array(solidCount + leafCount);
-    opaque.set(model.opaque);
-    if (outdoors) {
-      opaque.set(plants.bark.map(i => i + plantStart), model.opaque.length);
-      opaque.set(plants.leaves.map(i => i + plantStart), solidCount);
-      if (lawn) opaque.set(plants.turf.map(i => i + plantStart), solidCount + plants.leaves.length);
-    }
+    const opaque = model.opaque;
+    solidCount = opaque.length;
     glassOrder = new Uint32Array(model.panes.reduce((count, pane) => count + pane.indices.length, 0));
     glassOffset = opaque.byteLength;
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-    gl.bufferData(gl.ARRAY_BUFFER, model.vertices.byteLength + (outdoors ? plants.vertices.byteLength : 0), gl.STATIC_DRAW);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, model.vertices);
-    if (outdoors) gl.bufferSubData(gl.ARRAY_BUFFER, model.vertices.byteLength, plants.vertices);
+    gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, glassOffset + glassOrder.byteLength, gl.DYNAMIC_DRAW);
     gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, opaque);
@@ -152,12 +187,13 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     shadowSlot = lightTime = -2;
   }
 
-  function updateLight(hour) {
-    if (lightTime === hour) return;
-    lightTime = hour;
+  function updateLight(hour, dayOfYear) {
+    const sampleKey = dayOfYear * 100 + hour;
+    if (lightTime === sampleKey) return;
+    lightTime = sampleKey;
     const studio = hour < 0;
     const sample = RajSee.adv.daylight(studio ? sun.times[1] : hour);
-    const dir = sun.direction(sample.hour);
+    const dir = sun.direction(sample.hour, dayOfYear);
     lightIndex = sample.index;
     lightBlend = sample.blend;
     const p = sky.params(Math.asin(dir[1]), { studio });
@@ -166,8 +202,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     const view = m.lookAt(m.add(midpoint, m.mul(dir, 48)), midpoint, [0,1,0]);
     const vp = m.multiply(m.ortho(-25,25,-23,23,0.1,85), view);
     lighting = { studio, dir, p, sh, vp, lightIndex, lightBlend, energy: p.sunColor.map(c => c * p.sunIrradiance) };
-    if (studio || hour === shadowSlot) return;
-    shadowSlot = hour;
+    if (studio || sampleKey === shadowSlot) return;
+    shadowSlot = sampleKey;
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadow.fbo);
     gl.viewport(0, 0, shadow.w, shadow.h);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -176,7 +212,8 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     gl.polygonOffset(1.25, 1.25);
     programs.depth.use().mat("uVP", vp);
     gl.bindVertexArray(vao);
-    drawElements(solidCount + leafCount);
+    drawElements(solidCount);
+    drawPlants();
     gl.disable(gl.POLYGON_OFFSET_FILL);
   }
 
@@ -190,7 +227,6 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   // A single half-resolution target serves the ground floor or the main front glazing.
   // Mirror planes are axis-aligned, so both position and sky directions use the same transform.
   const floorPlane = { axis: 1, height: 0, clip: [0,1,0,-.012] };
-  const glassPlane = { axis: 2, height: 1.115, clip: [0,0,-1,1.03] };
   function reflectionMatrix(plane) {
     const mat = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
     mat[plane.axis*5] = -1;
@@ -230,8 +266,9 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     gpu.bind(gl, 3, sampleMirror ? mirror.tex : emptyColor);
     gl.bindVertexArray(vao);
     drawElements(solidCount);
+    drawPlants(true, false);
     gl.disable(gl.CULL_FACE);
-    if (leafCount) drawElements(leafCount, solidCount * 4);
+    drawPlants(false, true);
 
     gl.depthMask(false);
     if (currentView === "villa") {
@@ -268,9 +305,9 @@ RajSee.adv.createRenderer = (canvas, assets) => {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       skyUniforms(programs.glass.use()).mat("uVP", vp).v3("uCam", eye)
         .v4("uMatA[0]", palette.A)
-        .v2("uSceneSize",[w,h]).f("uFrontMirror",Number(plane === glassPlane)).i("uReflection",3)
+        .v2("uSceneSize",[w,h]).f("uFrontMirror",Number(plane && plane === glassPlane)).f("uReflectionZ",glassPlane?.height ?? 0).i("uReflection",3)
         .i("uTransmission",4).f("uUseTransmission",Number(Boolean(transmission)));
-      gpu.bind(gl,3,plane === glassPlane ? mirror.tex : emptyColor);
+      gpu.bind(gl,3,plane && plane === glassPlane ? mirror.tex : emptyColor);
       drawElements(glassOrder.length, glassOffset);
       gl.disable(gl.BLEND);
     }
@@ -303,7 +340,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
 
   function draw(settings) {
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
-    setSection(settings.view ?? "villa", settings.boundary ?? true, settings.lawn ?? false);
+    setSection(settings.view ?? "villa", settings.boundary ?? true, settings.lawn ?? false, settings.variant, settings.furnished);
     const { eye, target, fov, inside } = settings.camera;
     const wantBloom = hdr && settings.slot >= 0 && settings.quality !== "balanced";
     let plane = null;
@@ -315,7 +352,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     resize(settings.quality, Boolean(plane), wantBloom, wantTransmission);
     if (!mirror) plane = null;
     setShadowQuality(settings.quality);
-    updateLight(settings.slot);
+    updateLight(settings.slot, settings.dayOfYear ?? 314);
     const exposure = lighting.studio ? 1 : (settings.camera.exposure ?? (inside ? 2.14 : .94)) * 2 ** (settings.exposureStops ?? 0);
     outputExposure = hdr ? 0 : exposure;
     if (settings.appearance !== paletteRevision) {
@@ -365,5 +402,5 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     releaseTargets();
     resources.splice(0).reverse().forEach(release => release());
   }
-  return { draw, dispose };
+  return { draw, dispose, setSection };
 };

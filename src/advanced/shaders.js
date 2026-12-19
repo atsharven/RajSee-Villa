@@ -172,11 +172,16 @@ void main() {
       float seams = joint(boardUV, footprint, .0012 / vec2(.16,1.18)) * (1. - smoothstep(.15,.8,max(footprint.x,footprint.y)));
       base *= mix(.89,1.11,grain) * (1. - .22 * seams);
     }
+    if (pattern == 5 && abs(n.y)<.1) {
+      float along = abs(n.z)>.5 ? vW.x : vW.z;
+      float grain = along*95. + vnoise(vec3(along*6.,vW.y*1.4,1.)) * 1.8;
+      base *= mix(.75,1.26,vnoise(vec3(grain,vW.y*3.,1.)));
+    }
     if (b.w > 0.) {
       float layer = (b.w - 1.) * 2.;
       float scan = textureGrad(uDetailsMap, vec3(uv, layer), du, dv).r;
       vec3 detail = textureGrad(uDetailsMap, vec3(uv, layer + 1.), du, dv).rgb;
-      float strength = pattern == 1 ? .32 : .64;
+      float strength = pattern == 1 ? .31 : pattern == 6 ? .44 : .64;
       base *= 1. + (scan - .52) * strength;
       rough = clamp(rough + (detail.b - .55) * .30, .12, .98);
       vec3 tangent = px * dv.y - py * du.y;
@@ -184,6 +189,16 @@ void main() {
       float inverseSign = sign(du.x*dv.y - du.y*dv.x);
       normal = normalize(n + inverseSign * strength *
         (normalize(tangent + vec3(1e-8)) * (detail.r * 2. - 1.) + normalize(bitangent + vec3(1e-8)) * (1. - detail.g * 2.)));
+    }
+    if (pattern == 13) {
+      float footprint = max(length(px), length(py));
+      float flecks = 1. - smoothstep(.001,.012,footprint);
+      float grains = vnoise(vW*290.);
+      float crystals = smoothstep(.65,.83,grains);
+      float clumps = fbm(vW*47.);
+      base *= mix(vec3(.64,.63,.60),vec3(1.29,1.20,1.11),clumps);
+      base += flecks * (crystals*vec3(.16,.105,.075) - .36 * (1.-smoothstep(.23,.46,grains)) * base);
+      rough = clamp(rough + flecks * (.10*grains - .05), .16,.55);
     }
     if (pattern == 10 && abs(n.y) > .9) {
       // Pale irregular stone chips in the grey approach paving, seen in the garden photos.
@@ -242,7 +257,11 @@ void main() {
       base *= mix(vec3(.61,.71,.62),vec3(1.25,1.17,.91),cluster) * (.87 + .26*vnoise(vW*9.));
     }
   }
-  vec4 baked = leaf ? vec4(vLightmap.x, 0., 0., 0.) : texture(uLight, vLightmap);
+  vec4 baked = leaf ? vec4(vLightmap.x, 0., 0., 0.) : texture(uLight, vec2(abs(vLightmap.x),vLightmap.y));
+  if (vLightmap.x < 0.) {
+    // Furniture uses a room-scale sky estimate because it has no baked faces.
+    baked = vec4(.20 + .15*max(n.y,0.), .08, .10, .13);
+  }
   float facing = max(dot(n, uSunDir), 0.);
   float nl = max(dot(normal, uSunDir), 0.);
   float nv = max(dot(normal, view), 1e-3);
@@ -269,7 +288,7 @@ void main() {
   // Light reflected by the pale room finishes loses much of the blue sky tint.
   vec3 indirectTint = vec3(1.06,1.0,.91) * dot(skyLight,vec3(.2126,.7152,.0722));
   skyLight = mix(indirectTint, skyLight, smoothstep(.08,.48,baked.r));
-  vec3 ambient = diffuse * ((skyLight + mix(roomBounce,vec3(.055),baked.r)) * baked.r
+  vec3 ambient = diffuse * ((skyLight + mix(roomBounce * 1.13,vec3(.055),baked.r)) * baked.r
     + transfer*transfer*uSunE);
   vec3 reflected = reflect(-view, normal);
   vec3 env = sky(normalize(mix(reflected, normal, micro * .86)));
@@ -292,10 +311,10 @@ void main() {
   o = vec4(outputLight(mix(light, base * studioKey * (.60 + .40*sqrt(baked.r)), uStudio)), 1.);
 }`;
 
-  const glassFS = count => header + skyCommon + sceneOutput + `
+  const glassFS = (count, screenMaterial) => header + skyCommon + sceneOutput + `
 uniform vec4 uMatA[${count}];
 uniform vec3 uCam;
-uniform float uFrontMirror, uUseTransmission;
+uniform float uFrontMirror, uReflectionZ, uUseTransmission;
 uniform vec2 uSceneSize;
 uniform sampler2D uReflection, uTransmission;
 in vec3 vW, vNormal;
@@ -303,6 +322,18 @@ flat in int vMaterial;
 out vec4 o;
 void main() {
   vec3 n = normalize(vNormal), view = normalize(uCam-vW);
+  if (vMaterial == ${screenMaterial}) {
+    vec2 wire = (abs(n.z) > abs(n.x) ? vW.xy : vW.zy) / .0024;
+    vec2 footprint = max(fwidth(wire),vec2(.0001));
+    vec2 distance = abs(fract(wire+.5)-.5);
+    vec2 coverage = clamp((min(distance+.5*footprint,.064) -
+                           max(distance-.5*footprint,-.064))/footprint,0.,1.);
+    coverage = mix(coverage,vec2(.128),smoothstep(vec2(.35),vec2(1.2),footprint));
+    float opacity = 1. - (1.-coverage.x)*(1.-coverage.y);
+    vec3 lit = uMatA[vMaterial].rgb * mix(sky(normalize(n+vec3(0.,.8,0.))),vec3(1.),uStudio);
+    o = vec4(outputLight(lit)*opacity,opacity);
+    return;
+  }
   float cosine = clamp(dot(n,view),0.,1.);
   float fresnel = .04 + .96 * pow(1.-cosine,5.);
   // Incoherent reflections from both surfaces of a thin pane.
@@ -311,7 +342,7 @@ void main() {
   float haze = smoothstep(.15,.95,uMatA[vMaterial].a);
   vec2 screen = gl_FragCoord.xy/uSceneSize;
   vec3 environment = sky(reflect(-view,n));
-  if (uFrontMirror > .5 && n.z < -.99 && abs(vW.z - 1.115) < .09)
+  if (uFrontMirror > .5 && n.z < -.99 && abs(vW.z - uReflectionZ) < .05)
     environment = texture(uReflection,screen).rgb;
   vec3 daylight = sky(normalize(n + vec3(0.,.65,0.)));
   environment = mix(environment,daylight,.78*haze);

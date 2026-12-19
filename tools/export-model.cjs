@@ -84,11 +84,44 @@ function exportModel(villa) {
   binHeader.writeUInt32LE(binary.length); binHeader.writeUInt32LE(0x004e4942,4);
   return Buffer.concat([header,json,Buffer.alloc(jsonLength-json.length,0x20),binHeader,binary]);
 }
+// Draw the same proposed solids in front elevation. Coordinates below are gross inches.
+function entrySheet() {
+  require("../src/studies/variants.js");
+  const { width, height, sill, door, pier, slider } = RajSee.studies.opening;
+  const window = width-door-pier, extra = window-slider;
+  const palette = finishes.palette("ajmer");
+  function elevation(variant, x, y, label) {
+    const parts = RajSee.studies.parts(model.parts,variant).slice(model.parts.length)
+      .filter(p => p.name.startsWith("Hall ")).sort((a,b) => b.p[2]-a.p[2]);
+    const inch = metres => +((metres / .0254).toFixed(3));
+    return `<g transform="translate(${x} ${y})"><text y="-12" font-size="18">${label}</text>
+      <g transform="scale(2.8)">${parts.map(({p,s,material}) =>
+        `<rect x="${inch(p[0]-1.79)}" y="${inch(height*.0254-p[1]-s[1])}" width="${inch(s[0])}" height="${inch(s[1])}" fill="${palette[material]}"/>`).join("")}
+      <path d="M-2 0h-6v${height}h6 M-8 ${height-sill}h6 M0 ${height}h${width}" stroke="#314d51" stroke-width=".55" fill="none"/>
+      <g font-size="5" text-anchor="end"><text x="-10" y="41">${height-sill}″</text><text x="-10" y="92">${sill}″</text></g></g></g>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 800" font-family="Segoe UI, sans-serif" fill="#1d333c">
+  <rect width="1120" height="800" fill="#f6f3ea"/>
+  <text x="32" y="39" font-size="25">RajSee Villa · Entrance studies / 162″ × 102″ gross</text>
+  ${elevation("side",72,96,"A   ·   "+extra+"″ fixed + "+slider+"″ slider")}
+  ${elevation("infill",616,96,"B   ·   "+extra+"″ infill + "+slider+"″ slider")}
+  ${elevation("wide",72,448,"C   ·   "+window+"″ sliding window zone")}
+  <g transform="translate(580 475)" font-size="19">
+  <text font-size="24">Common dimensions</text>
+  <text y="48">${pier}″ granite pier + ${door}″ door frame</text>
+  <text y="85">${sill}″ base + ${height-sill}″ frame including vent</text>
+  <text y="122">Two glass sliders + independent mesh track</text>
+  <text y="159">White uPVC · horizontal dark iron bars</text>
+  <text y="196">Coffee brown granite · walnut door</text>
+  </g><text x="32" y="777" font-size="17">Proposals only. Verify the opening, stone, fitting gaps and supports before ordering.</text></svg>\n`;
+}
+
 if (require.main === module) {
   const dest = path.join(__dirname,"../assets/rajsee-villa.glb");
   const file = exportModel(model);
   fs.writeFileSync(dest,file);
   writeReference(model.parts, solids);
+  fs.writeFileSync(path.join(__dirname,"../docs/window-renovation-study.svg"),entrySheet());
   console.log(model.parts.length + " parts, " + file.length + " bytes");
 }
 module.exports = { exportModel };
