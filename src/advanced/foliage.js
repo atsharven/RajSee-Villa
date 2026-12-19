@@ -63,18 +63,18 @@ RajSee.adv.foliage = (() => {
         }
       }
     }
-    function tree(x, z, height, width, density = 1) {
+    function tree(x, z, height, width, density = 1, trunkWidth = .21) {
       const base = [x, -0.48, z], shoulder = add(base, [0.16, height*0.50, -0.16]);
       const top = add(base, [-0.22, height*0.87, 0.15]);
-      branch(base, shoulder, 0.21, 0.12);
-      branch(shoulder, top, 0.125, 0.028);
+      branch(base, shoulder, trunkWidth, trunkWidth*.61);
+      branch(shoulder, top, trunkWidth*.63, trunkWidth*.13);
       crown(top, width*0.45, 340*density);
       for (let i = 0; i < 9; i++) {
         const a = i*2.39996 + random()*0.4;
         const r = width*(0.39 + random()*0.30);
         const tip = add(base, [Math.cos(a)*r, height*(0.6 + random()*0.34), Math.sin(a)*r]);
         const trunk = add(shoulder, mul(sub(top, shoulder), random()*0.53));
-        branch(trunk, tip, 0.045 + random()*0.027, 0.008);
+        branch(trunk, tip, trunkWidth*(.20 + random()*.17), .008);
         const fork = add(trunk, mul(sub(tip,trunk), .55));
         const twig = add(fork,[Math.cos(a+.8)*width*.28, height*.12, Math.sin(a+.8)*width*.28]);
         branch(fork, twig, .026, .007);
@@ -83,7 +83,9 @@ RajSee.adv.foliage = (() => {
       }
     }
     tree(-3.7, 0.3, 7.9, 3.6);
-    tree(-5.1, 23.5, 9.1, 4.5);
+    tree(-6.7, 10.7, 10.5, 4.7, 1.08, .39);
+    tree(-5.1, 23.5, 10.3, 4.8, 1.07, .32);
+    tree(10.8, -8.65, 8.5, 3.25, .92, .28);
     tree(23, 28, 8.2, 4.2);
     tree(15.4, -.38, 5.8, 2.75);
     // Across the side road, the master bay looks onto tree cover at window height.
@@ -92,7 +94,7 @@ RajSee.adv.foliage = (() => {
     tree(-19, 12.4, 8.1, 4.8);
     tree(-18, 35, 7.1, 4.2);
     tree(2.8, 36.6, 8.3, 4.6);
-    for (const [x,z,h,w] of [[-27,31,7.4,5.6],[-8,40,8.6,5.9],[11,38,7.3,5.5],[34,19,8.7,5.2],[-23,-5,6.8,4.8]]) {
+    for (const [x,z,h,w] of [[-27,31,7.4,5.6],[-8,40,8.6,5.9],[11,38,7.3,5.5],[34,19,8.7,5.2],[-23,-5,6.8,4.8],[-30,17,9.2,5.2],[-24,40,8.6,6.1],[18,40,10.3,5.1],[30,34,8.9,5.8]]) {
       tree(x,z,h,w,.42);
     }
     // The young tree outside the utility pillar has a slender trunk and compact crown.

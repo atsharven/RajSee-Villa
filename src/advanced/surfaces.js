@@ -1,6 +1,11 @@
 // Appearance data for the realistic view. Pattern scale is in metres.
 RajSee.adv.surfaces = (() => {
   const defaults = {
+    granite: { rough: .26, pattern: 13, scale: 1 },
+    grille: { rough: .36, metal: .70, pattern: 8 },
+    upvc: { rough: .32, pattern: 0 },
+    "mesh-screen": { rough: .84, metal: .3, pattern: 0 },
+    "entry-wood": { rough: .41, pattern: 5, scale: .65 },
     "wall":        { rough: 0.86, pattern: 1, scale: 1.0 },
     "interior":    { rough: 0.82, pattern: 1, scale: 0.6 },
     "master-floor": { rough: 0.53, pattern: 5, scale: 1.6 },
@@ -33,6 +38,8 @@ RajSee.adv.surfaces = (() => {
     "steel":       { rough: 0.35, metal: 0.9, pattern: 8 },
     "trim":        { rough: 0.7,  pattern: 2, scale: 0.9 },
     // Additional materials used only in Realistic view.
+    "context-metal": { color: "#686862", metal: .6, rough: .52, pattern: 8 },
+    "context-trim": { color: "#d3c5ae", rough: .76, pattern: 1 },
     "context-wall": { color: "#b2a28c", rough: .9, pattern: 1, scale: 1.2 },
     "gate-paving": { color: "#b5a792", rough: .91, pattern: 11, scale: .20 },
     "context-shadow": { color: "#655e52", rough: .55, pattern: 0 },
@@ -51,6 +58,7 @@ RajSee.adv.surfaces = (() => {
     return accent ? "kitchen-accent" : hit.material;
   }
   const names = {
+    granite: "Entry granite", grille: "Entry grille", upvc: "uPVC frames", "mesh-screen": "Insect screen", "entry-wood": "Entry timber",
     wall: "Exterior walls", interior: "Interior walls", floor: "Other indoor floors", "master-floor": "Master and dressing floors",
     cream: "Facade stone", red: "Accent trim", frame: "Window frames",
     earth: "Garden soil", grass: "Garden grass", metal: "Metalwork", stone: "Stone details", glass: "Clear glazing", frosted: "Bathroom privacy glass", trim: "Edging and curbs",

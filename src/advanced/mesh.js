@@ -62,9 +62,9 @@ RajSee.adv.mesh = (() => {
     let faceId = 0;
     const displayed = [];
     for (const [partIndex, original] of parts.entries()) {
-      const faces = atlas.byPart[partIndex], firstFace = faceId;
+      const faces = atlas.byPart[partIndex] ?? [], firstFace = faceId;
       faceId += faces.length;
-      const part = RajSee.viewPart(original, view, boundary);
+      const part = !original.hiddenStudy && RajSee.viewPart(original, view, boundary);
       if (!part) continue;
       const paints = [];
       const shape = shapes[part.shape || "box"];
@@ -74,8 +74,8 @@ RajSee.adv.mesh = (() => {
         const uv = face && view === "villa" ? [
           (face.x + (unit[face.u] + .5) * face.w) / atlas.width,
           (face.y + (unit[face.v] + .5) * face.h) / atlas.height,
-        ] : [.5 / atlas.width, .5 / atlas.height];
-        vertices.push(...transform(part, mid, unit), ...rotated(shape.normals.slice(i,i+3), part), materials.indexOf(paint), ...uv);
+        ] : [part.studyFurniture ? -.5 / atlas.width : .5 / atlas.width, .5 / atlas.height];
+        vertices.push(...transform(part, mid, unit), ...rotated(shape.normals.slice(i,i+3), part), Math.max(0, materials.indexOf(paint)), ...uv);
       }
       if (part.shape === "cylinder") {
         const base = vertices.length / stride;
@@ -113,7 +113,7 @@ RajSee.adv.mesh = (() => {
         }
         paints.push(point => material(runs.findLast(([start]) => point[axis] >= start)?.[1] ?? runs[0][1]));
       }
-      if (RajSee.finishes.isGlass(part.material)) panes.push({ mid, indices });
+      if (RajSee.finishes.isGlass(part.material) || part.material === "mesh-screen") panes.push({ part, mid, indices });
       else opaque.push(...indices);
       displayed.push({ part: paints[2] === "grass" ? { ...part, name: "Garden grass" } : part, paints });
     }

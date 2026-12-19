@@ -32,6 +32,11 @@ RajSee.finishes = (() => {
     "ceiling": "#f3ebdb",
     "steel": "#8d9998",
     "trim": "#c3ae8f",
+    "granite": "#644739",
+    "grille": "#30312f",
+    "upvc": "#f2f1ea",
+    "mesh-screen": "#646866",
+    "entry-wood": "#795643",
   };
 
   const facadeStone = "#cdb295";
@@ -41,6 +46,8 @@ RajSee.finishes = (() => {
     upvc: { name: "White uPVC", color: "#f2f1ea", rough: .42, metal: 0, pattern: 0 },
     charcoal: { name: "Charcoal powder coat", color: "#454844", rough: .53, metal: 0, pattern: 0 },
     stainless: { name: "Satin stainless steel", color: "#c7c8c6", rough: .34, metal: 1, pattern: 0 },
+    coffee: { name: "Coffee brown granite", color: "#644739", rough: .32, metal: 0, pattern: 13 },
+    pearl: { name: "Warm pearl granite", color: "#b9a58e", rough: .38, metal: 0, pattern: 13 },
     granite: { name: "Honed black stone", color: "#373735", rough: .38, metal: 0, pattern: 0 },
     timber: { name: "Teak veneer", color: "#ae805b", rough: .53, metal: 0, pattern: 5, scale: .75 },
     tile: { name: "Ivory tile · 600 mm", color: "#ded7c6", rough: .36, metal: 0, pattern: 3, scale: .60 },
@@ -79,7 +86,7 @@ RajSee.finishes = (() => {
         wall: "#e9e2d4", parapet: "#e4dccd", boundary: "#d7cdbb",
         cream: facadeStone, frame: "#f4f2eb", metal: "#30312f", rail: "#30312f",
         red: "#756257", "front-door": "#79563e", door: "#79563e",
-        trim: "#555653", steel: "#30312f", interior: "#eee7db",
+        interior: "#eee7db",
         "master-floor": "#a48668", paving: "#aaa394", terrace: "#cbc2b2",
       },
     },

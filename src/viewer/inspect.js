@@ -39,7 +39,7 @@ RajSee.makePicker = entries => {
     if (!solid) return;
     const point = origin.map((x,i) => x + closest*direction[i]);
     const paint = solid.paints?.[surface] ?? RajSee.solids.faceMaterial(solid.part, surface);
-    return { name: solid.part.name, point, face: surface, material: typeof paint === "function" ? paint(point) : paint };
+    return { part: solid.part, name: solid.part.name, point, face: surface, material: typeof paint === "function" ? paint(point) : paint };
   };
 };
 
@@ -60,7 +60,10 @@ RajSee.bindInspect = (canvas, pick, select) => {
     hint.textContent = hit.name;
     hint.style.left = Math.max(0,Math.min(rect.width-hint.offsetWidth-3,x+12)) + "px";
     hint.style.top = Math.max(0,Math.min(rect.height-hint.offsetHeight-3,y+15)) + "px";
-    if (click) select?.(hit);
+    if (click) {
+      RajSee.reviewPart?.(hit);
+      select?.(hit);
+    }
   }
   canvas.addEventListener("pointerdown", e => {
     if (e.button === 0) down = e.isPrimary && !down ? [e.clientX,e.clientY] : null;

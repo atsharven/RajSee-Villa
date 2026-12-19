@@ -26,12 +26,14 @@ function geometryIndex(parts, solids) {
 }
 
 function writeReference(parts, solids) {
+  const evidence = Object.fromEntries(Object.entries(reference.dimensions).map(([key, group]) =>
+    [key, [group.basis, ...(group.referenceViews ?? []).slice(0, 3)]]));
   const index = JSON.stringify(geometryIndex(parts, solids), null, 2).replace(/\[\s+(-?[\d.]+(?:,\s*-?[\d.]+)*)\s*\]/g,
     (_, bounds) => "[" + bounds.replace(/,\s*/g, ", ") + "]");
   fs.writeFileSync(path.join(__dirname, "../docs/geometry-index.json"), index + "\n");
   fs.writeFileSync(path.join(__dirname, "../src/model/dimensions.js"),
     "// Generated from docs/photo-reference.json by node tools/export-model.cjs.\n" +
-    "globalThis.RajSee = { dimensions: " + JSON.stringify(dimensions, null, 2) + " };\n");
+    "globalThis.RajSee = { dimensions: " + JSON.stringify(dimensions, null, 2) + ", evidence: " + JSON.stringify(evidence, null, 2) + " };\n");
 }
 
 module.exports = { reference, dimensions, geometryIndex, writeReference };

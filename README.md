@@ -7,6 +7,13 @@ The floor buttons, boundary and room names carry across to **Realistic view**. H
 
 The plan and site photos inform the layout. Floor heights, stairs, wall thicknesses and the plot enclosure are approximate. [Model notes and evidence](docs/existing-condition-review.md) · [Original plan](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
 
+## Compare an entrance
+
+1. Open **Realistic**, select **Whole villa** and choose **Front entrance and windows**.
+2. Select **Ajmer · sandstone and graphite**. Try A for a fixed light beside a 6 ft slider, B for plaster infill or C for the full 110 in window zone. The current gate study is provisional. The original GLB remains the November layout.
+3. Click the granite pier and try coffee or warm pearl under **Finish study**. **Compare layouts** keeps camera and lighting fixed. From the original view it compares A. From a proposal it compares that proposal with the original. Save the pair as a PNG or save settings by name. Named configurations restore the preset camera, not a free orbit.
+4. **Entrance sizes** opens the [generated elevation](docs/window-renovation-study.svg). **Plan overlay** compares the floor drawings with current footprints. **Show model dimensions** in Planning distinguishes reported, estimated and disputed spans. Select a solid to inspect its displayed dimensions and linked evidence where available.
+
 ## Using the photo reference
 
 Open the [photo and dimension reference](docs/photo-reference.json) and search for a filename, area or part name. A photo’s optional `dimensionEvidence` records the specific count, proportion or conflict it shows. Other dimension links provide visual context. GPS is recorded as tag presence and positioning method. Each image records its original file fingerprint, embedded camera data, visible features, interpreted viewpoint and uncertainties. For example, look up `IMG20261103114816.jpg`, follow `masterBay` to the modelled floor-to-sill height and projection, then compare the short return in `Iphone Front left.jpeg`.
@@ -23,6 +30,7 @@ Edit a registered value in `dimensions` with its measurement basis and endpoints
 | Footprints, slabs, stairs and model assembly | [src/model/villa.js](src/model/villa.js) |
 | Registered dimensions and their evidence | [docs/photo-reference.json](docs/photo-reference.json) |
 | Derived levels and room labels | [src/model/data.js](src/model/data.js) |
+| Renovation layouts and optional fixtures | [src/studies/variants.js](src/studies/variants.js) |
 | Colour and finish studies | [src/model/finishes.js](src/model/finishes.js) |
 | Display cuts for both renderers | [src/model/sections.js](src/model/sections.js) |
 | Controls and WebGL drawing | [src/viewer/](src/viewer/) |
@@ -52,6 +60,6 @@ node tools/export-model.cjs
 node --test
 ```
 
-Regenerate the GLB after changing geometry or the base palette. Run `node tools/bake-light.cjs` after changing geometry, scene context or sunlight. The tests compare the export to the committed file and check the geometry, openings and finish overrides.
+The exporter also redraws the entrance sheet from the study solids. Regenerate after changing geometry, studies or the base palette. The optional browser smoke check runs with `node tools/check-viewer.cjs` when Playwright is installed. Set `CHROME_PATH` for an existing Chromium executable. Run `node tools/bake-light.cjs` after changing geometry, scene context or sunlight. The tests compare the export to the committed file and check the geometry, openings and finish overrides.
 
 [Editable GLB](assets/rajsee-villa.glb) · [Exterior sheet](assets/existing-villa.png) · [Floor cutaways](assets/existing-floor-cutaways.png)

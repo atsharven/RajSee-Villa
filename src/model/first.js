@@ -6,23 +6,30 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   const { casement } = RajSee.builder;
 
   addFrontBathroomWindow();
-  first.wall("First floor front step wall", "wall", "z", 8.5, [0, 1.125], fullHeight, 0.16);
+  first.wall("First floor front step wall", "wall", "z", 8.5, [0.08, 1.125], fullHeight, 0.16);
   RajSee.builder.rearBathroomWall(first, "First floor rear bathroom wall", "Upper rear bathroom light ", fullHeight);
-  // The front rail turns along the exposed balcony edge and meets the wall on the right.
+  // A continuous raised edge supports the paired posts. The red side wraps the deck.
+  const { lip, fasciaDepth, postHeight, setback } = balcony;
+  const edge = 4.525, right = 8.5, railLeft = edge + setback, railRight = right - setback;
+  const bottom = lip - fasciaDepth;
+  first.box("Front balcony fascia", "red", [edge, bottom, -0.33], [right-edge, fasciaDepth, 0.13]);
+  first.box("Front balcony fascia return", "red", [edge, bottom, -0.2], [0.1, fasciaDepth, 1.25]);
+  first.box("Front balcony side curb", "red", [edge+0.1, 0, -0.2], [0.025, lip, 1.25]);
+  // Stop the soffit at the stepped walls below rather than passing through them.
+  for (const [x,z,w,d] of [[4.625,-0.2,3.875,0.12],[4.625,-0.08,1.62,1.13]]) {
+    first.box("Front balcony soffit", "ceiling", [x,bottom,z], [w,-bottom-RajSee.data.levels.deckThickness,d]);
+  }
+  const cap = 0.055, post = postHeight-cap;
   for (const offset of [0, 0.05]) {
-    first.row("Front balcony railing post", "metal", [4.625 + offset, 0, -0.27], [0.02, balcony.postHeight, 0.04], [0.633, 0, 0], 7);
-    first.row("Front balcony side post", "metal", [4.625, 0, 0.16 + offset], [0.04, balcony.postHeight, 0.02], [0, 0, 0.41], 3);
+    first.row("Front balcony railing post", "metal", [railLeft+offset, lip, -0.28], [0.02,post,0.04], [(railRight-railLeft-0.07)/6,0,0], 7);
+    first.row("Front balcony side post", "metal", [railLeft,lip,0.05+offset], [0.04,post,0.02], [0,0,0.43], 3);
   }
-  for (const offset of [0.14, 0.29, 0.44, 0.59, 0.74, 0.90]) {
-    const railY = offset / 0.92 * balcony.postHeight;
-    const height = offset === 0.90 ? 0.04 : 0.018;
-    first.box("Front balcony railing", "metal", [4.62, railY, -0.27], [3.88, height, 0.04]);
-    first.box("Front balcony left return rail", "metal", [4.62, railY, -0.23], [0.04, height, 1.28]);
-    first.box("Front balcony right return rail", "metal", [8.46, railY, -0.23], [0.04, height, 0.15]);
+  for (let i=1; i<=6; i++) {
+    const y = lip + i*post/6, size = i===6 ? cap : 0.013;
+    first.box("Front balcony railing", "metal", [railLeft,y,-0.26-size/2], [railRight-railLeft+0.02,size,size]);
+    first.box("Front balcony left return rail", "metal", [railLeft+0.02-size/2,y,-0.26+size/2], [size,size,1.31-size/2]);
+    first.box("Front balcony right return rail", "metal", [railRight-0.01-size/2,y,-0.26+size/2], [size,size,0.18-size/2]);
   }
-  first.box("Front balcony fascia", "red", [4.625, -balcony.fasciaDepth, -0.33], [3.875, balcony.fasciaDepth, 0.13]);
-
-  first.box("Front balcony fascia return", "red", [4.625, -balcony.fasciaDepth, -0.2], [0.10, balcony.fasciaDepth - RajSee.data.levels.deckThickness, 1.25]);
 
   // Partitions and the courtyard-facing windows.
   first.wall("Master dressing partition", "interior", "z", 8.5, [1.125, 5.375], fullHeight, 0.11, [[4, 5, 0, 2.15]]);
@@ -170,7 +177,7 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
     const { width, sillAboveFirst: sill, openingHeight, canopyGap, canopyProjection } = RajSee.dimensions.frontBathroom;
     const { innerX: right, frontWallZ, rightWallX } = RajSee.data.frontCorner;
     const left = right - width, head = sill + openingHeight;
-    first.wall("First floor front bathroom wall", "wall", "x", 0, [8.5, rightWallX], fullHeight, 0.16, [[left, right, sill, head]]);
+    first.wall("First floor front bathroom wall", "wall", "x", 0, [8.42, rightWallX], fullHeight, 0.16, [[left, right, sill, head]]);
     const bar = 0.05, divider = left + width * (1.22 / 1.75), transom = sill + openingHeight * (0.96 / 1.47);
     function panel(name, material, x0, x1, y0, y1, depth) {
       first.box(name, material, [x0, y0, -depth / 2], [x1 - x0, y1 - y0, depth]);

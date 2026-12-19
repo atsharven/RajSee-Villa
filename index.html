@@ -7,7 +7,8 @@
   <meta name="description" content="Explore the existing Ansal A-60 villa, floor cutaways and finish studies.">
   <title>RajSee Villa · Renovation studio</title>
   <link rel="stylesheet" href="styles.css">
-  <noscript><style>.modes, .inspector { display: none; } .workspace { display: block; } #fallback { grid-template-rows: minmax(0,1fr) auto; }</style></noscript>
+  <link rel="stylesheet" href="src/viewer/review.css">
+  <noscript><style>.modes, .inspector, #show-inspector, .theme-toggle { display: none; } .workspace { display: block; } #fallback { grid-template-rows: minmax(0,1fr) auto; }</style></noscript>
   <script src="src/model/dimensions.js" defer></script>
   <script src="src/model/data.js" defer></script>
   <script src="src/model/build.js" defer></script>
@@ -15,6 +16,7 @@
   <script src="src/model/first.js" defer></script>
   <script src="src/model/exterior.js" defer></script>
   <script src="src/model/villa.js" defer></script>
+  <script src="src/studies/variants.js" defer></script>
   <script src="src/model/finishes.js" defer></script>
   <script src="src/model/solids.js" defer></script>
   <script src="src/model/sections.js" defer></script>
@@ -25,27 +27,35 @@
   <script src="src/viewer/app.js" defer></script>
   <script src="src/viewer/realistic.js" defer></script>
   <script src="src/viewer/theme.js" defer></script>
+  <script src="src/viewer/review.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Skip to model</a>
   <header class="masthead">
-    <a class="brand" href="#top"><i aria-hidden="true"></i>RajSee <span>Studio</span></a>
-    <nav aria-label="Project navigation"><a href="#references">Project files</a><a class="download" href="assets/rajsee-villa.glb" download>Download GLB</a><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button></nav>
-  </header>
-
-  <main id="top">
-    <header class="project">
-      <div>
-        <p class="location">Ansal A-60 <span>/</span> Ajmer, Rajasthan</p>
-        <h1>RajSee <em>Villa</em></h1>
-        <p class="project-note">Explore the villa, compare floor cutaways and try renovation finishes.</p>
-      </div>
+    <div class="identity">
+      <h1 class="brand"><i aria-hidden="true"></i>RajSee Villa</h1>
+      <p class="location">Ansal A-60 · Ajmer</p>
+    </div>
       <div class="modes" role="group" aria-label="Viewer mode">
         <button id="planning-mode" type="button" aria-pressed="true" aria-controls="planning">Planning</button>
         <button id="view-mode" type="button" aria-pressed="false" aria-controls="realistic" hidden>Realistic</button>
       </div>
-    </header>
+    <nav aria-label="Studio tools">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+      <details class="files-menu">
+        <summary>Files</summary>
+        <div>
+          <a href="assets/rajsee-villa.glb" download>Download GLB</a>
+          <a href="assets/existing-floor-cutaways.png">Floor cutaways</a>
+          <a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan</a>
+          <a href="docs/existing-condition-review.md">Model notes</a>
+          <a href="docs/realistic-view.md">Render notes</a>
+        </div>
+      </details>
+    </nav>
+  </header>
 
+  <main id="top">
     <div class="workspace" id="workspace" tabindex="-1">
       <div class="drawing">
         <section id="planning" aria-label="Villa planning model">
@@ -93,7 +103,11 @@
         <button id="expand-view" type="button" aria-pressed="false" hidden>Expand view</button>
       </div>
 
-      <aside class="inspector" aria-label="Model settings">
+      <aside id="model-inspector" class="inspector" aria-label="Model settings">
+        <div class="inspector-heading">
+          <h2>Model settings</h2>
+          <button id="close-inspector" type="button" aria-label="Hide model settings">×</button>
+        </div>
         <fieldset>
           <legend>Floor selection</legend>
           <div class="views" id="floor-views" role="group" aria-label="Model view">
@@ -107,7 +121,21 @@
           <label id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
           <label id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
         </div>
+        <div class="settings">
+          <label>Layout study <select id="variant">
+            <option value="original" selected>November · original</option>
+            <option value="current">Gate moved · provisional</option>
+            <option value="side">A · 6 ft slider + fixed glass</option>
+            <option value="infill">B · 6 ft slider + infill</option>
+            <option value="wide">C · 110 in window</option>
+          </select></label>
+          <label>Palette <select id="finish"></select></label>
+          <label><input type="checkbox" id="furnished"> Furniture & fixture study</label>
+          <p id="override-note" hidden></p>
+        </div>
+        <div id="review-tools"></div>
         <div id="planning-settings">
+          <label data-webgl hidden><input type="checkbox" id="measure"> Show model dimensions</label>
           <div class="settings" data-webgl hidden>
             <label>Camera
               <select id="angle">
@@ -120,7 +148,6 @@
                 <option value="custom" hidden>Free orbit</option>
               </select>
             </label>
-            <label>Palette <select id="finish"></select></label>
           </div>
         </div>
         <div id="real-settings" inert hidden>
@@ -137,16 +164,24 @@
               <option value="16.5">Late afternoon · 16:30</option>
               <option value="-1">Neutral colour check</option>
             </select></label>
+            <label>Season <select id="season">
+              <option value="80">March equinox</option>
+              <option value="172">June solstice</option>
+              <option value="266">September equinox</option>
+              <option value="314" selected>November · site photo season</option>
+              <option value="355">December solstice</option>
+            </select></label>
             <label id="garden-option">Front garden <select id="real-garden">
-              <option value="grass" selected>Grass study</option>
-              <option value="soil">Existing soil</option>
+              <option value="grass">Grass study</option>
+              <option value="soil" selected>Existing soil</option>
             </select></label>
           </div>
           <details class="finish-panel">
             <summary>Finish study</summary>
             <p>Select a surface in the model or choose one below.</p>
-            <label>Palette <select id="real-palette"></select></label>
+
             <label>Surface <select id="real-surface"></select></label>
+            <div id="samples" aria-label="Finish samples"></div>
             <label>Material sample <select id="real-sample"><option value="">Palette finish</option></select></label>
             <label class="swatch-row">Colour
               <input type="color" id="real-colour">
@@ -182,18 +217,19 @@
             <p id="image-status" role="status" hidden></p>
           </div>
         </div>
+        <details class="configuration">
+          <summary>Saved configurations</summary>
+          <label>Configuration name <input id="config-name" maxlength="64" autocomplete="off"></label>
+          <button id="config-save" type="button">Save configuration</button>
+          <label>Saved configurations <select id="config-list"></select></label>
+          <button id="config-load" type="button" disabled>Load configuration</button>
+          <p id="config-status" role="status" hidden></p>
+        </details>
       </aside>
+      <button id="show-inspector" type="button" aria-controls="model-inspector" aria-expanded="true">Model settings</button>
     </div>
   </main>
 
-  <footer id="references">
-    <div><h2>Project files</h2><p>Model dimensions are approximate.</p></div>
-    <nav aria-label="Project files">
-      <a href="assets/existing-floor-cutaways.png">Floor cutaways</a>
-      <a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan</a>
-      <a href="docs/existing-condition-review.md">Model notes</a>
-      <a href="docs/realistic-view.md">Render notes</a>
-    </nav>
-  </footer>
+  <dialog id="review-dialog"></dialog>
 </body>
 </html>
