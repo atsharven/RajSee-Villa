@@ -128,7 +128,7 @@
     const fit = matchPhoto && camera.fit;
     try {
       if (fit) Object.assign(canvas.style, { width: fit[0]+"px", height: fit[1]+"px", maxWidth:"none", maxHeight:"none" });
-      draw(canvas.clientWidth, canvas.clientHeight, study, fit ? camera : undefined);
+      draw(canvas.clientWidth, canvas.clientHeight, study, fit ? { ...camera, ...camera.photoPose } : undefined);
       if (projection) return canvas.toDataURL("image/png");
     } finally {
       canvas.style.cssText = style;

@@ -491,3 +491,13 @@ test("Master balcony windows each have continuous low and high lights and two in
     for (const pane of panes) assert.ok(frames.every(frame=>!overlaps(frame,pane)),bay);
   }
 });
+
+test("Master rear wall faces align and the extractor is centered inside the vent", () => {
+  const find = name => parts.find(p=>p.name===name);
+  assert.ok(near(find("Master wall toward court").p[2],find("Master bedroom inner wall").p[2]));
+  const panel = find("Upper front vent panel"), centre = solids.center(panel);
+  for (const name of ["rim","hub"]) {
+    const part = find("Upper front extractor "+name), point = solids.center(part);
+    for(const i of [0,1]) assert.ok(near(centre[i],point[i]) && part.s[0]<panel.s[i]);
+  }
+});

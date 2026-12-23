@@ -86,6 +86,17 @@ async function check() {
     assert.ok((await wipe.boundingBox()).height > 100);
     await page.keyboard.press("Escape");
 
+    for (const key of ["edge","balcony"]) {
+      await page.selectOption("#real-camera", key);
+      await page.click("#compare-photo");
+      await wipe.waitFor();
+      await wipe.locator("img").evaluateAll(images => Promise.all(images.map(img=>img.decode())));
+      const frameBox = await wipe.boundingBox();
+      assert.ok(Math.abs(frameBox.width / frameBox.height - 4/3) < .01);
+      await page.keyboard.press("Escape");
+      assert.equal(await page.inputValue("#real-camera"), key);
+    }
+
     await page.selectOption("#real-camera", "entry");
     await panel(page, "Design").click();
     await page.selectOption("#variant", "side");
@@ -157,6 +168,13 @@ async function check() {
     assert.ok(viewport.height > 180 && viewport.y + viewport.height <= drawer.y);
     await mobile.locator("#close-inspector").tap();
     assert.ok(await mobile.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await mobile.setViewportSize({ width: 320, height: 568 });
+    await panel(mobile, "Design").tap();
+    await frame(mobile);
+    assert.ok((await mobile.locator("#model").boundingBox()).height > 140);
+    assert.ok(await mobile.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
+    await mobile.locator("#close-inspector").tap();
+    assert.ok(await mobile.locator("#angle").isVisible());
     assert.deepEqual(errors, []);
     console.log("Offline viewer, keyboard theme, dimensions, camera groups, photo fit, picking, swatches, saved configurations, export and phone layout passed.");
   } finally {

@@ -323,9 +323,11 @@ test("Photo fits retain independent image landmarks at the original aspect", () 
   for (const [key,limit,checks] of [
     ["roadMatch",.012,[[4.65,5.74,1.05,597,230],[11.05,2.55,-.08,961,389]]],
     ["master",.012,[[4.65,3.35,1.2,387,482],[4.65,5.74,1.2,386,233]]],
+    ["edge",.02,[[4.62,4.335,1.05,380,188],[9.3,2.55,-.08,630,294]]],
+    ["balcony",.018,[[7.18,5.22,1.125,350,253],[5.78,3.9,1.125,446,349]]],
     ["court",.055,[[4.67,2.45,7.675,292,353],[4.67,4.7,6,368,287]]]
   ]) {
-    const { eye,target,fov,fit:[w,h] } = scene.cameras[key];
+    const { eye,target,fov,fit:[w,h] } = { ...scene.cameras[key], ...scene.cameras[key].photoPose };
     const m = RajSee.adv.math, d = m.norm(m.sub(target,eye)), right = m.norm(m.cross([0,1,0],d)), up = m.cross(d,right);
     for (const [x,y,z,u,v] of checks) {
       const p = m.sub([x,y,z],eye), scale = h/(2*Math.tan(fov/2)*m.dot(d,p));
