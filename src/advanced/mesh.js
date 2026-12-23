@@ -70,11 +70,13 @@ RajSee.adv.mesh = (() => {
       const shape = shapes[part.shape || "box"];
       const mid = center(part);
       const indices = [];
+      // Negative U marks indoor objects without atlas faces. Cutaways keep uniform sky light.
+      const fallbackU = view === "villa" && part.indoor ? -1 : (part.studyFurniture ? -.5 : .5) / atlas.width;
       function vertex(i, unit, face, paint) {
         const uv = face && view === "villa" ? [
           (face.x + (unit[face.u] + .5) * face.w) / atlas.width,
           (face.y + (unit[face.v] + .5) * face.h) / atlas.height,
-        ] : [part.studyFurniture ? -.5 / atlas.width : .5 / atlas.width, .5 / atlas.height];
+        ] : [fallbackU, .5 / atlas.height];
         vertices.push(...transform(part, mid, unit), ...rotated(shape.normals.slice(i,i+3), part), Math.max(0, materials.indexOf(paint)), ...uv);
       }
       if (part.shape === "cylinder") {

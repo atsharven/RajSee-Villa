@@ -3,6 +3,9 @@ RajSee.finishes = (() => {
   const base = {
     "wall": "#a6b5ba",
     "interior": "#e4dbca",
+    "ceramic": "#f5f3eb",
+    "bath-tile": "#ded2bd",
+    "bath-band": "#886152",
     "floor": "#e8dfcc",
     "master-floor": "#b09a81",
     "cream": "#e0ccb0",

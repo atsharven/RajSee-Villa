@@ -183,33 +183,8 @@ RajSee.studies = (() => {
         box("ground", "Study dining table leg", "cabinet", [x, 0, z], [0.075, 0.72, 0.075]);
       }
     }
-    masterBath(box);
     kitchenDetails(box);
     return parts;
-  }
-
-  function masterBath(box) {
-    const floor = RajSee.model.levels.first;
-    const fixture = (name, material, x, y, z, w, h, d) =>
-      box("first", "Study master bathroom " + name, material, [x, floor + y, z], [w, h, d]);
-    // Rectangular tub shell below the 780 mm window sill, with its own open well.
-    fixture("tub base", "ceiling", 9.4, 0, 0.23, 1.75, 0.16, 0.76);
-    for (const x of [9.4, 11.05]) fixture("tub end", "ceiling", x, 0.16, 0.23, 0.10, 0.40, 0.76);
-    for (const z of [0.23, 0.89]) fixture("tub rim", "ceiling", 9.5, 0.16, z, 1.55, 0.40, 0.10);
-    fixture("tub filler", "steel", 11.06, 0.56, 0.56, 0.04, 0.14, 0.04);
-
-    fixture("vanity", "cabinet", 11.075, 0.14, 1.17, 0.55, 0.63, 1.54);
-    fixture("vanity top", "counter", 11.045, 0.77, 1.155, 0.58, 0.035, 1.57);
-    for (const z of [1.3, 2.05]) {
-      fixture("basin base", "ceiling", 11.12, 0.805, z, 0.39, 0.025, 0.50);
-      for (const x of [11.12, 11.475]) fixture("basin side", "ceiling", x, 0.83, z, 0.035, 0.09, 0.50);
-      for (const edge of [z, z + 0.465]) fixture("basin rim", "ceiling", 11.155, 0.83, edge, 0.32, 0.09, 0.035);
-      fixture("basin tap", "steel", 11.55, 0.805, z + 0.23, 0.025, 0.14, 0.025);
-    }
-
-    fixture("WC pedestal", "ceiling", 8.775, 0, 1.65, 0.44, 0.32, 0.32);
-    fixture("WC seat", "ceiling", 8.76, 0.32, 1.61, 0.56, 0.095, 0.40);
-    fixture("WC cistern", "ceiling", 8.57, 0.14, 1.61, 0.19, 0.67, 0.40);
   }
 
   function kitchenDetails(box) {

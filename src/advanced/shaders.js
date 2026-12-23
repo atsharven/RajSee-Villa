@@ -105,7 +105,7 @@ vec3 shIrradiance(vec3 n){
 uniform vec4 uMatA[${count}], uMatB[${count}];
 uniform mat4 uSunVP;
 uniform vec3 uCam, uSunE;
-uniform float uShadowTexel, uDetails;
+uniform float uShadowTexel, uDetails, uReflectionHeight;
 uniform vec4 uClip;
 uniform int uLightSlot;
 uniform float uLightBlend;
@@ -119,12 +119,12 @@ flat in int vMaterial;
 out vec4 o;
 
 float shadow(vec3 wp, vec3 normal, float facing) {
-  vec3 sc = (uSunVP * vec4(wp + normal * (.004 + .016 * (1. - facing)), 1.)).xyz * .5 + .5;
+  vec3 sc = (uSunVP * vec4(wp + normal * (.003 + .010 * (1. - facing)), 1.)).xyz * .5 + .5;
   if (any(lessThan(sc, vec3(0.))) || any(greaterThan(sc, vec3(1.)))) return 1.;
   float visibility = 0.;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
     float weight = float((2 - abs(x)) * (2 - abs(y)));
-    visibility += weight * texture(uShadow, vec3(sc.xy + vec2(x, y) * uShadowTexel * 1.35, sc.z - .00012));
+    visibility += weight * texture(uShadow, vec3(sc.xy + vec2(x, y) * uShadowTexel * 1.2, sc.z - .00008));
   }
   return visibility / 16.;
 }
@@ -155,12 +155,13 @@ void main() {
   vec2 uv = surfaceUV(vW, n) / b.z;
   vec2 du = dFdx(uv), dv = dFdy(uv);
   vec3 px = dFdx(vW), py = dFdy(vW);
+  float footprint = max(length(px),length(py));
   if (uDetails > 0.) {
     float mottling = vnoise(vW * 1.35);
     base *= .96 + .09*mottling;
     if (pattern == 1 && abs(n.y) < .25 && vMaterial != ${interior} && !kitchenAccent) {
       float wear = smoothstep(.67,.82,vnoise(vW*13.)*.65 + vnoise(vW*2.)*.35);
-      base = mix(base, vec3(.34,.29,.21), wear * .07);
+      base = mix(base, vec3(.34,.29,.21), wear * .07 * (1. - smoothstep(.02,.095,footprint)));
     }
     if (vMaterial == ${woodFloor} && pattern == 5 && abs(n.y) > .9) {
       // Sample each board at a different grain offset; preserve derivatives across joints.
@@ -170,18 +171,20 @@ void main() {
       uv += vec2(grain * .67, h21(floor(boardUV) + 9.));
       vec2 footprint = (abs(px.xz) + abs(py.xz)) / vec2(.16,1.18);
       float seams = joint(boardUV, footprint, .0012 / vec2(.16,1.18)) * (1. - smoothstep(.15,.8,max(footprint.x,footprint.y)));
-      base *= mix(.89,1.11,grain) * (1. - .22 * seams);
+      base *= mix(.96,1.04,grain) * (1. - .22 * seams);
     }
     if (pattern == 5 && abs(n.y)<.1) {
       float along = abs(n.z)>.5 ? vW.x : vW.z;
       float grain = along*95. + vnoise(vec3(along*6.,vW.y*1.4,1.)) * 1.8;
-      base *= mix(.75,1.26,vnoise(vec3(grain,vW.y*3.,1.)));
+      float visibleGrain = 1. - smoothstep(.003,.014,footprint);
+      base *= mix(1., .75 + .51*vnoise(vec3(grain,vW.y*3.,1.)), visibleGrain);
     }
     if (b.w > 0.) {
       float layer = (b.w - 1.) * 2.;
       float scan = textureGrad(uDetailsMap, vec3(uv, layer), du, dv).r;
       vec3 detail = textureGrad(uDetailsMap, vec3(uv, layer + 1.), du, dv).rgb;
-      float strength = pattern == 1 ? .31 : pattern == 6 ? .44 : .64;
+      float strength = pattern == 1 ? .24 : pattern == 6 ? .44 : .64;
+      if (vMaterial == ${interior} || kitchenAccent) strength = .13;
       base *= 1. + (scan - .52) * strength;
       rough = clamp(rough + (detail.b - .55) * .30, .12, .98);
       vec3 tangent = px * dv.y - py * du.y;
@@ -191,11 +194,10 @@ void main() {
         (normalize(tangent + vec3(1e-8)) * (detail.r * 2. - 1.) + normalize(bitangent + vec3(1e-8)) * (1. - detail.g * 2.)));
     }
     if (pattern == 13) {
-      float footprint = max(length(px), length(py));
       float flecks = 1. - smoothstep(.001,.012,footprint);
       float grains = vnoise(vW*290.);
       float crystals = smoothstep(.65,.83,grains);
-      float clumps = fbm(vW*47.);
+      float clumps = mix(fbm(vW*47.),.47,smoothstep(.007,.028,footprint));
       base *= mix(vec3(.64,.63,.60),vec3(1.29,1.20,1.11),clumps);
       base += flecks * (crystals*vec3(.16,.105,.075) - .36 * (1.-smoothstep(.23,.46,grains)) * base);
       rough = clamp(rough + flecks * (.10*grains - .05), .16,.55);
@@ -217,10 +219,10 @@ void main() {
       float mosaic = mix(.91 + .30*stone,.48,mortar);
       base *= mix(mosaic,.94,smoothstep(.12,.80,footprint));
     }
-    if (pattern == 3 || pattern == 4 || pattern == 6 || pattern == 11) {
-      vec2 units = pattern == 4 ? vec2(.23,.075)/b.z : pattern == 6 ? vec2(1.4,1.) : pattern == 11 ? vec2(1.,.5) : vec2(1.);
+    if (pattern == 3 || pattern == 4 || pattern == 6 || pattern == 11 || pattern == 14) {
+      vec2 units = pattern == 4 ? vec2(.23,.075)/b.z : pattern == 6 ? vec2(1.4,1.) : (pattern == 11 || pattern == 14) ? vec2(1.,.5) : vec2(1.);
       vec2 tile = uv / units, pixel = (abs(du) + abs(dv)) / units;
-      if (pattern != 3) tile.x += mod(floor(tile.y),2.)*.5;
+      if (pattern != 3 && pattern != 14) tile.x += mod(floor(tile.y),2.)*.5;
       float seam = joint(tile, pixel, pattern == 4 ? vec2(.015,.045) : vec2(pattern == 11 ? .004 : .0015) / (b.z * units));
       // Measure the footprint before the discontinuous running-bond offset.
       float detail = 1. - smoothstep(.08,.60,max(pixel.x,pixel.y));
@@ -258,7 +260,10 @@ void main() {
     }
   }
   vec4 baked = leaf ? vec4(vLightmap.x, 0., 0., 0.) : texture(uLight, vec2(abs(vLightmap.x),vLightmap.y));
-  if (vLightmap.x < 0.) {
+  if (vLightmap.x < -.5) {
+    // Enclosed fixture cylinders have no rectangular face in the lightmap.
+    baked = vec4(.093 + .06*max(n.y,0.), .025, .035, .04);
+  } else if (vLightmap.x < 0.) {
     // Furniture uses a room-scale sky estimate because it has no baked faces.
     baked = vec4(.20 + .15*max(n.y,0.), .08, .10, .13);
   }
@@ -283,29 +288,34 @@ void main() {
 
   float transfer = mix(baked[uLightSlot + 1], baked[uLightSlot + 2], uLightBlend);
   // Approximate the remaining diffuse bounces using the current sky and ground colours.
-  vec3 roomBounce = mix(uGnd,uHor,.62) * vec3(1.06,1.0,.90);
+  vec3 roomBounce = mix(uGnd,uHor,.62) * vec3(1.13,1.0,.82);
   vec3 skyLight = max(shIrradiance(normalize(mix(n,normal,.4))), 0.);
   // Light reflected by the pale room finishes loses much of the blue sky tint.
-  vec3 indirectTint = vec3(1.06,1.0,.91) * dot(skyLight,vec3(.2126,.7152,.0722));
+  vec3 indirectTint = vec3(1.10,1.0,.85) * dot(skyLight,vec3(.2126,.7152,.0722));
   skyLight = mix(indirectTint, skyLight, smoothstep(.08,.48,baked.r));
-  vec3 ambient = diffuse * ((skyLight + mix(roomBounce * 1.13,vec3(.055),baked.r)) * baked.r
+  float skyVisibility = baked.r * mix(.68,1.04,smoothstep(.04,.58,baked.r));
+  vec3 ambient = diffuse * ((skyLight + mix(roomBounce,vec3(.055),baked.r)) * skyVisibility
     + transfer*transfer*uSunE);
   vec3 reflected = reflect(-view, normal);
   vec3 env = sky(normalize(mix(reflected, normal, micro * .86)));
-  vec3 sheen = env * envBRDF(f0, rough, nv) * baked.r;
-  if (uReflectionPixel.x > 0. && vMaterial == ${floor} && n.y > .99 && abs(vW.y) < .006) {
+  vec3 sheen = env * envBRDF(f0, rough, nv) * skyVisibility;
+  bool reflectiveFloor = vMaterial == ${floor} || vMaterial == ${woodFloor};
+  if (uReflectionPixel.x > 0. && reflectiveFloor && n.y > .99 && abs(vW.y - uReflectionHeight) < .006) {
     vec2 screen = gl_FragCoord.xy / uSceneSize;
+    bool wood = vMaterial == ${woodFloor};
+    float lod = wood ? .8 + 5. * rough : 0.;
     vec2 blur = uReflectionPixel * (.65 + 5. * rough);
-    vec3 mirror = texture(uReflection, screen).rgb * .4;
-    mirror += .15 * (texture(uReflection, screen + vec2(blur.x,0.)).rgb
-      + texture(uReflection, screen - vec2(blur.x,0.)).rgb
-      + texture(uReflection, screen + vec2(0.,blur.y)).rgb
-      + texture(uReflection, screen - vec2(0.,blur.y)).rgb);
-    sheen = mix(sheen, mirror * F_Schlick(f0, nv), (1. - smoothstep(.24,.75,rough))*.76);
+    vec3 mirror = textureLod(uReflection, screen, lod).rgb * .4;
+    mirror += .15 * (textureLod(uReflection, screen + vec2(blur.x,0.), lod).rgb
+      + textureLod(uReflection, screen - vec2(blur.x,0.), lod).rgb
+      + textureLod(uReflection, screen + vec2(0.,blur.y), lod).rgb
+      + textureLod(uReflection, screen - vec2(0.,blur.y), lod).rgb);
+    float reflection = (1. - smoothstep(.24,.75,rough)) * (wood ? .49 : .76);
+    sheen = mix(sheen, mirror * F_Schlick(f0, nv), reflection);
   }
   vec3 light = direct + ambient + sheen;
   float distance = length(vW - uCam);
-  light = mix(light, sky(normalize(vec3(-view.x,.02,-view.z))), 1.-exp(-distance*.0012));
+  light = mix(light, sky(normalize(vec3(-view.x,.02,-view.z))), 1.-exp(-max(distance-6.,0.)*.0012));
   // Neutral comparisons use the selected swatch and a soft visibility cue.
   float studioKey = .90 + .10 * dot(n,normalize(vec3(-.5,.8,-.3)));
   o = vec4(outputLight(mix(light, base * studioKey * (.60 + .40*sqrt(baked.r)), uStudio)), 1.);
@@ -314,7 +324,7 @@ void main() {
   const glassFS = (count, screenMaterial) => header + skyCommon + sceneOutput + `
 uniform vec4 uMatA[${count}];
 uniform vec3 uCam;
-uniform float uFrontMirror, uReflectionZ, uUseTransmission;
+uniform float uFrontMirror, uReflectionZ, uUseTransmission, uRoomGlass;
 uniform vec2 uSceneSize;
 uniform sampler2D uReflection, uTransmission;
 in vec3 vW, vNormal;
@@ -341,21 +351,26 @@ void main() {
   vec3 tint = uMatA[vMaterial].rgb;
   float haze = smoothstep(.15,.95,uMatA[vMaterial].a);
   vec2 screen = gl_FragCoord.xy/uSceneSize;
-  vec3 environment = sky(reflect(-view,n));
-  if (uFrontMirror > .5 && n.z < -.99 && abs(vW.z - uReflectionZ) < .05)
-    environment = texture(uReflection,screen).rgb;
+  vec3 ray = reflect(-view,n);
   vec3 daylight = sky(normalize(n + vec3(0.,.65,0.)));
+  vec3 environment = mix(sky(ray), uGnd * mix(.19,.42,smoothstep(-.5,.7,ray.y)), uRoomGlass);
+  if (uFrontMirror > .5 && n.z < -.99 && abs(vW.z - uReflectionZ) < .05) {
+    vec2 pixel = vec2(1.) / vec2(textureSize(uReflection,0));
+    environment = texture(uReflection,screen).rgb * .72
+      + .14 * (texture(uReflection,screen + pixel*.65).rgb + texture(uReflection,screen - pixel*.65).rgb);
+  }
   environment = mix(environment,daylight,.78*haze);
   vec3 diffuseLight = daylight * tint;
   if (uUseTransmission > .5 && haze > .0) {
     // A nearby pane diffuses a larger patch of the image than a distant one.
-    float radius = uSceneSize.y * .10 * haze / max(1.,length(uCam-vW));
+    float radius = uSceneSize.y * .085 * haze / max(1.,length(uCam-vW));
     vec3 behind = textureLod(uTransmission,screen,log2(max(1.,radius))).rgb;
     diffuseLight = mix(behind * mix(vec3(1.),tint,.15), diffuseLight, .22);
   }
-  float scatter = .06 + .85*haze;
+  float scatter = mix(.035,.994,haze);
   float alpha = fresnel + (1.-fresnel)*scatter;
-  vec3 radiance = fresnel*environment + (1.-fresnel)*scatter*mix(tint*.48,diffuseLight,haze);
+  vec3 reflected = environment * mix(vec3(1.),tint,.10);
+  vec3 radiance = fresnel*reflected + (1.-fresnel)*scatter*mix(tint*.29,diffuseLight,haze);
   vec3 color = mix(radiance / alpha, tint*.70, uStudio);
   alpha = mix(alpha,.17+.35*haze,uStudio);
   o = vec4(outputLight(color) * alpha, alpha);
@@ -394,7 +409,11 @@ uniform vec2 uPixel;
 in vec2 vUV;
 out vec4 o;
 
-float luminance(vec3 color) { return sqrt(max(0.,dot(color,vec3(.299,.587,.114)))); }
+float luminance(vec3 color) {
+  float light = max(0.,dot(color,vec3(.299,.587,.114)) * uExposure);
+  if (light > .76) light = mix(1. - .0576 / (light - .52), min(light,1.), uStudio);
+  return sqrt(light);
+}
 vec3 sampleScene(vec2 uv) {
   vec3 middle = texture(uScene,uv).rgb;
   float nw = luminance(texture(uScene,uv+uPixel*vec2(-1., 1.)).rgb);
@@ -404,11 +423,20 @@ vec3 sampleScene(vec2 uv) {
   float center = luminance(middle);
   float low = min(center,min(min(nw,ne),min(sw,se)));
   float high = max(center,max(max(nw,ne),max(sw,se)));
-  if (high-low < max(.055,high*.12)) return middle;
+  if (high-low < max(.041,high*.105)) return middle;
   vec2 dir = vec2(sw+se-nw-ne, ne+se-nw-sw);
+  if (dot(dir,dir) < .001) {
+    // A rail or mullion can occupy a pixel without reaching the diagonal taps.
+    vec3 acrossX = (texture(uScene,uv+vec2(uPixel.x,0.)).rgb + texture(uScene,uv-vec2(uPixel.x,0.)).rgb)*.5;
+    vec3 acrossY = (texture(uScene,uv+vec2(0.,uPixel.y)).rgb + texture(uScene,uv-vec2(0.,uPixel.y)).rgb)*.5;
+    vec3 across = abs(luminance(acrossX)-center) > abs(luminance(acrossY)-center) ? acrossX : acrossY;
+    return mix(middle,across,.22);
+  }
   float reduce = max(.008,(nw+ne+sw+se)*.03125);
   dir = clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),vec2(-6.),vec2(6.)) * uPixel;
-  return (texture(uScene,uv-dir/3.).rgb + texture(uScene,uv+dir/3.).rgb)*.5;
+  vec3 filtered = (texture(uScene,uv-dir/3.).rgb + texture(uScene,uv+dir/3.).rgb)*.5;
+  float edge = luminance(filtered);
+  return edge >= low && edge <= high ? filtered : middle;
 }
 void main() {
   vec3 light = (sampleScene(vUV) + texture(uBloom,vUV).rgb*uBloomK) * uExposure;

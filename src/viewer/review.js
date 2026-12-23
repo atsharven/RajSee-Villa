@@ -1,30 +1,41 @@
 // Offline comparisons use the active geometry. Photo originals load only on request.
 (() => {
   const get = id => document.getElementById(id);
-  const { variant } = RajSee.controls;
+  const { variant, realistic, showPanel } = RajSee.controls;
   const dialog = get("review-dialog"), tools = get("review-tools");
+  const picked = get("picked-part"), partName = picked.querySelector("span");
+  const partDetails = get("part-details"), editPicked = get("edit-picked");
   const url = name => "assets/Photos%20Ansal%20A%2060/" + encodeURIComponent(name);
   tools.innerHTML = `
-    <button id="overlay">Plan overlay</button><button id="entry-study">Entrance sizes</button>
-    <button id="compare-layout">Compare layouts</button><button id="compare-photo">Photo match</button>
-    <div id="evidence">Select a part for dimensions and evidence.</div>`;
+    <button type="button" id="overlay">Plan overlay</button><button type="button" id="entry-study">Entrance sizes</button>
+    <button type="button" id="compare-layout">Compare layouts</button><button type="button" id="compare-photo">Match site photo</button>`;
   function open(title, html) {
-    dialog.innerHTML = `<header><h2 id="review-title">${title}</h2><button aria-label="Close">×</button></header>${html}`;
+    dialog.innerHTML = `<header><h2 id="review-title">${title}</h2><button type="button" class="icon-button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></header>${html}`;
     dialog.setAttribute("aria-labelledby","review-title");
     dialog.querySelector("button").onclick = () => dialog.close();
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
   dialog.onclose = () => dialog.replaceChildren();
 
-  for (const field of [variant,RajSee.controls.floors,RajSee.controls.furnished]) {
-    field.addEventListener("change", () => get("evidence").textContent = "Select a part for dimensions and evidence.");
+  picked.onclick = () => {
+    showPanel("review");
+    partDetails.open = true;
+    partDetails.querySelector("summary").focus();
+  };
+  editPicked.onclick = () => {
+    showPanel("design");
+    const finishPanel = document.querySelector(".finish-panel");
+    finishPanel.open = true;
+    finishPanel.querySelector("summary").focus();
+  };
+  function clearPart() {
+    get("evidence").textContent = "Select a part for dimensions and evidence.";
+    picked.hidden = editPicked.hidden = true;
   }
-  function syncTools() {
-    const planning = !get("planning").hidden;
-    get("compare-layout").hidden = get("compare-photo").hidden = planning;
+  for (const field of [variant,RajSee.controls.floors,RajSee.controls.furnished,get("boundary")]) {
+    field.addEventListener("change", clearPart);
   }
-  new MutationObserver(syncTools).observe(get("planning"), { attributes:true, attributeFilter:["hidden"] });
-  syncTools();
+  new MutationObserver(clearPart).observe(get("planning"), { attributes:true, attributeFilter:["hidden"] });
 
   // Dimension lines use model endpoints. Printed discrepancies remain visible in the overlay.
   const measures = document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -58,7 +69,7 @@
   };
 
   const links = [
-    [/Hall (slider|granite|door|walnut|fixed|independent|above|horizontal|raised|plaster)/, "hallOpening"], [/Front balcony/, "balcony"], [/Master side|Master bay/, "masterBay"],
+    [/Hall (slider|granite|door|walnut|fixed|independent|above|horizontal|raised|plaster)/, "hallOpening"], [/Front balcony|Master balcony|Master front window|Balcony drain/, "balcony"], [/Master bath|Upper front extractor/, "masterBath"], [/Master side|Master bay/, "masterBay"],
     [/Front stone/, "frontStone"], [/Upper front/, "frontBathroom"],
     [/Existing front|Entrance sidelight|Front hall wall/, "hallOpening"],
     [/Existing right|Right opening/, "rightDoor"], [/Terrace 02/, "terrace02"],
@@ -70,6 +81,9 @@
     [/Rooftop|Tank/i, "roofHead"], [/Landing/, "landing"]
   ];
   RajSee.reviewPart = ({ name, part, material }) => {
+    partName.textContent = name;
+    picked.hidden = false;
+    editPicked.hidden = get("realistic").hidden || !Object.hasOwn(RajSee.adv.surfaces.names, material);
     const key = links.find(([pattern]) => pattern.test(name))?.[1];
     const [basis, ...photos] = RajSee.evidence[key] ?? [];
     const proposal = part.noBake;
@@ -111,12 +125,15 @@
   get("overlay").onclick = () => plan(RajSee.controls.view==="villa" ? "ground" : RajSee.controls.view);
   get("entry-study").onclick = () => open("Hall entrance",`<img class="elevation" src="docs/window-renovation-study.svg" alt="Dimensioned entrance options with a shared floor line and a 24 inch sill">`);
 
-  function compare(photo) {
+  async function compare(photo) {
+    if (get("realistic").hidden && !get("view-mode").hidden) {
+      await realistic.open();
+    }
     const camera = RajSee.adv?.scene?.cameras[get("real-camera").value];
     const original = variant.value==="original";
     const other = original ? "side" : variant.value;
     if (get("realistic").hidden || !get("real-status").hidden) {
-      open("Open Realistic first", "<p>Switch to Realistic and choose a camera to compare views.</p>");
+      open("Realistic view unavailable", "<p>Load Realistic before comparing views.</p>");
       return;
     }
     if (photo && (!camera?.photo || RajSee.controls.view!=="villa")) {
@@ -151,7 +168,9 @@
     const pair = dialog.querySelector(".pair"), [first,last] = pair.children;
     if (wipe) {
       pair.classList.add("wipe");
-      pair.style.aspectRatio = photo ? camera.fit.join("/") : get("real-canvas").width+"/"+get("real-canvas").height;
+      const [width,height] = photo ? camera.fit : [get("real-canvas").width, get("real-canvas").height];
+      pair.style.aspectRatio = width + "/" + height;
+      pair.style.setProperty("--pair-aspect", width / height);
       get("wipe").oninput = e => pair.style.setProperty("--split", e.target.value+"%");
     }
     if (!photo) get("export-pair").onclick = async () => {

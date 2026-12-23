@@ -464,3 +464,40 @@ test("Top spiral tread contacts the landing and the guard stays along its left e
   assert.ok(corners.some(([x,,z])=>x>=landing.p[0] && x<=end(landing,0) && z<=end(landing,2)));
   assert.ok(end(post,0) < landing.p[0] + landing.s[0]/3);
 });
+
+test("The balcony handrail turns beyond the post pairs and the drain clears the fascia", () => {
+  const named = name => parts.filter(p => p.name === name);
+  const posts = named("Front balcony railing post"), rails = named("Front balcony railing");
+  const [fascia] = named("Front balcony fascia"), [pipe] = named("Balcony drain outlet");
+  assert.equal(posts.length,14);
+  assert.equal(named("Front balcony side post").length,6);
+  assert.equal(rails.length,6);
+  const cap = rails.at(-1);
+  for (const post of posts) {
+    assert.ok(post.p[0]>cap.p[0] && end(post,0)<end(cap,0));
+    assert.ok(near(post.p[1],end(fascia,1)) && near(end(post,1),cap.p[1]));
+  }
+  const back = pipe.p[2] + pipe.s[2]/2 + pipe.s[1]/2;
+  assert.ok(near(back,fascia.p[2]) && pipe.p[0]>7.9);
+});
+
+test("Master balcony windows each have continuous low and high lights and two inset sashes", () => {
+  const frames = parts.filter(p => /Master (balcony|front window)/.test(p.name) && p.material==="frame");
+  for (const bay of ["Master front window group","Master balcony access"]) {
+    const panes = parts.filter(p=>p.name===bay+" glazing").sort((a,b)=>a.p[1]-b.p[1]);
+    assert.equal(panes.length,4);
+    const [low,left,right,top] = panes;
+    assert.ok(near(low.s[0],top.s[0]) && near(left.p[1],right.p[1]) && left.s[0]<low.s[0]/2);
+    for (const pane of panes) assert.ok(frames.every(frame=>!overlaps(frame,pane)),bay);
+  }
+});
+
+test("Master rear wall faces align and the extractor is centered inside the vent", () => {
+  const find = name => parts.find(p=>p.name===name);
+  assert.ok(near(find("Master wall toward court").p[2],find("Master bedroom inner wall").p[2]));
+  const panel = find("Upper front vent panel"), centre = solids.center(panel);
+  for (const name of ["rim","hub"]) {
+    const part = find("Upper front extractor "+name), point = solids.center(part);
+    for(const i of [0,1]) assert.ok(near(centre[i],point[i]) && part.s[0]<panel.s[i]);
+  }
+});

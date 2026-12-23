@@ -357,22 +357,27 @@
     },
     "balcony": {
       "basis": "model estimate",
-      "definition": "Front balcony curb to guard top, total red edge depth, raised lip above deck and guard setback from the outer side.",
+      "definition": "Outer fascia, deck to inside lip, lip to top rail, left rail and first post offsets from outer edge, outlet distance from right end and projection.",
       "values": {
         "postHeight": 0.92,
         "fasciaDepth": 0.45,
-        "lip": 0.09,
-        "setback": 0.06
+        "lip": 0.115,
+        "setback": 0.095,
+        "postInset": 0.23,
+        "drainOffset": 0.48,
+        "drainProjection": 0.18
       },
       "referenceViews": [
-        "IMG-20260226-WA0059.jpg",
-        "IMG20261103114800.jpg",
+        "IMG20261027175309.jpg",
         "IMG20261103114936.jpg",
+        "IMG20261103114234.jpg",
+        "IMG20260910161543.jpg",
+        "IMG20261103114800.jpg",
+        "IMG-20260226-WA0059.jpg",
         "Iphone Front left.jpeg",
-        "IMG20260910161540.jpg",
-        "IMG20261103114234.jpg"
+        "IMG20260910161540.jpg"
       ],
-      "evidenceLimit": "Paired posts and horizontal rails are visible. Reported station counts vary with view and the side return. Fascia depth and pitch remain estimates."
+      "evidenceLimit": "Front posts start inside the corner of the handrail. The cap and five rods turn at both ends. Counts of paired supports and depths are visual estimates. A short outlet is visible near the right end."
     },
     "bedroom3": {
       "basis": "model estimate",
@@ -601,6 +606,26 @@
         "IMG20261026170030.jpg"
       ],
       "evidenceLimit": "Views establish a stepped front boundary and a lower neighbouring roof. Wall setback, depth breaks, hidden flank heights and the adjoining house envelope are inferred. x uses the nominal plot edge."
+    },
+    "masterBath": {
+      "basis": "model estimate",
+      "definition": "Master bath fixtures and finishes in metres. Positions follow the opposing walls visible from the dressing door.",
+      "values": {
+        "tubLength": 1.73,
+        "tubWidth": 0.79,
+        "tubHeight": 0.56,
+        "vanityLength": 1.62,
+        "vanityHeight": 0.805,
+        "bandTop": 1.68,
+        "tileHead": 2.14
+      },
+      "referenceViews": [
+        "IMG20261103114837.jpg",
+        "IMG20261103114842.jpg",
+        "IMG20261103114854.jpg",
+        "IMG20261103114902.jpg"
+      ],
+      "evidenceLimit": "The tub runs perpendicular to the front window. The twin basins hang opposite it. The WC and heater are at the window end of the basin wall. No fixture has been tape measured."
     }
   },
   "photos": {
@@ -3508,7 +3533,10 @@
         "rightDoor"
       ],
       "visibleStamp": "Gegal | 2026.10.27 17:53",
-      "area": "front exterior"
+      "area": "front exterior",
+      "dimensionEvidence": {
+        "balcony": "Inset paired uprights, five thin horizontal rods under a deeper cap, flat light soffit and projecting outlet on the right."
+      }
     },
     "IMG20261028125821.jpg": {
       "kind": "site photo",
@@ -4238,10 +4266,14 @@
       "interpretedView": "From entry looking down length of twin-basin bathroom",
       "assumptionsAndLimits": "The wider reverse view shows both basins.",
       "dimensionRefs": [
-        "frontBathroom"
+        "frontBathroom",
+        "masterBath"
       ],
       "visibleStamp": "Gegal | 2026.11.03 11:48",
-      "area": "front bathroom"
+      "area": "front bathroom",
+      "dimensionEvidence": {
+        "masterBath": "Facing the window, the WC and basins sit on the left and the long edge of the tub runs along the right wall."
+      }
     },
     "IMG20261103114842.jpg": {
       "kind": "site photo",
@@ -4271,7 +4303,8 @@
       "interpretedView": "Inside master bath facing tub and tiled end wall",
       "assumptionsAndLimits": "Window edge and tub placement are visible; clearances are approximate.",
       "dimensionRefs": [
-        "frontBathroom"
+        "frontBathroom",
+        "masterBath"
       ],
       "visibleStamp": "Gegal | 2026.11.03 11:48",
       "area": "front bathroom"
@@ -4304,10 +4337,14 @@
       "interpretedView": "Inside master bath toward twin basins and WC",
       "assumptionsAndLimits": "Use for fixture count. Dampness is a surface condition, not a wall-shape change.",
       "dimensionRefs": [
-        "frontBathroom"
+        "frontBathroom",
+        "masterBath"
       ],
       "visibleStamp": "Gegal | 2026.11.03 11:48",
-      "area": "front bathroom"
+      "area": "front bathroom",
+      "dimensionEvidence": {
+        "masterBath": "Two basins on a suspended counter. The heater sits above the WC beside the frosted window."
+      }
     },
     "IMG20261103114902.jpg": {
       "kind": "site photo",
@@ -4336,7 +4373,9 @@
       "visible": "Panelled door within brown tile band; twin basins line right-hand wall, tub corner opposite.",
       "interpretedView": "Across master bath toward closed door",
       "assumptionsAndLimits": "Completes reverse direction of WA0053. Door swing and offsets need checking.",
-      "dimensionRefs": [],
+      "dimensionRefs": [
+        "masterBath"
+      ],
       "visibleStamp": "Gegal | 2026.11.03 11:49",
       "area": "front bathroom"
     },
@@ -4435,7 +4474,10 @@
         "balcony"
       ],
       "visibleStamp": "Gegal | 2026.11.03 11:49",
-      "area": "master bedroom"
+      "area": "master bedroom",
+      "dimensionEvidence": {
+        "balcony": "Two paired casements with pulls over single low lights. A raised threshold, pale inner curb and circular drain opening are visible."
+      }
     },
     "IMG20261103114954.jpg": {
       "kind": "site photo",

@@ -87,10 +87,10 @@ test("Granite faces meet at the jamb, head, sill and pier without intersecting",
   }
 });
 
-test("Optional fixtures fit in the master bathroom and preserve its window and entry", () => {
+test("Existing bathroom and optional kitchen details respect openings and circulation", () => {
   const study = studies.furniture();
   assert.ok(study.every(part => part.noBake && finishes.palette()[part.material]));
-  const bathroom = study.filter(part => part.name.startsWith("Study master bathroom "));
+  const bathroom = base.filter(p => p.name.startsWith("Master bath ") && !p.name.endsWith("wall tile"));
   const floor = model.levels.first;
   const window = { p: [9.4, floor + 0.78, 0.08], s: [1.75, 1.47, 0.91] };
   const entrance = { p: [9.625, floor, 2.33], s: [0.925, 2.15, 0.975] };
@@ -101,9 +101,13 @@ test("Optional fixtures fit in the master bathroom and preserve its window and e
     assert.ok(part.p[1] >= floor);
     assert.ok(!overlaps(part, window) && !overlaps(part, entrance), part.name);
   }
-  assert.equal(bathroom.filter(part => part.name.endsWith("basin base")).length, 2);
+  assert.equal(bathroom.filter(part => part.name.endsWith("basin rim")).length, 2);
   assert.ok(bathroom.some(part => part.name.endsWith("tub base")));
   assert.ok(bathroom.some(part => part.name.endsWith("WC seat")));
+  const tub = bathroom.find(p=>p.name.endsWith("tub base"));
+  assert.ok(tub.s[2] > tub.s[0] && end(tub,0) < window.p[0]);
+  assert.ok(bathroom.find(p=>p.name.endsWith("WC seat")).p[0] > 10.55);
+  assert.ok(!study.some(p=>p.name.includes("master bathroom")));
   const kitchen = study.filter(part => part.name.startsWith("Study kitchen "));
   assert.ok(kitchen.some(part => part.name.endsWith("backsplash")));
   assert.ok(kitchen.some(part => part.name.endsWith("cabinet panel")));
