@@ -1,18 +1,22 @@
 
 # RajSee Villa
 
-Open [index.html](index.html) in a browser to explore the existing villa, floor cutaways and roof. The landing page opens on the interactive planning model. Choose a floor in **Floor selection** or use **Expand view** for a larger drawing. The viewer runs offline. Drag to orbit, scroll or pinch to zoom, and choose **Top plan** for a straight-down view. **Neighbour side** hides the boundary walls for a clear elevation. The **Boundary walls** checkbox brings them back.
+Open [index.html](index.html) offline. Planning starts with the whole villa. Choose a floor or viewpoint above the model. Drag to orbit and scroll or pinch to zoom. **Realistic** loads on demand and keeps your floor selection.
 
-The floor buttons, boundary and room names carry across to **Realistic view**. Hover to identify a model part. In Realistic, click a villa surface to try a material sample, then adjust its colour or roughness. **Save view as PNG** exports the current camera and lighting for a side-by-side comparison. Choose a whole-villa camera to see the street, garden or rooms, or select a floor for an overhead or angled cutaway. Open **Compare site photo** to check the camera against the original while editing. **Warm chalk · white frames** is a renovation palette with tan stone and charcoal metalwork. Choose **Garden from the balcony** to compare the grass study with existing soil. **Ultra** increases image and shadow resolution. Realistic loads on demand and runs offline. [Realistic view and research](docs/realistic-view.md)
+- **Design** changes the layout, palette, boundary and furnishings. In Realistic you can also change the garden and edit individual surface finishes.
+- **Daylight** groups time, season and quality. High is the default on all devices. Choose 4K for a higher rendering budget.
+- **Review** compares layouts, photos and floor plans, inspects part dimensions, saves configurations and exports rendered PNGs. **Files** opens the static drawings and GLB.
+
+To inspect the first floor from inside, keep **Villa** selected in Realistic. Choose **Master bedroom toward balcony** or **Master bathroom**, then **Review → Match site photo**. Use **Balcony · outer border** for the street side. **First** isolates the floor as a cutaway. [Realistic view and research](docs/realistic-view.md)
 
 The plan and site photos inform the layout. Floor heights, stairs, wall thicknesses and the plot enclosure are approximate. [Model notes and evidence](docs/existing-condition-review.md) · [Original plan](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
 
 ## Compare an entrance
 
-1. Open **Realistic**, select **Whole villa** and choose **Front entrance and windows**.
-2. Select **Ajmer · sandstone and graphite**. Try A for a fixed light beside a 6 ft slider, B for plaster infill or C for the full 110 in window zone. The current gate study is provisional. The original GLB remains the November layout.
-3. Click the granite pier and try coffee or warm pearl under **Finish study**. **Compare layouts** keeps camera and lighting fixed. From the original view it compares A. From a proposal it compares that proposal with the original. Save the pair as a PNG or save settings by name. Named configurations restore the preset camera, not a free orbit.
-4. **Entrance sizes** opens the [generated elevation](docs/window-renovation-study.svg). **Plan overlay** compares the floor drawings with current footprints. **Show model dimensions** in Planning distinguishes reported, estimated and disputed spans. Select a solid to inspect its displayed dimensions and linked evidence where available.
+1. Open **Realistic**, select **Villa** and choose **Front entrance and windows**.
+2. Open **Design** and select **Ajmer · sandstone and graphite**. Try A for a fixed light beside a 6 ft slider, B for plaster infill or C for the full 110 in window zone. The current gate study is provisional. The original GLB remains the November layout.
+3. Click the granite pier and try coffee or warm pearl under **Surface finishes**. **Compare layouts** keeps camera and lighting fixed. From the original view it compares A. From a proposal it compares that proposal with the original. Save the pair as a PNG or save settings by name. Named configurations restore the preset camera, not a free orbit.
+4. **Entrance sizes** opens the [generated elevation](docs/window-renovation-study.svg). **Plan overlay** compares the floor drawings with current footprints. **Drawing display → Model dimensions** in Planning distinguishes reported, estimated and disputed spans. Select a solid to inspect its displayed dimensions and linked evidence where available.
 
 ## Using the photo reference
 

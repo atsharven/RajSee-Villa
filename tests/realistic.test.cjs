@@ -165,6 +165,18 @@ test("Material samples switch the shader pattern, scan and metalness independent
   assert.equal(surfaces.resolve("wall",palette,{}).color, palette.wall);
 });
 
+test("Bathroom wall and accent tiles share joints and retain separate finishes", () => {
+  const palette = RajSee.finishes.palette("photo");
+  const wall = surfaces.resolve("bath-tile",palette,{});
+  const trim = surfaces.resolve("bath-band",palette,{ "bath-band": { color: "#714d40" } });
+  assert.equal(wall.pattern, trim.pattern);
+  assert.equal(wall.scale, trim.scale);
+  assert.ok(wall.rough < .4 && trim.rough < .4);
+  assert.equal(wall.color, palette["bath-tile"]);
+  assert.equal(trim.color, "#714d40");
+  assert.ok(parts.some(part => part.name === "Master bath wall tile" && part.material === "bath-band"));
+});
+
 test("Paint follows the kitchen wall into the open service bay in both the mesh and picker", () => {
   require("../src/viewer/inspect.js");
   for (const view of ["villa","ground"]) {
@@ -319,5 +331,17 @@ test("Photo fits retain independent image landmarks at the original aspect", () 
       const p = m.sub([x,y,z],eye), scale = h/(2*Math.tan(fov/2)*m.dot(d,p));
       assert.ok(Math.hypot(w/2+scale*m.dot(right,p)-u, h/2-scale*m.dot(up,p)-v) < w*limit,key);
     }
+  }
+});
+
+test("Indoor round fixtures receive room light and can be recoloured without changing ceilings", () => {
+  const seat = parts.find(p=>p.name==="Master bath WC seat");
+  const tank = parts.find(p=>p.name==="Water tank");
+  assert.equal(seat.material,"ceramic");
+  for (const [part,indoor] of [[seat,true],[tank,false]]) {
+    const result = mesh.build([part],surfaces.keys,mesh.layout([part]),{interior:[],paintRuns:{}});
+    assert.ok(result.vertices.length>0);
+    for (let i=7; i<result.vertices.length; i+=mesh.stride)
+      assert.equal(result.vertices[i]<0,indoor);
   }
 });

@@ -107,8 +107,11 @@ globalThis.RajSee = { dimensions: {
   "balcony": {
     "postHeight": 0.92,
     "fasciaDepth": 0.45,
-    "lip": 0.09,
-    "setback": 0.06
+    "lip": 0.115,
+    "setback": 0.095,
+    "postInset": 0.23,
+    "drainOffset": 0.48,
+    "drainProjection": 0.18
   },
   "bedroom3": {
     "openingHeight": 2.46,
@@ -184,6 +187,15 @@ globalThis.RajSee = { dimensions: {
     "rearFlankTop": 5.5,
     "rearStepTop": 5.1,
     "rearTop": 3.5
+  },
+  "masterBath": {
+    "tubLength": 1.73,
+    "tubWidth": 0.79,
+    "tubHeight": 0.56,
+    "vanityLength": 1.62,
+    "vanityHeight": 0.805,
+    "bandTop": 1.68,
+    "tileHead": 2.14
   }
 }, evidence: {
   "levels": [
@@ -297,9 +309,9 @@ globalThis.RajSee = { dimensions: {
   ],
   "balcony": [
     "model estimate",
-    "IMG-20260226-WA0059.jpg",
-    "IMG20261103114800.jpg",
-    "IMG20261103114936.jpg"
+    "IMG20261027175309.jpg",
+    "IMG20261103114936.jpg",
+    "IMG20261103114234.jpg"
   ],
   "bedroom3": [
     "model estimate",
@@ -381,5 +393,11 @@ globalThis.RajSee = { dimensions: {
     "IMG20261103114234.jpg",
     "IMG20261108113120.jpg",
     "IMG20261026170030.jpg"
+  ],
+  "masterBath": [
+    "model estimate",
+    "IMG20261103114837.jpg",
+    "IMG20261103114842.jpg",
+    "IMG20261103114854.jpg"
   ]
 } };

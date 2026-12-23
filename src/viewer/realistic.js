@@ -4,14 +4,12 @@
   const button = get("view-mode"), planning = get("planning"), section = get("realistic");
   const canvas = get("real-canvas"), status = get("real-status");
   const message = status.querySelector("[role=status]"), retry = get("real-retry");
-  const comparison = get("photo-comparison"), photo = get("site-photo");
   const cameraSelect = get("real-camera"), timeSelect = get("real-light"), qualitySelect = get("real-quality");
   const garden = get("real-garden"), season = get("season");
-  const details = get("real-details"), brightness = get("real-brightness");
+  const details = get("real-details");
   const scripts = ["math", "sun", "daylight", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
   const { floors, labels, boundary, variant, furnished, realistic } = RajSee.controls;
   const roomLabels = RajSee.roomLabels(get("real-labels"));
-  const brightnessValue = get("brightness-value");
   let projection, selectSurface;
   const clearHint = RajSee.bindInspect(canvas, (x,y) => projection?.pick(x,y), hit => {
     selectSurface(RajSee.adv.surfaces.pickMaterial(hit));
@@ -63,12 +61,23 @@
     return { width, height, layout, paintRuns, images, light: new Uint8Array(buffer,0,lightBytes), interior: new Uint8Array(buffer,lightBytes) };
   }
 
-  const realSettings = get("real-settings");
-  const realControls = [realSettings, section.querySelector(".tools")];
+  const realControls = [...document.querySelectorAll("[data-real-controls]")];
+  function syncControls() {
+    const opened = !section.hidden;
+    const ready = Boolean(renderer);
+    for (const group of realControls) {
+      group.inert = !ready;
+      group.hidden = !opened || (group.id === "garden-option" && RajSee.controls.view !== "villa");
+    }
+    get("daylight-intro").hidden = opened;
+    section.querySelector(".tools").inert = !ready;
+    cameraSelect.disabled = !ready;
+    get("view-options").hidden = opened ? !ready : get("model").hidden;
+    get("real-reference").hidden = !opened || !ready || !camera?.photo;
+  }
   function setReady(ready) {
-    for (const group of realControls) group.inert = !ready;
     status.hidden = ready;
-    if (!section.hidden) get("view-options").hidden = !ready;
+    syncControls();
   }
 
   function fail(error) {
@@ -83,7 +92,7 @@
     retry.hidden = false;
   }
   function cameraPose(aspect) {
-    const { eye, target, inside, exposure } = camera;
+    const { eye, target, inside, exposure, roomGlass } = camera;
     const radius = (camera.fitDistance?.(aspect) ?? cameraDistance) / (inside ? 1 : zoom);
     // Enforce eye clearance at the current zoom and aspect, including after a resize.
     if (!inside) pitch = Math.max(pitch, Math.asin(Math.max(-1, Math.min(1, (.4 - target[1]) / radius))));
@@ -96,7 +105,7 @@
       const minField = 2 * Math.atan((inside ? .61 : .43) / aspect);
       fov = Math.max(fov ?? (inside ? .98 : .73), minField) / (inside ? zoom : 1);
     }
-    return { eye: inside ? eye : point, target: inside ? point : target, inside, exposure, fov: Math.min(1.56, fov) };
+    return { eye: inside ? eye : point, target: inside ? point : target, inside, exposure, roomGlass, fov: Math.min(1.56, fov) };
   }
 
   function draw(width, height, study = variant.value, pose) {
@@ -106,7 +115,7 @@
         view: RajSee.controls.view, boundary: boundary.checked,
         variant: study, furnished: furnished.checked, dayOfYear: Number(season.value),
         camera: pose ?? cameraPose(width / height),
-        slot: Number(timeSelect.value), exposureStops: Number(brightness.value), quality: qualitySelect.value, appearance,
+        slot: Number(timeSelect.value), quality: qualitySelect.value, appearance,
         details: details.checked, lawn: garden.value === "grass",
         floorMirror: camera.floorMirror === true,
       });
@@ -128,8 +137,7 @@
   };
   function saveImage() {
     const note = get("image-status");
-    const light = timeSelect.selectedOptions[0].text.toLowerCase()
-      .replaceAll(" · ", "-").replaceAll(":", "-").replaceAll(" ", "-");
+    const light = timeSelect.value === "-1" ? "neutral" : "time-" + timeSelect.value.replace(".", "-");
     const nameParts = ["RajSee", variant.value, RajSee.controls.view, cameraSelect.value, get("finish").value, "day-" + season.value, light];
     if (furnished.checked) nameParts.push("furnished");
     if (RajSee.controls.view === "villa") nameParts.push(garden.value);
@@ -165,20 +173,11 @@
     camera = view === "villa" ? cameras[key] : sectionCamera(key, view);
     get("real-caption").textContent = camera.inside ? "Drag to look around" : "Drag to orbit";
     const reference = get("real-reference"), name = camera.photo;
-    reference.hidden = !name;
-    comparison.hidden = !name;
     if (name) reference.href = "assets/Photos%20Ansal%20A%2060/" + encodeURIComponent(name);
     else reference.removeAttribute("href");
-    syncPhoto();
+    syncControls();
     resetCamera();
   }
-  function syncPhoto() {
-    if (!comparison.open || comparison.hidden) { photo.removeAttribute("src"); return; }
-    photo.alt = camera.label + " at Ansal A-60";
-    const url = get("real-reference").href;
-    if (photo.src !== url) photo.src = url;
-  }
-  comparison.ontoggle = syncPhoto;
   function orbit(dx,dy) {
     // The displayed projection has +X on the right looking in from the street.
     yaw += camera.inside ? -dx : dx;
@@ -190,15 +189,36 @@
     redraw();
   }
 
+  function fillCameraOptions(catalog, wholeVilla) {
+    const primary = wholeVilla ? ["front", "street", "entry", "court", "hall", "rear"] : ["axon", "plan"];
+    const remaining = Object.keys(catalog).filter(key => !primary.includes(key));
+    const outdoorCloseups = new Set(["facade", "garden", "lawn", "terrace", "service"]);
+    const outdoor = key => !catalog[key].inside || outdoorCloseups.has(key);
+    const groups = wholeVilla ? [
+      ["Main views", primary],
+      ["Exterior and photo views", remaining.filter(outdoor)],
+      ["Rooms and details", remaining.filter(key => !outdoor(key))]
+    ] : [["Main views", primary], ["Other angles", remaining]];
+    cameraSelect.replaceChildren();
+    for (const [label, keys] of groups) {
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const key of keys) {
+        if (catalog[key]) group.append(new Option(catalog[key].label, key));
+      }
+      if (group.children.length) cameraSelect.append(group);
+    }
+  }
+
   function setFloor() {
     const view = RajSee.controls.view;
-    get("garden-option").hidden = view !== "villa";
     const { cameras, sectionAngles } = RajSee.adv.scene;
-    const catalog = view === "villa" ? cameras : sectionAngles;
+    const wholeVilla = view === "villa";
+    const catalog = wholeVilla ? cameras : sectionAngles;
     if (catalog !== cameraCatalog) {
       if (cameraCatalog) lastCamera.set(cameraCatalog, cameraSelect.value);
       cameraCatalog = catalog;
-      cameraSelect.replaceChildren(...Object.entries(catalog).map(([key,{label}]) => new Option(label,key)));
+      fillCameraOptions(catalog, wholeVilla);
       if (lastCamera.has(catalog)) cameraSelect.value = lastCamera.get(catalog);
     }
     roomLabels.update(view);
@@ -228,19 +248,7 @@
     get("real-reset").onclick = resetCamera;
     get("real-image").onclick = saveImage;
     cameraSelect.onchange = selectCamera;
-    const syncLight = () => {
-      brightness.disabled = Number(timeSelect.value) < 0;
-      redraw();
-    };
-    const syncBrightness = () => {
-      const stops = Number(brightness.value);
-      brightnessValue.value = stops === 0 ? "0 stops" : `${stops > 0 ? "+" : ""}${stops.toFixed(1)} stops`;
-    };
-    timeSelect.onchange = syncLight;
-    brightness.oninput = () => { syncBrightness(); redraw(); };
-    qualitySelect.onchange = details.onchange = redraw;
-    syncLight();
-    syncBrightness();
+    timeSelect.onchange = qualitySelect.onchange = details.onchange = redraw;
   }
 
   function initialize() {
@@ -264,10 +272,7 @@
   });
   canvas.addEventListener("webglcontextrestored", () => { if (assets) initialize(); });
 
-  async function openRenderer() {
-    if (renderer) return redraw();
-    if (loading) return;
-    loading = true;
+  async function loadRenderer() {
     retry.hidden = true;
     message.textContent = "Loading realistic view…";
     try {
@@ -280,24 +285,32 @@
       }
       initialize();
     } catch (error) { fail(error); }
-    finally { loading = false; }
+  }
+  function openRenderer() {
+    if (renderer) return redraw();
+    loading ??= loadRenderer().finally(() => { loading = null; });
+    return loading;
   }
   retry.onclick = openRenderer;
 
   function showMode(opened) {
-    planning.hidden = get("planning-settings").hidden = opened;
-    realSettings.hidden = !opened;
+    planning.hidden = opened;
     section.hidden = !opened;
+    for (const control of document.querySelectorAll("[data-webgl]")) control.hidden = opened || get("model").hidden;
+    cameraSelect.hidden = !opened;
     button.setAttribute("aria-pressed", String(opened));
     get("planning-mode").setAttribute("aria-pressed", String(!opened));
-    get("view-options").hidden = opened ? !renderer : get("model").hidden;
+    syncControls();
     clearHint();
-    if (opened) openRenderer();
+    if (opened) return openRenderer();
   }
+  realistic.open = () => showMode(true);
   get("planning-mode").onclick = () => showMode(false);
-  button.onclick = () => showMode(true);
+  get("daylight-real").onclick = button.onclick = realistic.open;
 
   if (typeof ResizeObserver === "function" && typeof WebGL2RenderingContext === "function" && typeof DecompressionStream === "function") {
     button.hidden = false;
+  } else {
+    get("daylight-real").disabled = true;
   }
 })();

@@ -8,28 +8,8 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   addFrontBathroomWindow();
   first.wall("First floor front step wall", "wall", "z", 8.5, [0.08, 1.125], fullHeight, 0.16);
   RajSee.builder.rearBathroomWall(first, "First floor rear bathroom wall", "Upper rear bathroom light ", fullHeight);
-  // A continuous raised edge supports the paired posts. The red side wraps the deck.
-  const { lip, fasciaDepth, postHeight, setback } = balcony;
-  const edge = 4.525, right = 8.5, railLeft = edge + setback, railRight = right - setback;
-  const bottom = lip - fasciaDepth;
-  first.box("Front balcony fascia", "red", [edge, bottom, -0.33], [right-edge, fasciaDepth, 0.13]);
-  first.box("Front balcony fascia return", "red", [edge, bottom, -0.2], [0.1, fasciaDepth, 1.25]);
-  first.box("Front balcony side curb", "red", [edge+0.1, 0, -0.2], [0.025, lip, 1.25]);
-  // Stop the soffit at the stepped walls below rather than passing through them.
-  for (const [x,z,w,d] of [[4.625,-0.2,3.875,0.12],[4.625,-0.08,1.62,1.13]]) {
-    first.box("Front balcony soffit", "ceiling", [x,bottom,z], [w,-bottom-RajSee.data.levels.deckThickness,d]);
-  }
-  const cap = 0.055, post = postHeight-cap;
-  for (const offset of [0, 0.05]) {
-    first.row("Front balcony railing post", "metal", [railLeft+offset, lip, -0.28], [0.02,post,0.04], [(railRight-railLeft-0.07)/6,0,0], 7);
-    first.row("Front balcony side post", "metal", [railLeft,lip,0.05+offset], [0.04,post,0.02], [0,0,0.43], 3);
-  }
-  for (let i=1; i<=6; i++) {
-    const y = lip + i*post/6, size = i===6 ? cap : 0.013;
-    first.box("Front balcony railing", "metal", [railLeft,y,-0.26-size/2], [railRight-railLeft+0.02,size,size]);
-    first.box("Front balcony left return rail", "metal", [railLeft+0.02-size/2,y,-0.26+size/2], [size,size,1.31-size/2]);
-    first.box("Front balcony right return rail", "metal", [railRight-0.01-size/2,y,-0.26+size/2], [size,size,0.18-size/2]);
-  }
+  addBalcony();
+  addMasterBath();
 
   // Partitions and the courtyard-facing windows.
   first.wall("Master dressing partition", "interior", "z", 8.5, [1.125, 5.375], fullHeight, 0.11, [[4, 5, 0, 2.15]]);
@@ -75,21 +55,10 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   // Master suite, balcony and side window.
   first.wall("First floor neighbour wall", "wall", "z", 11.75, [0.08, 13.575], fullHeight, 0.15);
   first.wall("First floor front master wall", "wall", "x", 1.125, [1.25, 8.5], fullHeight, 0.15, [[4.65, 5.78, 0.05, 2.44], [6.04, 8.07, 0, 2.44]]);
-  first.box("Master front window group glazing", "glass", [4.65, 0.05, 1.103], [1.13, 2.39, 0.044]);
-  first.copies("Master front window group jamb or mullion", "frame", [[4.624, 0.05, 1.0735], [5.754, 0.05, 1.0735]], [0.052, 2.39, 0.103]);
-  first.copies("Master front window group crossbar", "frame", [[4.65, 0.051, 1.0735], [4.65, 0.578, 1.0735], [4.65, 1.898, 1.0735], [4.65, 2.395, 1.0735]], [1.13, 0.044, 0.103]);
-  first.box("Master balcony access glazing", "glass", [6.04, 0, 1.103], [1.14, 2.44, 0.044]);
-  first.box("Master balcony access door", "door", [7.18, 0, 1.1], [0.89, 1.92, 0.05]);
-  first.box("Master balcony access transom", "glass", [7.18, 1.92, 1.103], [0.89, 0.52, 0.044]);
-  first.copies("Master balcony access jamb or mullion", "frame", [[6.014, 0, 1.0735], [7.154, 0, 1.0735], [8.044, 0, 1.0735]], [0.052, 2.44, 0.103]);
-  first.copies("Master balcony access crossbar", "frame", [[6.04, 0.001, 1.0735], [6.04, 1.898, 1.0735], [6.04, 2.395, 1.0735]], [2.03, 0.044, 0.103]);
-  first.box("Master balcony access crossbar", "frame", [6.04, 0.578, 1.0735], [1.14, 0.044, 0.103]);
-  // Each balcony sidelight has paired central casements between single upper and lower lights.
-  first.copies("Master balcony casement divider", "frame",
-    [[5.19, 0.622, 1.0735], [6.58, 0.622, 1.0735]], [0.05, 1.276, 0.103]);
+  addMasterFront();
   addMasterSideWindow();
   first.wall("Master wall toward court", "wall", "x", 5.375, [1.25, 4.75], fullHeight, 0.16);
-  first.wall("Master bedroom inner wall", "interior", "x", 5.375, [4.75, 8.5], fullHeight, 0.15, [[7.22, 8.14, 0, 2.16]]);
+  first.wall("Master bedroom inner wall", "interior", "x", 5.375, [4.75, 8.5], fullHeight, 0.16, [[7.22, 8.14, 0, 2.16]]);
 
   // Terrace 02, Bedroom 3 and the landing.
   first.wall("Bedroom 3 and landing terrace wall", "wall", "z", 4.875, [10.375, 14.875], fullHeight, 0.15, [[11.98, 14.74, 0, bedroom3.openingHeight]]);
@@ -99,6 +68,7 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.copies("Bedroom 3 terrace opening jamb or mullion", "frame", [[4.8235, 0, 11.954], [4.8235, 0, 12.864], [4.8235, 0, 13.804], [4.8235, 0, 14.714]], [0.103, bedroom3.openingHeight, 0.052]);
   first.copies("Bedroom 3 terrace opening crossbar", "frame", [[4.8235, 0.001, 11.98], [4.8235, bedroom3.doorHeight - 0.022, 11.98], [4.8235, bedroom3.openingHeight - 0.045, 11.98]], [0.103, 0.044, 2.76]);
   first.box("Bedroom 3 terrace opening crossbar", "frame", [4.8235, 0.588, 11.98], [0.103, 0.044, 1.85]);
+  first.box("Bedroom 3 terrace threshold", "trim", [4.927, 0, 11.98], [.16, .044, 1.85]);
   first.wall("Bedroom 3 landing wall", "interior", "x", 11.375, [4.875, 8.5], fullHeight, 0.15, [[7.37, 8.35, 0, 2.16]]);
   first.wall("Study and bedroom partition", "interior", "z", 8.5, [10.375, 13.575], fullHeight, 0.15, [[10.43, 11.32, 0, 2.16]]);
   first.wall("Study wall along stair", "interior", "x", 10.375, [8.5, 11.75], fullHeight, 0.15);
@@ -121,6 +91,76 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.wall("Rear upper bedroom face", "wall", "x", 18.77, [4.875, 8.5], fullHeight, 0.16);
   first.wall("Rear upper wall return", "wall", "z", 4.875, [18.77, 19], fullHeight, 0.16);
   first.wall("Rear courtyard corner return", "wall", "x", 10.375, [4.75,4.875], fullHeight, 0.16);
+
+  function addMasterFront() {
+    // Photo 114936 shows one low fixed pane, two inset sashes and one continuous transom per bay.
+    const bar = (name, paint, x, y, w, h, d=.103) =>
+      first.box(name,paint,[x,y,1.125-d/2],[w,h,d]);
+    for (const [name,lo,hi] of [["Master front window group",4.65,5.78],["Master balcony access",6.04,7.18]]) {
+      const left = lo+.026, right = hi-.026, centre = (lo+hi)/2;
+      for (const x of [lo,hi]) bar(name+" jamb or mullion","frame",x-.026,.05,.052,2.39);
+      for (const y of [.05,.578,1.898,2.396]) bar(name+" crossbar","frame",left,y,right-left,.044);
+      bar(name+" glazing","glass",left,.094,right-left,.484,.014);
+      bar(name+" glazing","glass",left,1.942,right-left,.454,.014);
+      bar("Master balcony casement divider","frame",centre-.025,.622,.05,1.276);
+      for (const [a,b] of [[left,centre-.025],[centre+.025,right]]) {
+        for (const x of [a,b-.04]) bar("Master balcony sash stile","frame",x,.622,.04,1.276,.075);
+        for (const y of [.622,1.858]) bar("Master balcony sash rail","frame",a+.04,y,b-a-.08,.04,.075);
+        bar(name+" glazing","glass",a+.04,.662,b-a-.08,1.196,.014);
+      }
+      for (const x of [centre-.053,centre+.037]) {
+        for (const y of [1.12,1.26]) first.box("Master balcony pull foot","steel",[x,y,1.1625],[.016,.015,.038]);
+        first.box("Master balcony pull","steel",[x,1.12,1.2005],[.016,.155,.016]);
+      }
+      first.box("Master balcony stone threshold","trim",[lo,0,1.20],[hi-lo,.05,.115]);
+    }
+    bar("Master balcony access sill","frame",6.04,0,1.14,.05,.15);
+    bar("Master balcony door jamb","frame",7.154,0,.052,.05);
+    bar("Master balcony door jamb","frame",8.044,0,.052,2.44);
+    bar("Master balcony access door","door",7.206,0,.838,1.898,.05);
+    for (const y of [1.898,2.396]) bar("Master balcony access crossbar","frame",7.206,y,.838,.044);
+    bar("Master balcony access transom","glass",7.206,1.942,.838,.454,.014);
+    for (const z of [1.087,1.15]) {
+      for (const [y,h] of [[.16,.52],[.81,.925]]) {
+        for (const [x0,y0,x1,y1] of RajSee.builder.subtract([7.315,y,7.935,y+h],[7.337,y+.022,7.913,y+h-.022]))
+          first.box("Master balcony door moulding","door",[x0,y0,z],[x1-x0,y1-y0,.013]);
+      }
+      const back = z>1.1;
+      first.box("Master balcony lock plate","metal",[7.24,.85,z],[.052,.16,.013]);
+      first.box("Master balcony lever","metal",[7.252,.948,back ? 1.163 : 1.045],[.12,.024,.042]);
+    }
+  }
+
+  function addBalcony() {
+    const { lip, fasciaDepth, postHeight, setback, postInset, drainOffset, drainProjection } = balcony;
+    const edge = 4.525, right = 8.5, bottom = lip - fasciaDepth;
+    first.box("Front balcony fascia", "red", [edge,bottom,-0.33], [right-edge,fasciaDepth,0.13]);
+    first.box("Front balcony fascia return", "red", [edge,bottom,-0.2], [0.1,fasciaDepth,1.25]);
+    // A pale curb turns along the inside of the painted fascia.
+    first.box("Front balcony side curb", "terrace", [edge+0.1,0,-0.2], [0.05,lip,1.25]);
+    first.box("Front balcony inner curb", "terrace", [edge+0.15,0,-0.2], [right-edge-0.15,lip,0.045]);
+    for (const [x,z,w,d] of [[4.625,-0.2,3.875,0.12],[4.625,-0.08,1.62,1.13]]) {
+      first.box("Front balcony soffit", "ceiling", [x,bottom,z], [w,-bottom-RajSee.data.levels.deckThickness,d]);
+    }
+    // The handrail turns beyond the paired uprights. The corner itself has no post.
+    const cap = 0.055, post = postHeight-cap, left = edge+setback, end = 8.435;
+    for (const offset of [0,0.065]) {
+      first.row("Front balcony railing post", "rail", [edge+postInset+offset,lip,-0.28],
+        [0.019,post,0.04], [(right-edge-postInset-0.21)/6,0,0],7);
+      first.row("Front balcony side post", "rail", [left-0.02,lip,-0.09+offset], [0.04,post,0.019], [0,0,0.48],3);
+    }
+    for (let i=1; i<=6; i++) {
+      const y = lip+i*post/6, size = i===6 ? cap : 0.012;
+      first.box("Front balcony railing", "rail", [left-size/2,y,-0.26-size/2], [end-left+size,size,size]);
+      first.box("Front balcony left return rail", "rail", [left-size/2,y,-0.26+size/2], [size,size,1.31-size/2]);
+      first.box("Front balcony right return rail", "rail", [end-size/2,y,-0.26+size/2], [size,size,0.18-size/2]);
+    }
+    const outlet = right-drainOffset, z = -0.33-drainProjection;
+    const pipe = {shape:"cylinder", tilt:Math.PI/2, yaw:-Math.PI/2};
+    first.box("Balcony drain outlet","rail",[outlet-.036,lip-.08-drainProjection/2,z+drainProjection/2-.036],
+      [.072,drainProjection,.072],pipe);
+    first.box("Balcony drain mouth","shaft-dark",[outlet-.027,lip-.081,z-.028],[.054,.002,.054],pipe);
+  }
 
   function addMasterSideWindow() {
     // Viewed from the bedroom, Z increases to the right, towards the courtyard.
@@ -173,6 +213,58 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
     }
   }
 
+  function addMasterBath() {
+    const { tubLength, tubWidth, tubHeight, vanityLength, vanityHeight, bandTop, tileHead } = RajSee.dimensions.masterBath;
+    const { sillAboveFirst, width } = RajSee.dimensions.frontBathroom;
+    const right = RajSee.data.frontCorner.innerX;
+    const add = (name, paint, p, size, options) => first.box("Master bath " + name, paint, p, size, options);
+    const round = (name, paint, p, size) => add(name, paint, p, size, {shape:"cylinder", indoor:true});
+
+    // The band stops at the window and dressing door. The side wall steps at the balcony.
+    for (const [low,high,paint] of [[0,sillAboveFirst,"bath-tile"],[sillAboveFirst,bandTop,"bath-band"],[bandTop,tileHead,"bath-tile"]]) {
+      const span = [low,high], tile = (axis, line, ends, openings=[]) =>
+        first.wall("Master bath wall tile",paint,axis,line,ends,span,.012,openings);
+      tile("x",.086,[8.58,11.675], low ? [[right-width,right,low,high]] : []);
+      tile("z",8.586,[.092,1.86]);
+      add("tiled boxing",paint,[8.555,low,1.86],[.19,high-low,.2]);
+      tile("z",8.561,[2.06,3.183]);
+      tile("z",11.669,[.092,3.183]);
+      tile("x",3.189,[8.555,11.675],[[9.625,10.55,low,high]]);
+    }
+    add("tile backing","interior",[8.555,0,1.125],[.025,fullHeight[1],.735]);
+    add("boxing","interior",[8.555,tileHead,1.86],[.19,fullHeight[1]-tileHead,.2]);
+    const ceramic = "ceramic", x = 8.60, z = .12;
+    add("tub base",ceramic,[x,0,z],[tubWidth,.15,tubLength]);
+    for (const side of [x,x+tubWidth-.095]) add("tub side",ceramic,[side,.15,z],[.095,tubHeight-.15,tubLength]);
+    for (const end of [z,z+tubLength-.11]) add("tub end",ceramic,[x+.095,.15,end],[tubWidth-.19,tubHeight-.15,.11]);
+    add("headrest","shaft-dark",[x+.2,tubHeight,z],[.38,.07,.1]);
+    add("tub spout","steel",[8.592,.705,.94],[.20,.038,.044]);
+    // The shower is on the return beside the dressing doorway (IMG20261103114902).
+    add("shower arm","steel",[9.078,2.02,2.84],[.024,.024,.343]);
+    round("shower head","steel",[9.01,1.99,2.76],[.16,.03,.16]);
+    add("shower control","steel",[9.046,1.04,3.115],[.088,.088,.068]);
+    add("shower spout","steel",[9.07,.61,3.0],[.04,.04,.183]);
+    add("floor drain","steel",[9.05,0,2.89],[.095,.003,.095]);
+
+    // The vanity is wall-hung, with exposed traps and no base cabinet.
+    const start = 3.183-vanityLength;
+    add("vanity top","counter",[11.105,vanityHeight-.048,start],[.558,.048,vanityLength]);
+    for (const centre of [start+.4, start+vanityLength-.4]) {
+      round("basin rim",ceramic,[11.185,vanityHeight,centre-.264],[.38,.035,.528]);
+      round("basin well",ceramic,[11.212,vanityHeight+.035,centre-.23],[.326,.004,.46]);
+      round("basin drain","steel",[11.36,vanityHeight+.039,centre-.018],[.036,.003,.036]);
+      round("tap","steel",[11.59,vanityHeight,centre-.02],[.04,.13,.04]);
+      add("tap spout","steel",[11.48,vanityHeight+.11,centre-.014],[.11,.025,.028]);
+      round("waste pipe","steel",[11.35,vanityHeight-.27,centre-.025],[.05,.222,.05]);
+    }
+    add("WC cistern",ceramic,[11.485,.35,.31],[.178,.405,.41]);
+    round("WC pedestal",ceramic,[11.12,0,.36],[.385,.34,.3]);
+    round("WC seat",ceramic,[10.963,.34,.315],[.522,.09,.39]);
+    round("heater",ceramic,[11.295,1.89,.16],[.368,.52,.368]);
+    add("heater mount","metal",[11.63,2.06,.29],[.033,.07,.105]);
+    for (const y of [1.895,2.37]) round("heater band","metal",[11.289,y,.154],[.38,.026,.38]);
+  }
+
   function addFrontBathroomWindow() {
     const { width, sillAboveFirst: sill, openingHeight, canopyGap, canopyProjection } = RajSee.dimensions.frontBathroom;
     const { innerX: right, frontWallZ, rightWallX } = RajSee.data.frontCorner;
@@ -199,6 +291,16 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
       }
     }
     const ventWidth = right - bar - (divider + bar);
+    const ventCentre = divider + bar + ventWidth/2;
+    const fanY = (transom + head)/2;
+    const fan = {indoor:true, shape:"cylinder", tilt:Math.PI/2, yaw:Math.PI/2};
+    first.box("Upper front extractor rim","metal",[ventCentre-.15,fanY-.012,-.108],[.3,.024,.3],fan);
+    first.box("Upper front extractor hub","frame",[ventCentre-.043,fanY-.011,.022],[.086,.022,.086],fan);
+    for (let i=0; i<4; i++) {
+      const angle = i*Math.PI/2;
+      first.box("Upper front extractor blade","frame",[ventCentre+.089*Math.cos(angle)-.044,fanY-.023+.089*Math.sin(angle),.054],
+        [.088,.046,.01],{tilt:angle+.23});
+    }
     first.row("Upper front vent louvre", "metal", [divider + bar + 0.04, transom + 0.13, -0.05],
       [ventWidth - 0.08, 0.03, 0.02], [0, 0.065, 0], 5);
 

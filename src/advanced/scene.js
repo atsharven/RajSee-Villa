@@ -7,20 +7,21 @@ RajSee.adv.scene = (() => {
     garden: { label: "From the front garden", photo: "Iphone Wide Front Close.jpeg", eye: [-.15, 1.54, -4.7], target: [5.75, 3.79, 1.0], inside: true, fov: 1.17, exposure: .96 },
     lawn: { label: "Garden from the balcony", photo: "IMG20261108115332.jpg", eye: [6.42, 4.91, .18], target: [6.68, -.09, -6.20], inside: true, fov: 1.20, exposure: .96 },
     entry: { label: "Front entrance and windows", eye: [3.85, 1.46, -2.65], target: [3.85, 1.28, 1.12], inside: true, fov: .85, exposure: 1.25 },
-    edge: { label: "Balcony · outer border", photo: "IMG20261103114234.jpg", eye: [2.5,3.88,-4.4], target: [6.12,3.82,.35], fov: .68, exposure: 1.16 },
-    balcony: { label: "Master bedroom toward balcony", photo: "IMG20261103114800.jpg", eye: [6.2, 4.85, 3.99], target: [6.3, 4.38, 0], inside: true, fov: 1 },
+    edge: { label: "Balcony · outer border", photo: "IMG20261027175309.jpg", eye: [1.36,1.68,-4.25], target: [6.02,3.68,.32], fov: .66, exposure: 1.16 },
+    balcony: { floorMirror: true, roomGlass: true, label: "Master bedroom toward balcony", photo: "IMG20261103114800.jpg", eye: [7.46, 4.85, 4.91], target: [5.95, 4.46, 1.1], inside: true, fov: 1.14, exposure: 2.64 },
     facade: { label: "Front stone and windows", photo: "IMG20261103114234.jpg", eye: [-.65, 1.55, -4.82], target: [5.55, 2.62, 1.05], inside: true, fov: .99, exposure: 1.08 },
     side: { label: "Court-side elevation", photo: "Iphone Side.jpeg", eye: [-14, 1.75, 5.9], target: [2.7, 3.1, 9.2] },
-    master: { label: "Master bedroom · side bay", photo: "IMG20261103114816.jpg", eye: [8.06948,4.69826,3.46345], target: [3.43379,4.60493,1.59217], inside: true, fov: 1.40232, fit: [933,700], exposure: 3.05 },
-    landing: { label: "First-floor lounge landing", photo: "IMG20261103115125.jpg", eye: [7.62, 4.78, 8.76], target: [4.83, 4.40, 8.62], inside: true, fov: 1.16, exposure: 2.85 },
+    master: { floorMirror: true, roomGlass: true, label: "Master bedroom · side bay", photo: "IMG20261103114816.jpg", eye: [8.06948,4.69826,3.46345], target: [3.43379,4.60493,1.59217], inside: true, fov: 1.40232, fit: [933,700], exposure: 3.05 },
+    bath: { label: "Master bathroom", photo: "IMG20261103114837.jpg", eye: [10.07,4.79,3.58], target: [10.14,4.34,.48], inside: true, roomGlass: true, fov: 1.24, exposure: 3.7 },
+    landing: { roomGlass: true, label: "First-floor lounge landing", photo: "IMG20261103115125.jpg", eye: [7.62, 4.78, 8.76], target: [4.83, 4.40, 8.62], inside: true, fov: 1.16, exposure: 2.85 },
     court: { label: "Courtyard", photo: "Iphone Wide Side Porch.jpeg", eye: [-2.0863,.961,7.774], target: [2.7442,2.2181,8.0681], inside: true, fov: 1.6823, fit: [525,700] },
     terrace: { label: "Terrace 02", photo: "IMG20261103115018.jpg", eye: [4.42, 4.75, 12.93], target: [0.16, 4.45, 10.85], inside: true, fov: 1.12, exposure: 1.38 },
     rear: { label: "Rear overview", eye: [-2.2, 3.65, 33.6], target: [5.8, 3.45, 15.6] },
     rearStreet: { label: "From the rear street", photo: "Iphone Wide Back.jpeg", eye: [5.45, 1.63, 32.8], target: [5.6, 3.0, 16.9], fov: 1.05 },
     service: { label: "Rear service entrance", photo: "Iphone Wide Back left.jpeg", eye: [8.95, 1.56, 20.7], target: [8.45, 2.53, 16.8], inside: true, fov: 1.34, exposure: 1.05 },
-    hall: { label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true, fov: 1.14, exposure: 3.1, floorMirror: true },
-    lounge: { label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, floorMirror: true, exposure: 3.3 },
-    kitchen: { label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.63, 1.46, 15.35], inside: true, floorMirror: true, exposure: 3.85 },
+    hall: { roomGlass: true, label: "Drawing / dining", photo: "IMG20261026164257.jpg", eye: [3.45, 1.55, 1.67], target: [4.83, 1.48, 5.55], inside: true, fov: 1.14, exposure: 3.1, floorMirror: true },
+    lounge: { roomGlass: true, label: "Lounge", eye: [7.4, 1.56, 6.72], target: [4.05, 1.68, 8.25], inside: true, floorMirror: true, exposure: 3.3 },
+    kitchen: { roomGlass: true, label: "Kitchen", photo: "IMG-20260226-WA0079.jpg", eye: [10.45, 1.58, 10.72], target: [9.92, 1.6, 15.35], fov: 1.26, inside: true, floorMirror: true, exposure: 3.85 },
     roof: { label: "Above the villa", eye: [-9.5, 19.6, 14.8], target: [5.2, 4.2, 9.1] },
   };
   const sectionAngles = {
@@ -126,7 +127,7 @@ RajSee.adv.scene = (() => {
       const handleX = p[0] > 10 ? p[0] - .015 : p[0] + .28;
       return [
         { name: "Kitchen upper cabinet " + (i + 1), material: "cabinet", p, s: [.28,.61,.657] },
-        part("Upper cabinet pull", "steel", [handleX,1.65,p[2]+.51],[.02,.17,.022]),
+        { name: "Upper cabinet pull", material: "steel", p: [handleX,1.65,p[2]+.51], s: [.02,.17,.022] },
       ];
     });
     return [

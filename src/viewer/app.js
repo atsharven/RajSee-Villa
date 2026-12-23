@@ -9,7 +9,31 @@
   const roomLabels = RajSee.roomLabels(get("room-labels"));
   const fallback = get("fallback");
   const webglControls = document.querySelectorAll("[data-webgl]");
-  for (const [id, choice] of Object.entries(finishes.choices)) finish.add(new Option(choice.name, id));
+  const paletteOptions = get("palette-options");
+  for (const [id, choice] of Object.entries(finishes.choices)) {
+    finish.add(new Option(choice.name, id));
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "palette-option";
+    button.dataset.palette = id;
+    const label = document.createElement("span");
+    label.textContent = choice.name;
+    const colors = document.createElement("span");
+    colors.className = "palette-colors";
+    colors.setAttribute("aria-hidden", "true");
+    const palette = finishes.palette(id);
+    for (const key of ["wall", "cream", "metal", "front-door"]) {
+      const swatch = document.createElement("i");
+      swatch.style.backgroundColor = palette[key];
+      colors.append(swatch);
+    }
+    button.append(label, colors);
+    button.onclick = () => {
+      finish.value = id;
+      finish.dispatchEvent(new Event("change"));
+    };
+    paletteOptions.append(button);
+  }
 
   const angles = {
     axon: [0.79, 0.5],
@@ -65,9 +89,12 @@
   function preset(name, reset = false) {
     const { view } = controls;
     const floorCut = view === "ground" || view === "first";
-    fitAngle = name === "axon" && floorCut
-      ? (matchMedia("(max-width: 600px)").matches ? [0.22, 1.13] : [1.11, 0.99])
-      : angles[name];
+    const portraitLayout = matchMedia("(max-width: 600px)").matches;
+    fitAngle = angles[name];
+    if (name === "axon") {
+      if (floorCut) fitAngle = portraitLayout ? [0.22, 1.13] : [1.11, 0.99];
+      else if (portraitLayout) fitAngle = [.47, .79];
+    }
     [yaw, pitch] = fitAngle;
     angle.value = name;
     if (reset) zoom = 1;
@@ -93,6 +120,7 @@
   }
 
   function updateFinish() {
+    for (const option of paletteOptions.children) option.setAttribute("aria-pressed", String(option.dataset.palette === finish.value));
     renderer?.setPalette(finishes.palette(finish.value));
     redraw();
   }
@@ -125,7 +153,7 @@
     canvas.hidden = !renderer;
     if (!get("planning").hidden) get("view-options").hidden = !renderer;
     fallback.hidden = Boolean(renderer);
-    for (const control of webglControls) control.hidden = !renderer;
+    for (const control of webglControls) control.hidden = !renderer || get("planning").hidden;
     updateFinish();
     if (!fitAngle) selectView();
     else {

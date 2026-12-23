@@ -136,10 +136,10 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   }
 
   function resize(quality, wantMirror, wantBloom, wantTransmission) {
-    const ultra = quality === "ultra", balanced = quality === "balanced";
-    const limit = ultra ? 8_294_400 : balanced ? 850_000 : 2_200_000;
+    const ultra = quality === "ultra";
+    const limit = ultra ? 8_294_400 : 2_200_000;
     const cssW = Math.max(canvas.clientWidth, 2), cssH = Math.max(canvas.clientHeight, 2);
-    const dpr = Math.min((devicePixelRatio || 1) * (ultra ? 1.65 : 1), ultra ? 3 : balanced ? 1.05 : 1.8, Math.sqrt(limit/(cssW*cssH)), maxTargetSize/Math.max(cssW,cssH));
+    const dpr = Math.min((devicePixelRatio || 1) * (ultra ? 1.65 : 1.15), ultra ? 3 : 1.8, Math.sqrt(limit/(cssW*cssH)), maxTargetSize/Math.max(cssW,cssH));
     function dimension(css) {
       const pixels = css * dpr;
       return pixels < 16 ? Math.max(2, Math.round(pixels)) : Math.floor(pixels / 16) * 16;
@@ -170,7 +170,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   }
 
   function setShadowQuality(quality) {
-    const size = Math.min(maxShadowSize, quality === "ultra" ? 4096 : 2048);
+    const size = Math.min(maxShadowSize, quality === "ultra" ? 4096 : 3072);
     if (size === requestedShadowSize) return;
     requestedShadowSize = size;
     if (shadow?.w === size) return;
@@ -209,7 +209,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(1.25, 1.25);
+    gl.polygonOffset(1, 1);
     programs.depth.use().mat("uVP", vp);
     gl.bindVertexArray(vao);
     drawElements(solidCount);
@@ -226,7 +226,10 @@ RajSee.adv.createRenderer = (canvas, assets) => {
 
   // A single half-resolution target serves the ground floor or the main front glazing.
   // Mirror planes are axis-aligned, so both position and sky directions use the same transform.
-  const floorPlane = { axis: 1, height: 0, clip: [0,1,0,-.012] };
+  const floorPlanes = ["ground", "first"].map(level => {
+    const height = RajSee.data.levels[level];
+    return { axis: 1, height, clip: [0,1,0,-height-.012] };
+  });
   function reflectionMatrix(plane) {
     const mat = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
     mat[plane.axis*5] = -1;
@@ -250,7 +253,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     gl.enable(gl.CULL_FACE);
     gl.cullFace(mirrored ? gl.BACK : gl.FRONT);
 
-    const sampleMirror = mirror && plane === floorPlane && !mirrored;
+    const sampleMirror = mirror && plane.axis === 1 && !mirrored;
     const program = mirrored ? (programs.mirror ??= sceneProgram(true)) : programs.scene;
     skyUniforms(program.use()).mat("uVP", matrix).mat("uSunVP", sunVP)
       .v3("uCam", cameraPos).v3("uSunE", energy).v3("uSH[0]", sh)
@@ -259,6 +262,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
       .i("uLightSlot", lighting.lightIndex).f("uLightBlend", lighting.lightBlend)
       .f("uDetails", Number(Boolean(settings.details && assets.images))).f("uShadowTexel", 1/shadow.w)
       .v2("uSceneSize", [w, h]).v2("uReflectionPixel", sampleMirror ? [1/mirror.w, 1/mirror.h] : [0,0])
+      .f("uReflectionHeight", sampleMirror ? plane.height : 0)
       .i("uShadow",0).i("uLight",1).i("uDetailsMap",2).i("uReflection",3);
     gpu.bind(gl, 0, shadow.tex);
     gpu.bind(gl, 1, lightmap);
@@ -305,6 +309,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       skyUniforms(programs.glass.use()).mat("uVP", vp).v3("uCam", eye)
         .v4("uMatA[0]", palette.A)
+        .f("uRoomGlass",Number(Boolean(settings.camera.roomGlass ?? settings.floorMirror)))
         .v2("uSceneSize",[w,h]).f("uFrontMirror",Number(plane && plane === glassPlane)).f("uReflectionZ",glassPlane?.height ?? 0).i("uReflection",3)
         .i("uTransmission",4).f("uUseTransmission",Number(Boolean(transmission)));
       gpu.bind(gl,3,plane && plane === glassPlane ? mirror.tex : emptyColor);
@@ -342,18 +347,20 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
     setSection(settings.view ?? "villa", settings.boundary ?? true, settings.lawn ?? false, settings.variant, settings.furnished);
     const { eye, target, fov, inside } = settings.camera;
-    const wantBloom = hdr && settings.slot >= 0 && settings.quality !== "balanced";
+    const quality = settings.quality ?? "detail";
+    const daylight = settings.slot >= 0;
+    const wantBloom = hdr && daylight;
     let plane = null;
-    if (hdr && currentView === "villa" && settings.slot >= 0) {
-      if (settings.floorMirror) plane = floorPlane;
-      else if (settings.quality !== "balanced" && eye[2] < -.5 && target[2] > eye[2]) plane = glassPlane;
+    if (hdr && currentView === "villa" && daylight) {
+      if (settings.floorMirror) plane = eye[1] > floorPlanes[1].height ? floorPlanes[1] : floorPlanes[0];
+      else if (eye[2] < -.5 && target[2] > eye[2]) plane = glassPlane;
     }
-    const wantTransmission = hdr && currentView === "villa" && settings.quality !== "balanced" && settings.slot >= 0 && glassOrder.length > 0;
-    resize(settings.quality, Boolean(plane), wantBloom, wantTransmission);
+    const wantTransmission = hdr && currentView === "villa" && daylight && model.panes.some(({ part }) => part.material === "frosted");
+    resize(quality, Boolean(plane), wantBloom, wantTransmission);
     if (!mirror) plane = null;
-    setShadowQuality(settings.quality);
+    setShadowQuality(quality);
     updateLight(settings.slot, settings.dayOfYear ?? 314);
-    const exposure = lighting.studio ? 1 : (settings.camera.exposure ?? (inside ? 2.14 : .94)) * 2 ** (settings.exposureStops ?? 0);
+    const exposure = lighting.studio ? 1 : settings.camera.exposure ?? (inside ? 2.14 : .94);
     outputExposure = hdr ? 0 : exposure;
     if (settings.appearance !== paletteRevision) {
       paletteRevision = settings.appearance;
@@ -369,7 +376,14 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     projection[0] *= -1;
     const vp = m.multiply(projection,m.lookAt(eye,target));
     const camera = { w,h,fov,aspect,eye,forward,right: m.mul(right,-1),up,vp };
-    if (mirror) drawScene(mirror,camera,settings,plane,true);
+    if (mirror) {
+      drawScene(mirror,camera,settings,plane,true);
+      if (plane === floorPlanes[1]) {
+        gpu.bind(gl,3,mirror.tex);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      }
+    }
     drawScene(image,camera,settings,plane,false);
 
     gl.disable(gl.DEPTH_TEST);
@@ -377,7 +391,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     if (levels.length) drawBloom(exposure);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.viewport(0,0,w,h);
-    programs.post.use().i("uScene",0).i("uBloom",1).f("uBloomK",levels.length ? .055 : 0)
+    programs.post.use().i("uScene",0).i("uBloom",1).f("uBloomK",levels.length ? .037 : 0)
       .v2("uPixel", [1/w, 1/h])
       .f("uStudio",Number(lighting.studio || !hdr)).f("uExposure",hdr ? exposure : 1);
     gpu.bind(gl,0,image.tex);
