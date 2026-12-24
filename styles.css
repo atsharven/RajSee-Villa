@@ -127,7 +127,8 @@ dialog label { margin-left: auto }
 footer { font-size: 13px; color: var(--muted) }
 #wipe { flex: 1; margin: 0 12px }
 
-@media (max-width: 880px) {
+/* On tall tablets the model reaches the side rail even at the default zoom. */
+@media (max-width: 880px), (max-aspect-ratio: 4/3) {
   :root { --header: 66px; --edge: 12px }
   h1 { font-size: 19px; gap: 6px }
   h1 svg { width: 28px }

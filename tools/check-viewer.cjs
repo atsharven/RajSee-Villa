@@ -32,6 +32,12 @@ async function check() {
     assert.equal(await page.locator("#real-camera").isVisible(), false);
     assert.ok(!requests.some(url => url.includes("/src/advanced/")));
 
+    await page.setViewportSize({ width: 980, height: 820 });
+    const floors = await page.locator("#floor-views").boundingBox();
+    const model = await page.locator("#model").boundingBox();
+    assert.ok(floors.y + floors.height <= model.y, "Tablet controls clear the model");
+    await page.setViewportSize({ width: 1440, height: 900 });
+
     const theme = page.getByRole("switch", { name: "Dark mode" });
     const thumb = theme.locator(".theme-thumb");
     const lightPosition = (await thumb.boundingBox()).x;
