@@ -144,6 +144,15 @@ float joint(vec2 uv, vec2 pixel, vec2 halfWidth) {
 void main() {
   ${clip ? "if (dot(vec4(vW,1.),uClip) < 0.) discard;" : ""}
   vec4 a = uMatA[vMaterial], b = uMatB[vMaterial];
+  if (vMaterial == ${interior}) {
+    vec3 p = vW + vNormal*.01;
+    ${RajSee.adv.surfaces.rooms.map(({key,min,max}) => {
+      const id = RajSee.adv.surfaces.keys.indexOf(key);
+      return `if (all(greaterThan(p,vec3(${min}))) && all(lessThan(p,vec3(${max})))) {
+        a = uMatA[${id}]; b = uMatB[${id}];
+      }`;
+    }).join("\n")}
+  }
   bool kitchenAccent = vNormal.x < -.99
     && all(greaterThan(vW, vec3(${RajSee.adv.surfaces.accentMin})))
     && all(lessThan(vW, vec3(${RajSee.adv.surfaces.accentMax})));
@@ -228,6 +237,7 @@ void main() {
       float detail = 1. - smoothstep(.08,.60,max(pixel.x,pixel.y));
       seam *= detail;
       base *= mix(1., .94 + .12*h21(floor(tile)), detail) * mix(1.,pattern == 4 ? 1.55 : .80,seam);
+      if (pattern == 14 && b.z < .2) base *= mix(1.,.78+.4*h21(floor(tile)+17.),detail);
       rough = mix(rough,.90,seam);
       if (pattern == 6 && detail > .0) {
         vec2 edge = fract(tile + .5) - .5;
@@ -241,6 +251,8 @@ void main() {
     if (pattern == 7 && b.w == 4.) {
       float soil = fbm(vW*.72);
       base *= mix(vec3(.62,.59,.54), vec3(1.32,1.23,1.13), smoothstep(.25,.72,soil));
+      float grain = vnoise(vW * 67.) - .5;
+      base *= 1. + grain*.38 + (vnoise(vW*8.)-.5)*.26;
       if (vW.y < -.50) {
         float grass = smoothstep(.46,.63,soil + .16*(vnoise(vW*14.)-.5));
         base *= mix(vec3(1.), vec3(.48,.68,.41),grass*.86);

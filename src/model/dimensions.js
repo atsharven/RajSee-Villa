@@ -167,7 +167,7 @@ globalThis.RajSee = { dimensions: {
   },
   "rearRail": {
     "start": 0.5,
-    "end": 11.98,
+    "end": 11.825,
     "posts": 13
   },
   "frontTower": {
@@ -180,12 +180,13 @@ globalThis.RajSee = { dimensions: {
     "top": 7.5
   },
   "neighbourWall": {
-    "x": 12.25,
-    "frontTop": 1.8,
-    "sideTop": 2.6,
+    "x": 11.825,
+    "thickness": 0.18,
+    "frontTop": 2.15,
+    "sideTop": 3.08,
+    "frontStepZ": -2.13,
     "flankTop": 6,
-    "rearFlankTop": 5.5,
-    "rearStepTop": 5.1,
+    "slopeStartZ": 16.45,
     "rearTop": 3.5
   },
   "masterBath": {
@@ -390,9 +391,9 @@ globalThis.RajSee = { dimensions: {
   ],
   "neighbourWall": [
     "model estimate",
-    "IMG20261103114234.jpg",
     "IMG20261108113120.jpg",
-    "IMG20261026170030.jpg"
+    "Iphone Back far.jpeg",
+    "Iphone Wide Back.jpeg"
   ],
   "masterBath": [
     "model estimate",

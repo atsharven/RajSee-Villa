@@ -3,12 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eeeae2">
-  <meta name="description" content="Explore the existing Ansal A-60 villa, floor cutaways and finish studies.">
-  <title>RajSee Villa · Renovation studio</title>
+  <meta name="theme-color" content="#fafaf7">
+  <title>RajSee Villa</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="src/viewer/review.css">
-  <noscript><style>.modes, .studio-rail, .files-menu, .theme-toggle, .view-bar { display: none; } #fallback { grid-template-rows: minmax(0,1fr) auto; }</style></noscript>
+  <noscript><style>header, .controls { display:none }</style></noscript>
   <script src="src/model/dimensions.js" defer></script>
   <script src="src/model/data.js" defer></script>
   <script src="src/model/build.js" defer></script>
@@ -16,7 +14,6 @@
   <script src="src/model/first.js" defer></script>
   <script src="src/model/exterior.js" defer></script>
   <script src="src/model/villa.js" defer></script>
-  <script src="src/studies/variants.js" defer></script>
   <script src="src/model/finishes.js" defer></script>
   <script src="src/model/solids.js" defer></script>
   <script src="src/model/sections.js" defer></script>
@@ -30,250 +27,124 @@
   <script src="src/viewer/review.js" defer></script>
 </head>
 <body>
-  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="icon-brand" viewBox="0 0 24 24"><path d="M3 20V8l9-5 9 5v12M3 20h18M8 20V10l4-2 4 2v10"/></symbol>
-    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v12H4V7Z"/><circle cx="12" cy="13" r="3"/></symbol>
-    <symbol id="icon-design" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h9v9M13 15h7"/></symbol>
     <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
     <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></symbol>
     <symbol id="icon-review" viewBox="0 0 24 24"><path d="M3 5h13v11H3zM8 19h13V8M6 13l3-4 2 2 2-2"/><circle cx="13" cy="8" r=".5"/></symbol>
-    <symbol id="icon-files" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3V7Zm2-3h13"/></symbol>
     <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M5 9a8 8 0 1 1-.4 6M5 4v5h5"/></symbol>
-    <symbol id="icon-pointer" viewBox="0 0 24 24"><path d="m6 3 12 10-6 1-3 5-3-16Z"/></symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-level" viewBox="0 0 24 24"><path opacity=".4" d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="icon-drag" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 7v4"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
-  <a class="skip" href="#workspace">Skip to model</a>
-  <header class="masthead">
-    <div class="identity">
-      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-brand"/></svg></span>
-      <div><h1>RajSee Villa</h1><p class="location">Ansal A-60 · Ajmer</p></div>
+  <header>
+    <h1><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M2 30V11l16-8 16 8v19h-6V15L18 10 8 15v15zm11 0V18l10-5v17h-4V19l-2 1v10z"/></svg>RajSee Villa</h1>
+    <div class="modes" role="group" aria-label="Rendering mode">
+      <button id="planning-mode" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-cube"/></svg> Planning</button>
+      <button id="view-mode" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#icon-sun"/></svg> Realistic</button>
     </div>
-    <div class="modes" role="group" aria-label="Viewer mode">
-      <button id="planning-mode" type="button" aria-pressed="true" aria-controls="planning">Planning</button>
-      <button id="view-mode" type="button" aria-pressed="false" aria-controls="realistic" hidden>Realistic</button>
+    <div class="actions">
+      <button id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode"><span class="theme-thumb"><svg aria-hidden="true"><use href="#icon-sun"/></svg> <svg aria-hidden="true"><use href="#icon-moon"/></svg></span></button>
+      <button id="expand-view" aria-label="Full screen" title="Full screen" hidden><svg aria-hidden="true"><use href="#icon-expand"/></svg></button>
+      <button popovertarget="settings" aria-label="View settings" title="View settings"><svg aria-hidden="true"><use href="#icon-settings"/></svg></button>
     </div>
-    <nav aria-label="Studio tools">
-      <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode">
-        <span class="theme-thumb" aria-hidden="true"></span>
-        <svg class="icon sun" aria-hidden="true"><use href="#icon-sun"/></svg>
-        <svg class="icon moon" aria-hidden="true"><use href="#icon-moon"/></svg>
-      </button>
-      <details class="files-menu">
-        <summary><svg class="icon" aria-hidden="true"><use href="#icon-files"/></svg>Files</summary>
-        <div>
-          <a href="assets/rajsee-villa.glb" download>Download 3D model <span>GLB</span></a>
-          <a href="assets/existing-floor-cutaways.png">Floor cutaways <span>PNG</span></a>
-          <a href="assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf">Original plan <span>PDF</span></a>
-          <a href="docs/existing-condition-review.md">Model notes</a>
-          <a href="docs/realistic-view.md">Render notes</a>
-        </div>
-      </details>
-    </nav>
   </header>
-
-  <main class="workspace" id="workspace" tabindex="-1">
-    <div class="drawing">
-      <div class="view-bar">
-        <div class="floor-control">
-          <span class="toolbar-label" id="floor-label"><svg class="icon" aria-hidden="true"><use href="#icon-layers"/></svg><span>Floor</span></span>
-          <div class="views" id="floor-views" role="group" aria-labelledby="floor-label">
-            <button type="button" data-view="villa" aria-pressed="true" aria-label="Whole villa">Villa</button>
-            <button type="button" data-view="ground" aria-pressed="false" aria-label="Ground floor">Ground</button>
-            <button type="button" data-view="first" aria-pressed="false" aria-label="First floor">First</button>
-            <button type="button" data-view="roof" aria-pressed="false">Roof</button>
-          </div>
-        </div>
-        <div class="viewpoint">
-          <label class="toolbar-label" id="viewpoint-label"><svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg><span>Viewpoint</span></label>
-          <select id="angle" aria-labelledby="viewpoint-label" data-webgl hidden>
-            <optgroup label="Main views">
-              <option value="axon">Overview</option>
-              <option value="plan">Top plan</option>
-              <option value="front">Front</option>
-            </optgroup>
-            <optgroup label="Other elevations">
-              <option value="court">Court side</option>
-              <option value="rear">Rear</option>
-              <option value="neighbour">Neighbour side</option>
-            </optgroup>
-            <option value="custom" hidden>Free orbit</option>
-          </select>
-          <select id="real-camera" aria-labelledby="viewpoint-label" hidden disabled><option value="">Loading…</option></select>
-        </div>
-        <button id="expand-view" class="icon-button" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen" hidden><svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg></button>
+  <main>
+    <section id="planning" aria-label="Planning">
+      <canvas id="model" tabindex="0" hidden aria-label="Villa model. Drag or use arrows to orbit, plus and minus to zoom, Home to reset."></canvas>
+      <div id="room-labels"></div>
+      <div id="fallback">
+        <img hidden alt="">
+        <noscript><img src="assets/existing-floor-cutaways.png" alt="Villa floor cutaways"></noscript>
+        <p>Interactive viewing needs JavaScript and WebGL. <a href="assets/existing-floor-cutaways.png">Open cutaways</a></p>
       </div>
-
-      <section id="planning" class="stage" aria-label="Villa planning model">
-        <div class="viewport">
-          <canvas id="model" role="img" tabindex="0" hidden aria-label="Interactive villa. Drag or use arrow keys to rotate, use plus and minus to zoom, or press Home to reset."></canvas>
-          <div id="room-labels" aria-hidden="true"></div>
-          <div id="fallback">
-            <img alt="" hidden>
-            <noscript><img src="assets/existing-floor-cutaways.png" alt="Ground and first-floor cutaways from the villa model"></noscript>
-            <p>Interactive viewing needs JavaScript and WebGL. Open the <a href="assets/existing-floor-cutaways.png">floor cutaways</a> for a static view.</p>
-          </div>
-          <div class="scale" data-webgl hidden><span id="scale-line"></span>2 m</div>
-        </div>
-        <div class="stage-footer">
-          <span class="orbit-help" data-webgl hidden>Drag to orbit <span aria-hidden="true">·</span> Scroll to zoom</span>
-          <div class="model-level"><span id="datum-label">Floor levels</span> <output id="datum" aria-live="polite"></output></div>
-          <div class="tools" role="group" aria-label="Camera controls" data-webgl hidden>
-            <button type="button" id="out" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
-            <button type="button" id="in" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
-            <button type="button" id="reset" aria-label="Reset view" title="Reset view"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></button>
-          </div>
-        </div>
-      </section>
-
-      <section id="realistic" class="stage" aria-label="Realistic villa viewer" hidden>
-        <div class="viewport">
-          <canvas id="real-canvas" role="img" tabindex="0" aria-label="Realistic villa. Drag or use arrow keys to look around. Use plus and minus to zoom, or Home to reset."></canvas>
-          <div id="real-labels" aria-hidden="true"></div>
-          <div id="real-status"><span role="status">Loading realistic view…</span>
-            <button type="button" id="real-retry" hidden>Try again</button>
-          </div>
-        </div>
-        <div class="stage-footer">
-          <span id="real-caption">Realistic view</span>
-          <div class="tools" inert role="group" aria-label="Realistic camera controls">
-            <button type="button" id="real-out" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
-            <button type="button" id="real-in" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
-            <button type="button" id="real-reset" aria-label="Reset camera" title="Reset camera"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></button>
-          </div>
-        </div>
-      </section>
-
-      <button type="button" id="picked-part" hidden><svg class="icon" aria-hidden="true"><use href="#icon-pointer"/></svg><span></span><span aria-hidden="true">›</span></button>
-    </div>
-
-    <div class="studio-rail" role="group" aria-label="Studio panels">
-      <button type="button" data-panel="design" aria-controls="studio-design" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-design"/></svg><span>Design</span></button>
-      <button type="button" data-panel="daylight" aria-controls="studio-daylight" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg><span>Daylight</span></button>
-      <button type="button" data-panel="review" aria-controls="studio-review" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-review"/></svg><span>Review</span></button>
-    </div>
-
-    <aside id="model-inspector" class="inspector" aria-labelledby="panel-title" hidden>
-      <div class="inspector-heading">
-        <h2 id="panel-title">Design</h2>
-        <button id="close-inspector" class="icon-button" type="button" aria-label="Close panel" title="Close panel"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </section>
+    <section id="realistic" aria-label="Realistic" hidden>
+      <canvas id="real-canvas" tabindex="0" aria-label="Realistic villa. Drag or use arrows to look around, plus and minus to zoom, Home to reset."></canvas>
+      <div id="real-labels"></div>
+      <div id="real-status"><span role="status">Loading realistic view…</span><button id="real-retry" hidden>Try again</button></div>
+    </section>
+    <div class="controls">
+      <div id="floor-views" class="panel" role="group" aria-label="Floor">
+        <button data-view="villa" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-cube"/></svg> Villa</button>
+        <button data-view="ground" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-level"/><path stroke-width="2.5" d="M2 17l10 5 10-5"/></svg> Ground</button>
+        <button data-view="first" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-level"/><path stroke-width="2.5" d="M2 12l10 5 10-5"/></svg> First</button>
+        <button data-view="roof" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-level"/><path stroke-width="2.5" d="M2 7l10 5 10-5"/></svg> Roof</button>
       </div>
-      <section class="inspector-content" id="studio-design" aria-label="Design">
-        <div class="field-group">
-          <label for="variant">Layout study</label>
-          <select id="variant">
-            <option value="original" selected>November · original</option>
-            <option value="current">Gate moved · provisional</option>
-            <option value="side">A · 6 ft slider + fixed glass</option>
-            <option value="infill">B · 6 ft slider + infill</option>
-            <option value="wide">C · 110 in window</option>
+      <div class="dock panel" role="group" aria-label="Camera">
+        <button id="prev" aria-label="Previous camera" title="Previous camera"><svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+        <div class="picker">
+          <svg aria-hidden="true"><use href="#icon-camera"/></svg>
+          <span id="camera-name" aria-hidden="true"></span>
+          <select id="angle" aria-label="Viewing angle">
+            <option value="axon">Overview</option>
+            <option value="plan">Top plan</option>
+            <option value="front">Front</option>
+            <option value="court">Court side</option>
+            <option value="rear">Rear</option>
+            <option value="neighbour">Neighbour side</option>
           </select>
+          <select id="real-camera" aria-label="Realistic camera" hidden><option>Loading…</option></select>
+          <svg aria-hidden="true"><use href="#icon-down"/></svg>
         </div>
-        <fieldset class="palette-control">
-          <legend>Palette</legend>
-          <select id="finish" aria-label="Palette" hidden></select>
-          <div id="palette-options"></div>
-          <p id="override-note" hidden></p>
-        </fieldset>
-        <div class="view-options">
-          <label class="check-row"><input type="checkbox" id="furnished"> Furniture &amp; fixtures</label>
-          <div id="view-options" hidden>
-            <label class="check-row" id="boundary-option"><input type="checkbox" id="boundary" checked> Boundary walls</label>
-            <label class="check-row" id="labels-option" hidden><input type="checkbox" id="labels" checked> Room names</label>
-          </div>
-        </div>
-        <div id="garden-option" class="field-group" data-real-controls hidden inert>
-          <label for="real-garden">Front garden</label>
-          <select id="real-garden"><option value="soil" selected>Existing soil</option><option value="grass">Grass study</option></select>
-        </div>
-        <details class="finish-panel" data-real-controls hidden inert>
-          <summary>Surface finishes</summary>
-          <p>Select a surface in the model or choose one below.</p>
-          <label>Surface <select id="real-surface"></select></label>
-          <div id="samples" role="group" aria-label="Finish samples"></div>
-          <label>Material sample <select id="real-sample"><option value="">Palette finish</option></select></label>
-          <label class="swatch-row">Colour <input type="color" id="real-colour"><output id="real-hex" for="real-colour"></output></label>
-          <label class="roughness-row"><span>Roughness <output id="rough-value" for="real-rough"></output></span>
-            <input type="range" id="real-rough" min="0.12" max="1" step="0.01">
-          </label>
-          <label class="check-row"><input type="checkbox" id="real-compare"> Preview preset</label>
-          <button type="button" id="real-clear">Reset selected surface</button>
-          <p id="real-save" role="status" hidden></p>
-          <p>Confirm colours with physical samples.</p>
-        </details>
-      </section>
-      <section class="inspector-content" id="studio-daylight" aria-label="Daylight" hidden>
-        <div id="daylight-intro" class="panel-intro">
-          <p>See how sunlight moves across the villa, rooms and courtyard.</p>
-          <button type="button" id="daylight-real" class="primary">Open Realistic</button>
-        </div>
-        <div id="real-settings" data-real-controls hidden inert>
-          <div class="field-group">
-            <label for="real-light">Time of day</label>
-            <select id="real-light">
-              <optgroup label="Sunlight">
-                <option value="9">09:00 · Morning</option>
-                <option value="10">10:00 · Morning</option>
-                <option value="11">11:00 · Late morning</option>
-                <option value="12.5" selected>12:30 · Midday</option>
-                <option value="14">14:00 · Early afternoon</option>
-                <option value="15">15:00 · Afternoon</option>
-                <option value="16.5">16:30 · Late afternoon</option>
-              </optgroup>
-              <option value="-1">Neutral colour check</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="season">Season</label>
-            <select id="season">
-              <option value="80">Spring · March</option>
-              <option value="172">Summer · June</option>
-              <option value="266">Autumn · September</option>
-              <option value="314" selected>Site photos · November</option>
-              <option value="355">Winter · December</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="real-quality">Render quality</label>
-            <select id="real-quality"><option value="detail" selected>High</option><option value="ultra">4K</option></select>
-          </div>
-          <label class="check-row"><input type="checkbox" id="real-details" checked> Material detail</label>
-        </div>
-      </section>
-      <section class="inspector-content" id="studio-review" aria-label="Review" hidden>
-        <div class="field-group">
-          <h3>Compare</h3>
-          <div id="review-tools"></div>
-          <div id="export-view" data-real-controls hidden inert>
-            <button type="button" id="real-image">Save view as PNG</button>
-            <p id="image-status" role="status" hidden></p>
-          </div>
-        </div>
-        <details id="part-details">
-          <summary>Selected part</summary>
-          <div id="evidence" aria-live="polite">Select a part for dimensions and evidence.</div>
-          <button type="button" id="edit-picked" hidden>Edit surface finish</button>
-        </details>
-        <details class="display-settings">
-          <summary>Drawing display</summary>
-          <label class="check-row" id="planning-settings" data-webgl hidden><input type="checkbox" id="measure"> Model dimensions</label>
-          <a id="real-reference" target="_blank" rel="noopener" hidden>Open source photo</a>
-        </details>
-        <details class="configuration">
-          <summary>Saved configurations</summary>
-          <label>Configuration name <input id="config-name" maxlength="64" autocomplete="off"></label>
-          <button id="config-save" type="button" class="primary">Save configuration</button>
-          <label>Saved configurations <select id="config-list"></select></label>
-          <button id="config-load" type="button" disabled>Load configuration</button>
-          <p id="config-status" role="status" hidden></p>
-        </details>
-      </section>
-    </aside>
+        <button id="next" aria-label="Next camera" title="Next camera"><svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+        <button id="out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true"><use href="#icon-minus"/></svg></button>
+        <button id="in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true"><use href="#icon-plus"/></svg></button>
+        <button id="reset" aria-label="Reset camera" title="Reset camera (Home)"><svg aria-hidden="true"><use href="#icon-reset"/></svg></button>
+      </div>
+      <div id="scale" class="left" aria-label="Model scale">2 m<span id="scale-line"></span></div>
+      <div class="left picker panel" id="light" hidden>
+        <svg aria-hidden="true"><use href="#icon-sun"/></svg>
+        <select id="real-light" aria-label="Daylight in Ajmer">
+          <option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option>
+          <option value="12.5" selected>12:30</option><option value="14">14:00</option>
+          <option value="15">15:00</option><option value="16.5">16:30</option><option value="-1">Neutral</option>
+        </select>
+        <svg aria-hidden="true"><use href="#icon-down"/></svg>
+      </div>
+      <span class="right" id="hint"><svg aria-hidden="true"><use href="#icon-drag"/></svg> Drag to orbit</span>
+      <button class="right panel" id="compare-photo" hidden><svg aria-hidden="true"><use href="#icon-review"/></svg> Compare photo</button>
+    </div>
   </main>
-
-  <dialog id="review-dialog"></dialog>
+  <div id="settings" class="panel" popover>
+    <div class="row"><h2>View settings</h2><button popovertarget="settings" popovertargetaction="hide" aria-label="Close settings"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <div id="lighting" hidden>
+      <label>Season<select id="season">
+        <option value="80">Spring · March</option><option value="172">Summer · June</option>
+        <option value="266">Autumn · September</option><option value="314" selected>November</option>
+        <option value="355">Winter · December</option>
+      </select></label>
+      <label>Quality<select id="real-quality"><option value="detail" selected>High</option><option value="ultra">4K</option></select></label>
+      <label id="garden-option">Garden<select id="real-garden"><option value="soil">Soil</option><option value="grass">Grass</option></select></label>
+      <label>Material detail<input type="checkbox" id="real-details" checked></label>
+    </div>
+    <label id="boundary-option">Boundary walls<input type="checkbox" id="boundary" checked></label>
+    <label id="labels-option" hidden>Room names<input type="checkbox" id="labels" checked></label>
+    <label id="planning-settings">Dimensions<input type="checkbox" id="measure"></label>
+    <label>Part names<input type="checkbox" id="identify"></label>
+    <div class="exports">
+      <button id="save"><svg aria-hidden="true"><use href="#icon-camera"/></svg> Save image</button>
+      <a href="assets/rajsee-villa.glb" download>Model GLB</a>
+    </div>
+  </div>
+  <dialog id="review-dialog" aria-label="Site photo and model">
+    <div class="row">
+      <select id="reference-view" aria-label="Site viewpoint"></select>
+      <label><input type="checkbox" id="show-wipe"> Overlay</label>
+      <button id="close-photo" aria-label="Close comparison"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </div>
+    <div class="pair"><img alt="Site photo"><img alt="Model"></div>
+    <footer><a id="real-reference" target="_blank" rel="noopener">Site photo ↗</a>
+      <input id="wipe" aria-label="Reveal reference" type="range" hidden>
+      <span>Model · approximate fit</span>
+    </footer>
+  </dialog>
 </body>
 </html>

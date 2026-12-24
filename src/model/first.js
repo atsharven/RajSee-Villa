@@ -70,6 +70,11 @@ RajSee.addFirst = (first, facade, loungeVoid) => {
   first.box("Bedroom 3 terrace opening crossbar", "frame", [4.8235, 0.588, 11.98], [0.103, 0.044, 1.85]);
   first.box("Bedroom 3 terrace threshold", "trim", [4.927, 0, 11.98], [.16, .044, 1.85]);
   first.wall("Bedroom 3 landing wall", "interior", "x", 11.375, [4.875, 8.5], fullHeight, 0.15, [[7.37, 8.35, 0, 2.16]]);
+  // IMG20261103115005 shows the landing door open towards the recess.
+  first.copies("Bedroom 3 landing jamb","frame",[[7.37,0,11.3],[8.30,0,11.3]],[.05,2.16,.15]);
+  first.box("Bedroom 3 landing lintel","frame",[7.42,2.11,11.3],[.88,.05,.15]);
+  first.box("Bedroom 3 landing door","frame",[8.26,.012,11.45],[.04,2.095,.88]);
+  first.box("Bedroom 3 door lever","metal",[8.205,.98,12.14],[.055,.028,.135]);
   first.wall("Study and bedroom partition", "interior", "z", 8.5, [10.375, 13.575], fullHeight, 0.15, [[10.43, 11.32, 0, 2.16]]);
   first.wall("Study wall along stair", "interior", "x", 10.375, [8.5, 11.75], fullHeight, 0.15);
   first.wall("Bedroom 3 service terrace return", "wall", "z", 9.12, [13.575, 15.875], fullHeight, 0.15);

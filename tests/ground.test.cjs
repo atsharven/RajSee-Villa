@@ -41,6 +41,10 @@ test("The kitchen vent and stone returns preserve the room openings", () => {
       near(end(side, 2), end(piece, 2)) && near(end(side, 1), end(piece, 1))));
   }
   assert.ok(!at("Kitchen rear window counter return", 10, 0.82, 15.2));
+  assert.ok(at("Kitchen worktop backsplash", 8.456, 1.12, 14));
+  assert.ok(at("Kitchen worktop backsplash", 11.668, 1.12, 14));
+  assert.ok(!at("Kitchen worktop backsplash", 8.456, 1.12, 12.25));
+  assert.equal(named("Kitchen backsplash dark border").length, 4);
 });
 
 test("Photographed courtyard sashes and lobby door fit their existing openings", () => {
@@ -56,4 +60,16 @@ test("Photographed courtyard sashes and lobby door fit their existing openings",
     part.p[1] === 0 && near(end(part, 1), RajSee.dimensions.courtSideDoor.head)));
   assert.ok(at("Bedroom 2 lobby door", 5.3, 1.4, 13.17));
   assert.ok(!at("Bedroom 2 lobby wall", 5.3, 1.4, 13.17));
+  assert.ok(at("Bedroom 1 bathroom jamb", 3.02, 1.4, 14.875));
+  assert.ok(at("Bedroom 1 bathroom lintel", 3.4, 2.13, 14.875));
+  assert.ok(!at("Ground toilet 1 partition", 3.4, 1.4, 14.875));
+});
+
+test("The photographed ensuite and kitchen finishes are independent of furniture studies", () => {
+  assert.ok(named("Kitchen worktop backsplash").every(p => p.material==="kitchen-tile"));
+  const [seat] = named("Bedroom 1 bathroom WC seat"), [vanity] = named("Bedroom 1 bathroom counter");
+  assert.ok(seat.p[0] > 3 && end(seat,0) < 3.875 && seat.p[2] > 15);
+  assert.ok(vanity.p[0] > end(seat,0) && near(end(vanity,0),4.675));
+  for (const name of ["Bedroom 2 rear recess plinth","Bedroom 2 rear recess head"])
+    assert.ok(end(named(name)[0],0) < 7.3);
 });

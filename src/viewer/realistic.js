@@ -1,24 +1,20 @@
-// Activate the optional renderer only after the user opens it.
+// Load WebGL2 resources only when Realistic is first requested.
 (() => {
-  const get = id => document.getElementById(id);
-  const button = get("view-mode"), planning = get("planning"), section = get("realistic");
+  const { controls } = RajSee;
+  const { get, floors, labels, boundary } = controls;
+  const section = get("realistic");
   const canvas = get("real-canvas"), status = get("real-status");
   const message = status.querySelector("[role=status]"), retry = get("real-retry");
   const cameraSelect = get("real-camera"), timeSelect = get("real-light"), qualitySelect = get("real-quality");
   const garden = get("real-garden"), season = get("season");
   const details = get("real-details");
   const scripts = ["math", "sun", "daylight", "sky", "scene", "mesh", "surfaces", "foliage", "gpu", "shaders", "render", "light-data"];
-  const { floors, labels, boundary, variant, furnished, realistic } = RajSee.controls;
   const roomLabels = RajSee.roomLabels(get("real-labels"));
-  let projection, selectSurface;
-  const clearHint = RajSee.bindInspect(canvas, (x,y) => projection?.pick(x,y), hit => {
-    selectSurface(RajSee.adv.surfaces.pickMaterial(hit));
-  });
-
-  let loading, renderer, assets, appearance;
-  let camera, cameraDistance, yaw, pitch, zoom;
-  let cameraCatalog;
+  let projection, loading, renderer, assets;
+  let camera, cameraDistance, yaw, pitch, zoom, focus;
+  const clearHint = RajSee.bindInspect(canvas, (x,y) => projection?.pick(x,y));
   const lastCamera = new Map();
+  let cameraCatalog;
   const redraw = RajSee.bindViewport(canvas, draw);
 
   const loadedScripts = new Set();
@@ -34,7 +30,6 @@
   }
   async function prepare() {
     for (const name of scripts) await load("advanced/" + name);
-    await load("viewer/finish-panel");
     const { width, height, faces, encoded, layout, paintRuns } = RajSee.adv.lightmap;
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
@@ -61,23 +56,9 @@
     return { width, height, layout, paintRuns, images, light: new Uint8Array(buffer,0,lightBytes), interior: new Uint8Array(buffer,lightBytes) };
   }
 
-  const realControls = [...document.querySelectorAll("[data-real-controls]")];
-  function syncControls() {
-    const opened = !section.hidden;
-    const ready = Boolean(renderer);
-    for (const group of realControls) {
-      group.inert = !ready;
-      group.hidden = !opened || (group.id === "garden-option" && RajSee.controls.view !== "villa");
-    }
-    get("daylight-intro").hidden = opened;
-    section.querySelector(".tools").inert = !ready;
-    cameraSelect.disabled = !ready;
-    get("view-options").hidden = opened ? !ready : get("model").hidden;
-    get("real-reference").hidden = !opened || !ready || !camera?.photo;
-  }
   function setReady(ready) {
     status.hidden = ready;
-    syncControls();
+    controls.register(canvas, ready && navigation);
   }
 
   function fail(error) {
@@ -91,71 +72,62 @@
     message.textContent = `Realistic view unavailable. ${error.message}`;
     retry.hidden = false;
   }
+  // Limit the starting field before applying zoom, even on portrait screens.
+  function indoorField(aspect) {
+    return Math.min(1.56, Math.max(camera.fov ?? .98, 2 * Math.atan(.61 / aspect)));
+  }
   function cameraPose(aspect) {
-    const { eye, target, inside, exposure, roomGlass } = camera;
-    const radius = (camera.fitDistance?.(aspect) ?? cameraDistance) / (inside ? 1 : zoom);
-    // Enforce eye clearance at the current zoom and aspect, including after a resize.
-    if (!inside) pitch = Math.max(pitch, Math.asin(Math.max(-1, Math.min(1, (.4 - target[1]) / radius))));
+    const { eye, inside, exposure, roomGlass } = camera;
+    let radius = cameraDistance;
+    let fov = camera.fov ?? (inside ? .98 : .73);
+    if (inside) {
+      fov = indoorField(aspect) / zoom;
+    } else {
+      if (camera.fitDistance) {
+        // Keep the closest cut edge clear of the camera bar.
+        const usableHeight = Math.max(.6, 1 - 142 / canvas.clientHeight);
+        radius = camera.fitDistance(aspect / usableHeight) / usableHeight;
+      } else {
+        radius *= Math.max(1, .43 / (aspect * Math.tan(fov / 2)));
+      }
+      radius /= zoom;
+      const clearance = Math.max(-1, Math.min(1, (.4 - focus[1]) / radius));
+      pitch = Math.max(pitch, Math.asin(clearance));
+    }
     const cp = Math.cos(pitch);
     const arm = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
-    const origin = inside ? eye : target;
+    const origin = inside ? eye : focus;
     const point = origin.map((value, axis) => value + arm[axis] * radius);
-    let fov = camera.fov;
-    if (!camera.fitDistance) {
-      const minField = 2 * Math.atan((inside ? .61 : .43) / aspect);
-      fov = Math.max(fov ?? (inside ? .98 : .73), minField) / (inside ? zoom : 1);
-    }
-    return { eye: inside ? eye : point, target: inside ? point : target, inside, exposure, roomGlass, fov: Math.min(1.56, fov) };
+    return { eye: inside ? eye : point, target: inside ? point : focus, inside, exposure, roomGlass, fov: Math.min(1.9, fov) };
   }
 
-  function draw(width, height, study = variant.value, pose) {
+  function draw(width, height, match) {
     if (!renderer) return;
     try {
       projection = renderer.draw({
-        view: RajSee.controls.view, boundary: boundary.checked,
-        variant: study, furnished: furnished.checked, dayOfYear: Number(season.value),
-        camera: pose ?? cameraPose(width / height),
-        slot: Number(timeSelect.value), quality: qualitySelect.value, appearance,
+        view: controls.view, boundary: boundary.checked, dayOfYear: Number(season.value),
+        camera: match ? { ...match, ...match.photoPose } : cameraPose(width / height),
+        slot: Number(timeSelect.value), quality: qualitySelect.value,
         details: details.checked, lawn: garden.value === "grass",
-        floorMirror: camera.floorMirror === true,
+        floorMirror: (match ?? camera).floorMirror === true
       });
-      if (projection) roomLabels.draw(projection.project, width, height);
+      if (projection && !match) roomLabels.draw(projection.project, width, height);
     } catch (error) { fail(error); }
   }
-  RajSee.captureView = (study, matchPhoto = false) => {
+
+  RajSee.captureMatch = match => {
     if (!renderer || section.hidden || !canvas.clientWidth) return;
     const style = canvas.style.cssText;
-    const fit = matchPhoto && camera.fit;
     try {
-      if (fit) Object.assign(canvas.style, { width: fit[0]+"px", height: fit[1]+"px", maxWidth:"none", maxHeight:"none" });
-      draw(canvas.clientWidth, canvas.clientHeight, study, fit ? { ...camera, ...camera.photoPose } : undefined);
+      Object.assign(canvas.style, { width: match.fit[0]+"px", height: match.fit[1]+"px" });
+      draw(canvas.clientWidth, canvas.clientHeight, match);
       if (projection) return canvas.toDataURL("image/png");
     } finally {
       canvas.style.cssText = style;
       redraw();
     }
   };
-  function saveImage() {
-    const note = get("image-status");
-    const light = timeSelect.value === "-1" ? "neutral" : "time-" + timeSelect.value.replace(".", "-");
-    const nameParts = ["RajSee", variant.value, RajSee.controls.view, cameraSelect.value, get("finish").value, "day-" + season.value, light];
-    if (furnished.checked) nameParts.push("furnished");
-    if (RajSee.controls.view === "villa") nameParts.push(garden.value);
-    const filename = nameParts.join("-");
-    // Capture in the same task as the draw, before WebGL releases its drawing buffer.
-    draw(canvas.clientWidth, canvas.clientHeight);
-    if (!projection) return;
-    canvas.toBlob(blob => {
-      note.hidden = false;
-      if (!blob) { note.textContent = "Could not create the image. Try again."; return; }
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = filename + ".png";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
-      note.textContent = "Prepared " + link.download;
-    }, "image/png");
-  }
+
   function resetCamera() {
     clearHint();
     const from = camera.inside ? camera.eye : camera.target;
@@ -164,54 +136,65 @@
     cameraDistance = Math.hypot(x, y, z);
     yaw = Math.atan2(x,z);
     pitch = Math.atan2(y,Math.hypot(x,z));
+    focus = camera.target.slice();
     zoom = 1;
     redraw();
   }
   function selectCamera() {
-    const view = RajSee.controls.view, key = cameraSelect.value;
+    const view = controls.view, key = cameraSelect.value;
     const { cameras, sectionCamera } = RajSee.adv.scene;
     camera = view === "villa" ? cameras[key] : sectionCamera(key, view);
-    get("real-caption").textContent = camera.inside ? "Drag to look around" : "Drag to orbit";
-    const reference = get("real-reference"), name = camera.photo;
-    if (name) reference.href = "assets/Photos%20Ansal%20A%2060/" + encodeURIComponent(name);
-    else reference.removeAttribute("href");
-    syncControls();
     resetCamera();
   }
-  function orbit(dx,dy) {
-    // The displayed projection has +X on the right looking in from the street.
-    yaw += camera.inside ? -dx : dx;
-    pitch = Math.max(camera.inside ? -1.10 : -.32, Math.min(Math.PI/2-.0001, pitch+dy));
-    redraw();
-  }
-  function magnify(value) {
-    zoom = Math.max(.60, Math.min(camera.inside ? 1.7 : 4, zoom*value));
-    redraw();
-  }
+
+  const navigation = {
+    draw,
+    reset: resetCamera,
+    orbit(dx, dy) {
+      const speed = camera.inside ? 1 / zoom : 1;
+      yaw += camera.inside ? -dx * speed : dx;
+      pitch = Math.max(camera.inside ? -1.10 : -.32, Math.min(Math.PI/2-.0001, pitch + dy * speed));
+      redraw();
+    },
+    magnify(value) {
+      const minZoom = camera.inside ? indoorField(canvas.clientWidth / canvas.clientHeight) / 1.9 : .6;
+      zoom = Math.max(minZoom, Math.min(camera.inside ? 2.5 : 4, zoom * value));
+      redraw();
+    },
+    pan(dx, dy) {
+      if (camera.inside) return;
+      const pose = cameraPose(canvas.clientWidth / canvas.clientHeight);
+      const m = RajSee.adv.math;
+      const forward = m.norm(m.sub(focus, pose.eye));
+      const left = m.norm(m.cross(forward, [0,1,0])), up = m.cross(left,forward);
+      const scale = 2 * Math.hypot(...m.sub(focus, pose.eye)) * Math.tan(pose.fov / 2) / canvas.clientHeight;
+      focus = focus.map((v,i) => v + (dx * left[i] + dy * up[i]) * scale);
+      focus[1] = Math.max(0, focus[1]);
+      redraw();
+    }
+  };
 
   function fillCameraOptions(catalog, wholeVilla) {
-    const primary = wholeVilla ? ["front", "street", "entry", "court", "hall", "rear"] : ["axon", "plan"];
-    const remaining = Object.keys(catalog).filter(key => !primary.includes(key));
-    const outdoorCloseups = new Set(["facade", "garden", "lawn", "terrace", "service"]);
-    const outdoor = key => !catalog[key].inside || outdoorCloseups.has(key);
-    const groups = wholeVilla ? [
-      ["Main views", primary],
-      ["Exterior and photo views", remaining.filter(outdoor)],
-      ["Rooms and details", remaining.filter(key => !outdoor(key))]
-    ] : [["Main views", primary], ["Other angles", remaining]];
     cameraSelect.replaceChildren();
-    for (const [label, keys] of groups) {
+    if (!wholeVilla) {
+      for (const [key, preset] of Object.entries(catalog)) cameraSelect.add(new Option(preset.label, key));
+      return;
+    }
+    const groups = {
+      "Exterior": ["front", "street", "roadMatch", "garden", "facade", "entry", "neighbour", "side", "court", "rear", "rearStreet", "service", "roof"],
+      "Ground floor": ["hall", "lounge", "kitchen", "bedroom1", "wc1", "bedroom2"],
+      "First floor": ["landing", "master", "balcony", "bath", "bedroom3", "terrace", "edge", "lawn"]
+    };
+    for (const [label, keys] of Object.entries(groups)) {
       const group = document.createElement("optgroup");
       group.label = label;
-      for (const key of keys) {
-        if (catalog[key]) group.append(new Option(catalog[key].label, key));
-      }
-      if (group.children.length) cameraSelect.append(group);
+      for (const key of keys) group.append(new Option(catalog[key].label, key));
+      cameraSelect.append(group);
     }
   }
 
   function setFloor() {
-    const view = RajSee.controls.view;
+    const view = controls.view;
     const { cameras, sectionAngles } = RajSee.adv.scene;
     const wholeVilla = view === "villa";
     const catalog = wholeVilla ? cameras : sectionAngles;
@@ -220,41 +203,27 @@
       cameraCatalog = catalog;
       fillCameraOptions(catalog, wholeVilla);
       if (lastCamera.has(catalog)) cameraSelect.value = lastCamera.get(catalog);
+      else if (!wholeVilla && matchMedia("(orientation: portrait)").matches) cameraSelect.value = "plan";
     }
     roomLabels.update(view);
     selectCamera();
   }
 
   function setup() {
-    selectSurface ??= RajSee.finishPanel(value => { appearance = value; redraw(); });
-    realistic.applyCamera = () => {
-      const key = realistic.camera;
-      if (key && [...cameraSelect.options].some(option => option.value === key)) {
-        cameraSelect.value = key;
-        selectCamera();
-      }
-      delete realistic.camera;
-    };
     setFloor();
-    realistic.applyCamera();
-    floors.addEventListener("change",setFloor);
-    for (const field of [boundary, variant, furnished, season, garden]) {
-      field.addEventListener("change", () => { clearHint(); redraw(); });
+    floors.addEventListener("change", setFloor);
+    for (const field of [boundary, season, garden, timeSelect, qualitySelect, details]) {
+      field.addEventListener("change", redraw);
     }
-    labels.addEventListener("change", () => { roomLabels.update(RajSee.controls.view); redraw(); });
-    RajSee.bindOrbit(canvas, { orbit, magnify, reset: resetCamera });
-    get("real-out").onclick = () => magnify(1/1.18);
-    get("real-in").onclick = () => magnify(1.18);
-    get("real-reset").onclick = resetCamera;
-    get("real-image").onclick = saveImage;
+    labels.addEventListener("change", () => { roomLabels.update(controls.view); redraw(); });
+    RajSee.bindOrbit(canvas, navigation);
     cameraSelect.onchange = selectCamera;
-    timeSelect.onchange = qualitySelect.onchange = details.onchange = redraw;
   }
 
   function initialize() {
     try {
       renderer = RajSee.adv.createRenderer(canvas, assets);
-      roomLabels.update(RajSee.controls.view);
+      roomLabels.update(controls.view);
       retry.hidden = true;
       setReady(true);
       redraw();
@@ -293,24 +262,6 @@
   }
   retry.onclick = openRenderer;
 
-  function showMode(opened) {
-    planning.hidden = opened;
-    section.hidden = !opened;
-    for (const control of document.querySelectorAll("[data-webgl]")) control.hidden = opened || get("model").hidden;
-    cameraSelect.hidden = !opened;
-    button.setAttribute("aria-pressed", String(opened));
-    get("planning-mode").setAttribute("aria-pressed", String(!opened));
-    syncControls();
-    clearHint();
-    if (opened) return openRenderer();
-  }
-  realistic.open = () => showMode(true);
-  get("planning-mode").onclick = () => showMode(false);
-  get("daylight-real").onclick = button.onclick = realistic.open;
-
-  if (typeof ResizeObserver === "function" && typeof WebGL2RenderingContext === "function" && typeof DecompressionStream === "function") {
-    button.hidden = false;
-  } else {
-    get("daylight-real").disabled = true;
-  }
+  RajSee.openRealistic = openRenderer;
+  get("view-mode").hidden = !(window.ResizeObserver && window.WebGL2RenderingContext && window.DecompressionStream);
 })();

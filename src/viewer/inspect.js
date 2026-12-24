@@ -1,6 +1,8 @@
 // Intersect the same convex solids used by both renderers. Rays are in model coordinates.
 RajSee.makePicker = entries => {
   const box = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  const slope = box.slice(), { drop } = RajSee.solids;
+  slope[2] = [0, 1/(1-drop), drop/(1-drop)];
   const sides = 24;
   const cylinder = Array.from({ length: sides }, (_, i) => {
     const a = (i + .5) * 2 * Math.PI / sides;
@@ -11,7 +13,7 @@ RajSee.makePicker = entries => {
     part, paints, center: RajSee.solids.center(part),
     cy: Math.cos(part.yaw || 0), sy: Math.sin(part.yaw || 0),
     ct: Math.cos(part.tilt || 0), st: Math.sin(part.tilt || 0),
-    planes: part.shape === "cylinder" ? cylinder : box,
+    planes: part.shape === "cylinder" ? cylinder : part.shape === "slope" ? slope : box,
   }));
   function local(x,y,z,s) {
     const a = s.cy*x - s.sy*z;
@@ -44,13 +46,15 @@ RajSee.makePicker = entries => {
 };
 
 // Client coordinates use the canvas CSS bounds, independently of its render resolution.
-RajSee.bindInspect = (canvas, pick, select) => {
+RajSee.bindInspect = (canvas, pick) => {
+  const identify = RajSee.controls.get("identify");
   const hint = document.createElement("span");
   hint.className = "part-hint";
   canvas.after(hint);
   let down, frame = 0;
   function clear() { cancelAnimationFrame(frame); frame = 0; hint.hidden = true; }
-  function at(e, click) {
+  function at(e) {
+    if (!identify.checked) return;
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     if (x < 0 || x >= rect.width || y < 0 || y >= rect.height) return clear();
@@ -60,10 +64,6 @@ RajSee.bindInspect = (canvas, pick, select) => {
     hint.textContent = hit.name;
     hint.style.left = Math.max(0,Math.min(rect.width-hint.offsetWidth-3,x+12)) + "px";
     hint.style.top = Math.max(0,Math.min(rect.height-hint.offsetHeight-3,y+15)) + "px";
-    if (click) {
-      RajSee.reviewPart?.(hit);
-      select?.(hit);
-    }
   }
   canvas.addEventListener("pointerdown", e => {
     if (e.button === 0) down = e.isPrimary && !down ? [e.clientX,e.clientY] : null;
@@ -72,14 +72,16 @@ RajSee.bindInspect = (canvas, pick, select) => {
   canvas.addEventListener("pointermove", e => {
     clear();
     if (down && Math.hypot(e.clientX-down[0],e.clientY-down[1]) > 4) down = null;
-    if (!e.buttons && e.pointerType !== "touch") frame = requestAnimationFrame(() => at(e,false));
+    if (identify.checked && !e.buttons && e.pointerType !== "touch") frame = requestAnimationFrame(() => at(e));
   });
   canvas.addEventListener("pointerup", e => {
-    if (down && e.isPrimary && Math.hypot(e.clientX-down[0],e.clientY-down[1]) <= 4) at(e,true);
+    if (down && e.isPrimary && Math.hypot(e.clientX-down[0],e.clientY-down[1]) <= 4) at(e);
     down = null;
   });
   canvas.addEventListener("pointercancel", () => { down = null; clear(); });
-  for (const event of ["pointerleave","wheel","keydown"]) canvas.addEventListener(event,clear);
+  canvas.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") clear(); });
+  for (const event of ["wheel","keydown"]) canvas.addEventListener(event,clear);
+  identify.addEventListener("change", clear);
   clear();
   return clear;
 };

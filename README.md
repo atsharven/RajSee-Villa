@@ -1,22 +1,13 @@
-
 # RajSee Villa
 
-Open [index.html](index.html) offline. Planning starts with the whole villa. Choose a floor or viewpoint above the model. Drag to orbit and scroll or pinch to zoom. **Realistic** loads on demand and keeps your floor selection.
+Open [index.html](index.html) directly. The viewer works offline. **Planning** opens the villa immediately, and **Realistic** loads its lighting and materials on demand. Both modes share **Villa**, **Ground**, **First** and **Roof**.
 
-- **Design** changes the layout, palette, boundary and furnishings. In Realistic you can also change the garden and edit individual surface finishes.
-- **Daylight** groups time, season and quality. High is the default on all devices. Choose 4K for a higher rendering budget.
-- **Review** compares layouts, photos and floor plans, inspects part dimensions, saves configurations and exports rendered PNGs. **Files** opens the static drawings and GLB.
-
-To inspect the first floor from inside, keep **Villa** selected in Realistic. Choose **Master bedroom toward balcony** or **Master bathroom**, then **Review → Match site photo**. Use **Balcony · outer border** for the street side. **First** isolates the floor as a cutaway. [Realistic view and research](docs/realistic-view.md)
+- Use the camera menu or its arrows. Drag to orbit or look around. Scroll or pinch to zoom. Shift-drag, right-drag or use two fingers to pan an orbit view. Reset returns to the selected camera. With the canvas focused, use the arrow keys, +/− and Home.
+- Open **View settings** for boundary walls, room names, part names, Planning dimensions and downloads. PNG saves the rendered model without interface overlays. The GLB always contains the complete base model.
+- In **Realistic**, use the sun control for time of day. Choose the season, garden surface and quality in **View settings**. High is the default. 4K raises the rendering budget.
+- For a room view, keep **Villa** selected in **Realistic**. Try **Master balcony**, **Master side bay** or **Kitchen**. **Compare photo** opens a matched pair. Select a room or exterior, then enable **Overlay** to slide between the two. [Realistic view notes](docs/realistic-view.md)
 
 The plan and site photos inform the layout. Floor heights, stairs, wall thicknesses and the plot enclosure are approximate. [Model notes and evidence](docs/existing-condition-review.md) · [Original plan](assets/Photos%20Ansal%20A%2060/Map%20Ansal%20A-60.pdf)
-
-## Compare an entrance
-
-1. Open **Realistic**, select **Villa** and choose **Front entrance and windows**.
-2. Open **Design** and select **Ajmer · sandstone and graphite**. Try A for a fixed light beside a 6 ft slider, B for plaster infill or C for the full 110 in window zone. The current gate study is provisional. The original GLB remains the November layout.
-3. Click the granite pier and try coffee or warm pearl under **Surface finishes**. **Compare layouts** keeps camera and lighting fixed. From the original view it compares A. From a proposal it compares that proposal with the original. Save the pair as a PNG or save settings by name. Named configurations restore the preset camera, not a free orbit.
-4. **Entrance sizes** opens the [generated elevation](docs/window-renovation-study.svg). **Plan overlay** compares the floor drawings with current footprints. **Drawing display → Model dimensions** in Planning distinguishes reported, estimated and disputed spans. Select a solid to inspect its displayed dimensions and linked evidence where available.
 
 ## Using the photo reference
 
@@ -44,16 +35,9 @@ Coordinates are in metres. X runs from the side road toward the neighbour, Y is 
 
 The viewer uses the model scripts listed in `index.html` as classic scripts so a browser can open the file directly. The exporter loads the same model and unit meshes.
 
-## Try a finish
+## Renovation studies
 
-The **Finishes** menu compares solid colour palettes on the same geometry. Add an entry to `choices` in [finishes.js](src/model/finishes.js). Include only the surfaces you want to change.
-
-```js
-limewash: {
-  name: "Limewash study",
-  colors: { wall: "#e0d9cc", parapet: "#e0d9cc", red: "#61574d" }
-},
-```
+The viewer shows the base villa. The [entrance options](docs/window-renovation-study.svg), [layout studies](src/studies/variants.js) and [palette data](src/model/finishes.js) remain available separately. The page leaves prior saved configurations and finish edits in browser storage untouched.
 
 ## Export and verify
 

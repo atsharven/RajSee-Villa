@@ -1,40 +1,9 @@
 (() => {
-  const { model, finishes, createRenderer, viewParts, controls } = RajSee;
-  const get = id => document.getElementById(id);
-  const canvas = get("model");
-  const angle = get("angle");
-  const finish = get("finish");
-  const { boundary, labels, floors, variant, furnished } = controls;
-  const scaleLine = get("scale-line");
+  const { model, createRenderer, viewParts, controls } = RajSee;
+  const { get, boundary, labels, floors } = controls;
+  const canvas = get("model"), angle = get("angle"), fallback = get("fallback");
   const roomLabels = RajSee.roomLabels(get("room-labels"));
-  const fallback = get("fallback");
-  const webglControls = document.querySelectorAll("[data-webgl]");
-  const paletteOptions = get("palette-options");
-  for (const [id, choice] of Object.entries(finishes.choices)) {
-    finish.add(new Option(choice.name, id));
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "palette-option";
-    button.dataset.palette = id;
-    const label = document.createElement("span");
-    label.textContent = choice.name;
-    const colors = document.createElement("span");
-    colors.className = "palette-colors";
-    colors.setAttribute("aria-hidden", "true");
-    const palette = finishes.palette(id);
-    for (const key of ["wall", "cream", "metal", "front-door"]) {
-      const swatch = document.createElement("i");
-      swatch.style.backgroundColor = palette[key];
-      colors.append(swatch);
-    }
-    button.append(label, colors);
-    button.onclick = () => {
-      finish.value = id;
-      finish.dispatchEvent(new Event("change"));
-    };
-    paletteOptions.append(button);
-  }
-
+  const compact = matchMedia("(max-width: 600px)");
   const angles = {
     axon: [0.79, 0.5],
     plan: [0, Math.PI / 2],
@@ -45,23 +14,25 @@
   };
   let sceneDirty = true;
   let yaw, pitch, fitAngle, zoom, renderer;
-  let projection, pick;
-  const clearHint = RajSee.bindInspect(canvas, (x,y) => projection && pick?.(...projection.ray(x,y)));
+  let projection, parts, pick, panX = 0, panY = 0;
+  const clearHint = RajSee.bindInspect(canvas, (x,y) => {
+    if (!projection) return;
+    pick ??= RajSee.makePicker(parts.map(part => ({ part })));
+    return pick(...projection.ray(x,y));
+  });
   const redraw = RajSee.bindViewport(canvas, draw);
 
   function draw(width, height) {
     if (!renderer) return;
     if (sceneDirty) {
-      const study = RajSee.studies.parts(model.parts, variant.value).filter(part => !part.hiddenStudy);
-      if (furnished.checked) study.push(...RajSee.studies.furniture());
-      const parts = viewParts(study, controls.view, boundary.checked);
+      parts = viewParts(model.parts, controls.view, boundary.checked);
       renderer.setParts(parts);
-      pick = RajSee.makePicker(parts.map(part => ({ part })));
+      pick = null;
       sceneDirty = false;
     }
-    projection = renderer.draw(yaw, pitch, zoom, fitAngle);
+    projection = renderer.draw(yaw, pitch, zoom, fitAngle, panX, panY);
     if (!projection) return;
-    scaleLine.style.width = 2 * projection.scale + "px";
+    get("scale-line").style.width = 2 * projection.scale + "px";
     const reserved = RajSee.drawMeasures?.(projection.project, controls.view);
     roomLabels.draw(projection.project,width,height,reserved);
   }
@@ -86,80 +57,61 @@
     redraw();
   }
 
-  function preset(name, reset = false) {
+  function preset(name) {
     const { view } = controls;
     const floorCut = view === "ground" || view === "first";
-    const portraitLayout = matchMedia("(max-width: 600px)").matches;
     fitAngle = angles[name];
     if (name === "axon") {
-      if (floorCut) fitAngle = portraitLayout ? [0.22, 1.13] : [1.11, 0.99];
-      else if (portraitLayout) fitAngle = [.47, .79];
+      if (floorCut) fitAngle = compact.matches ? [0.22, 1.13] : [1.11, 0.99];
+      else if (compact.matches) fitAngle = [.47, .79];
     }
     [yaw, pitch] = fitAngle;
     angle.value = name;
-    if (reset) zoom = 1;
-    if (view === "villa" && name === "neighbour" && boundary.checked) {
-      boundary.checked = false;
-      boundary.dispatchEvent(new Event("change"));
-    }
+    zoom = 1;
+    panX = panY = 0;
+    clearHint();
     redraw();
   }
 
   function selectView() {
-    const { view } = controls;
-    const whole = view === "villa";
-    const { ground, first, roof } = model.levels;
-    const value = model.levels[view];
-    get("datum-label").textContent = whole ? "Floor levels" : "Model level";
-    get("datum").textContent = whole
-      ? [ground, first.toFixed(2), roof.toFixed(2)].join(" / ") + " m"
-      : (value > 0 ? "+" : "") + value.toFixed(2) + " m";
-    preset("axon", true);
+    preset("axon");
     updateLabels();
     updateScene();
   }
 
-  function updateFinish() {
-    for (const option of paletteOptions.children) option.setAttribute("aria-pressed", String(option.dataset.palette === finish.value));
-    renderer?.setPalette(finishes.palette(finish.value));
-    redraw();
-  }
-
-  function orbit(dx, dy) {
-    yaw += dx;
-    pitch = Math.min(Math.PI / 2, Math.max(0.035, pitch + dy));
-    angle.value = "custom";
-    redraw();
-  }
-
-  function magnify(factor) {
-    zoom = Math.max(0.62, Math.min(4, zoom * factor));
-    redraw();
-  }
-
-  RajSee.bindOrbit(canvas, { orbit, magnify, reset: () => preset("axon", true) });
-
+  const navigation = {
+    draw,
+    orbit(dx, dy) {
+      yaw += dx;
+      pitch = Math.min(Math.PI / 2, Math.max(0.035, pitch + dy));
+      redraw();
+    },
+    pan(dx, dy) {
+      panX += dx;
+      panY += dy;
+      redraw();
+    },
+    magnify(factor) {
+      zoom = Math.max(0.62, Math.min(4, zoom * factor));
+      redraw();
+    },
+    reset: () => preset(angle.value)
+  };
+  RajSee.bindOrbit(canvas, navigation);
   floors.addEventListener("change", selectView);
-  get("in").onclick = () => magnify(1.2);
-  get("out").onclick = () => magnify(1 / 1.2);
-  get("reset").onclick = () => preset("axon", true);
   angle.onchange = () => preset(angle.value);
+  compact.addEventListener("change", () => {
+    if (angle.value === "axon") preset("axon");
+  });
   get("measure").onchange = redraw;
-  finish.onchange = updateFinish;
-  for (const field of [boundary, variant, furnished]) field.addEventListener("change", updateScene);
+  boundary.addEventListener("change", updateScene);
   labels.addEventListener("change", updateLabels);
 
   function syncRenderer() {
     canvas.hidden = !renderer;
-    if (!get("planning").hidden) get("view-options").hidden = !renderer;
     fallback.hidden = Boolean(renderer);
-    for (const control of webglControls) control.hidden = !renderer || get("planning").hidden;
-    updateFinish();
-    if (!fitAngle) selectView();
-    else {
-      updateLabels();
-      updateScene();
-    }
+    controls.register(canvas, renderer && navigation);
+    selectView();
   }
 
   function initialize() {
@@ -172,11 +124,6 @@
     syncRenderer();
   }
 
-  RajSee.capturePlan = () => {
-    if (!renderer || canvas.hidden || !canvas.clientWidth) return;
-    draw(canvas.clientWidth, canvas.clientHeight);
-    if (projection) return canvas.toDataURL("image/png");
-  };
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
     renderer = null;

@@ -5,7 +5,7 @@ const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
 const villa = pathToFileURL(path.join(__dirname, "../index.html")).href;
-const panel = (page, name) => page.getByRole("button", { name, exact: true });
+const settings = page => page.getByRole("button", { name: "View settings" }).click();
 const frame = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 async function check() {
@@ -27,7 +27,7 @@ async function check() {
     watch(page);
     await page.goto(villa);
     await page.waitForSelector("#model");
-    assert.equal(await page.locator("#model-inspector").isVisible(), false);
+    assert.equal(await page.locator("#model-inspector, .studio-rail").count(), 0);
     assert.equal(await page.locator("#angle").isVisible(), true);
     assert.equal(await page.locator("#real-camera").isVisible(), false);
     assert.ok(!requests.some(url => url.includes("/src/advanced/")));
@@ -46,137 +46,110 @@ async function check() {
     await page.keyboard.press("Enter");
     assert.equal(await theme.getAttribute("aria-checked"), "false");
 
-    await page.locator(".files-menu summary").click();
-    await page.getByRole("link", { name: "Original plan" }).focus();
-    await page.keyboard.press("Escape");
-    assert.equal(await page.locator(".files-menu").getAttribute("open"), null);
-
+    await page.click("#next");
+    assert.equal(await page.inputValue("#angle"), "plan");
+    await page.click("#prev");
+    const scale = () => page.locator("#scale-line").evaluate(el => el.offsetWidth);
+    await frame(page);
+    const start = await scale();
+    await page.click("#in");
+    await frame(page);
+    assert.ok(await scale() > start);
+    await page.click("#reset");
+    await frame(page);
+    assert.equal(await scale(), start);
     await page.click("[data-view=first]");
     await page.selectOption("#angle", "plan");
-    await panel(page, "Review").click();
-    await page.locator(".display-settings summary").click();
+    await settings(page);
     await page.check("#measure");
     await page.waitForSelector("#measure-lines text");
-    await page.click("#overlay");
-    await page.selectOption("#sheet-level", "roof");
-    await page.waitForSelector(".sheet svg image[href='assets/plan-roof.png']", { state: "attached" });
+    await page.check("#identify");
     await page.keyboard.press("Escape");
-    await page.click("[data-view=villa]");
-
-    await panel(page, "Design").click();
-    await page.click("[data-palette=ajmer]");
-    assert.equal(await page.inputValue("#finish"), "ajmer");
-    assert.equal(await page.locator("[data-palette=ajmer] .palette-colors i").count(), 4);
-    await panel(page, "Daylight").click();
-    await page.click("#daylight-real");
-    await page.waitForFunction(() => document.querySelector("#real-status").hidden || !document.querySelector("#real-retry").hidden);
-    assert.equal(await page.locator("#real-status").isVisible(), false, await page.locator("#real-status").textContent());
-    assert.equal(await page.locator("#angle").isVisible(), false);
-    assert.equal(await page.locator("#real-camera optgroup").count(), 3);
-    assert.equal(await page.inputValue("#real-quality"), "detail");
-    assert.deepEqual(await page.locator("#real-quality option").allTextContents(), ["High", "4K"]);
-    await page.selectOption("#real-quality", "ultra");
-    await page.selectOption("#real-quality", "detail");
-
-    await panel(page, "Review").click();
-    await page.click("#compare-photo");
-    await page.click("#fit-views button:first-child");
-    const wipe = page.locator(".pair.wipe");
-    await wipe.waitFor();
-    assert.ok((await wipe.boundingBox()).height > 100);
-    await page.keyboard.press("Escape");
-
-    for (const key of ["edge","balcony"]) {
-      await page.selectOption("#real-camera", key);
-      await page.click("#compare-photo");
-      await wipe.waitFor();
-      await wipe.locator("img").evaluateAll(images => Promise.all(images.map(img=>img.decode())));
-      const frameBox = await wipe.boundingBox();
-      assert.ok(Math.abs(frameBox.width / frameBox.height - 4/3) < .01);
-      await page.keyboard.press("Escape");
-      assert.equal(await page.inputValue("#real-camera"), key);
+    assert.equal(await page.locator("#settings").isVisible(), false);
+    // The centre of a cutaway can be an opening. Sample across the floor.
+    const bounds = await page.locator("#model").boundingBox();
+    for (const x of [.5,.46,.54,.4,.6,.35,.65]) {
+      await page.mouse.move(bounds.x + bounds.width*x, bounds.y + bounds.height*.5);
+      await frame(page);
+      if (await page.locator("#planning .part-hint").isVisible()) break;
     }
+    assert.ok(await page.locator("#planning .part-hint").isVisible());
+    assert.ok(!requests.some(url => url.includes("/src/advanced/")));
 
-    await page.selectOption("#real-camera", "entry");
-    await panel(page, "Design").click();
-    await page.selectOption("#variant", "side");
-    await frame(page);
-    const canvas = page.locator("#real-canvas"), box = await canvas.boundingBox();
-    const center = { x: box.width * .69, y: box.height * .45 };
-    const hit = await canvas.evaluate(async (el, center) => {
-      const bound = el.getBoundingClientRect();
-      const hint = el.parentElement.querySelector(".part-hint");
-      for (let radius = 0; radius <= .23; radius += .025) {
-        for (const dx of [0, -radius, radius]) for (const dy of [0, -radius, radius]) {
-          const x = center.x + dx * bound.width, y = center.y + dy * bound.height;
-          el.dispatchEvent(new PointerEvent("pointermove", { clientX: bound.left + x, clientY: bound.top + y }));
-          await new Promise(requestAnimationFrame);
-          if (!hint.hidden && /granite separating pier/.test(hint.textContent)) return { x, y };
-        }
-      }
-    }, center);
-    assert.ok(hit, "entrance granite separating pier is pickable");
-    await canvas.click({ position: hit });
-    await page.click("#picked-part");
-    assert.match(await page.innerText("#evidence"), /granite separating pier/);
-    await page.click("#edit-picked");
-    await page.click('[aria-label="Warm pearl granite"]');
-    assert.equal(await page.innerText("#real-hex"), "#B9A58E");
-
-    await panel(page, "Review").click();
-    await page.click("#compare-layout");
-    const download = page.waitForEvent("download");
-    await page.click("#export-pair");
-    assert.equal(await (await download).failure(), null);
-    await page.keyboard.press("Escape");
-    await page.locator(".configuration summary").click();
-    await page.fill("#config-name", "Hall study");
-    await page.click("#config-save");
-    await page.click("#planning-mode");
+    await page.click("#view-mode");
+    await page.waitForSelector("#real-status", { state: "hidden" });
+    assert.ok(await page.locator("#real-camera").isVisible());
+    assert.equal(await page.inputValue("#real-camera"), "axon");
+    assert.ok(await page.locator("#real-labels .room").count());
+    assert.equal(await page.locator("#compare-photo").isVisible(), false);
+    await page.selectOption("#real-camera","plan");
     await page.click("[data-view=roof]");
-    await page.click("#config-load");
-    assert.equal(await page.locator("[data-view=villa]").getAttribute("aria-pressed"), "true");
-    assert.equal(await page.inputValue("#finish"), "ajmer");
-    await page.evaluate(() => {
-      const key = "rajsee.configurations.v1";
-      const saved = JSON.parse(localStorage.getItem(key));
-      saved["Old Balanced"] = { ...saved["Hall study"], fields: { ...saved["Hall study"].fields, "real-quality": "balanced" } };
-      saved["Old 4K"] = { ...saved["Hall study"], fields: { ...saved["Hall study"].fields, "real-quality": "ultra" } };
-      localStorage.setItem(key, JSON.stringify(saved));
-    });
-    await page.reload();
-    await panel(page, "Review").click();
-    await page.locator(".configuration summary").click();
-    await page.selectOption("#config-list", "Old 4K");
-    await page.click("#config-load");
-    assert.equal(await page.inputValue("#real-quality"), "ultra");
-    await page.selectOption("#config-list", "Old Balanced");
-    await page.click("#config-load");
+    assert.equal(await page.inputValue("#real-camera"), "plan");
+    await page.click("[data-view=villa]");
+    assert.equal(await page.inputValue("#real-camera"), "front");
+    assert.deepEqual(await page.locator("#real-camera optgroup").evaluateAll(opts => opts.map(o=>o.label)),
+      ["Exterior", "Ground floor", "First floor"]);
+    assert.ok(await page.evaluate(() => {
+      const keys = Array.from(document.getElementById("real-camera").options, option => option.value);
+      return new Set(keys).size === keys.length && Object.keys(RajSee.adv.scene.cameras).every(key => keys.includes(key));
+    }));
+    assert.ok(!requests.some(url => url.includes("/Photos%20Ansal")));
+    await page.click("#next");
+    assert.equal(await page.inputValue("#real-camera"), "street");
+    await page.click("#compare-photo");
+    assert.ok(await page.locator(".pair:not(.wipe)").isVisible());
+    assert.equal(await page.locator("#reference-view option").count(), 24);
+    await page.check("#show-wipe");
+    const wipe = page.locator(".pair.wipe");
+    for (const key of ["kitchen","edge","balcony"]) {
+      await page.selectOption("#reference-view",key);
+      assert.equal(await page.inputValue("#real-camera"),key);
+      await wipe.locator("img").evaluateAll(images => Promise.all(images.map(img=>img.decode())));
+      const rect = await wipe.boundingBox();
+      assert.ok(rect.height > 100 && Math.abs(rect.width / rect.height - 4/3) < .01);
+    }
+    await page.keyboard.press("Escape");
+    await page.click("[data-view=ground]");
+    assert.equal(await page.inputValue("#real-camera"), "plan");
+    await page.click("[data-view=villa]");
+    assert.equal(await page.inputValue("#real-camera"), "balcony");
+    await page.setViewportSize({ width: 900, height: 640 });
+    await page.selectOption("#real-light","16.5");
+    await settings(page);
     assert.equal(await page.inputValue("#real-quality"), "detail");
+    assert.deepEqual(await page.locator("#real-quality option").allTextContents(), ["High","4K"]);
+    await page.selectOption("#season","172");
+    await page.selectOption("#real-garden","grass");
+    await page.selectOption("#real-quality","ultra");
+    const download = page.waitForEvent("download");
+    await page.click("#save");
+    assert.equal(await (await download).failure(),null);
+    assert.ok(await page.locator("#real-canvas").evaluate(el => el.width > el.clientWidth));
+    await page.click("#planning-mode");
+    await page.close();
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     watch(mobile);
     await mobile.goto(villa);
     await mobile.waitForSelector("#model");
-    assert.equal(await mobile.inputValue("#real-quality"), "detail");
     assert.ok((await mobile.locator("#model").boundingBox()).height > 400);
     await mobile.locator("[data-view=ground]").tap();
-    await mobile.selectOption("#angle", "plan");
-    await panel(mobile, "Design").tap();
-    const drawer = await mobile.locator("#model-inspector").boundingBox();
-    const viewport = await mobile.locator("#model").boundingBox();
-    assert.ok(viewport.height > 180 && viewport.y + viewport.height <= drawer.y);
-    await mobile.locator("#close-inspector").tap();
-    assert.ok(await mobile.evaluate(() => document.body.scrollWidth <= innerWidth));
-    await mobile.setViewportSize({ width: 320, height: 568 });
-    await panel(mobile, "Design").tap();
-    await frame(mobile);
-    assert.ok((await mobile.locator("#model").boundingBox()).height > 140);
-    assert.ok(await mobile.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
-    await mobile.locator("#close-inspector").tap();
-    assert.ok(await mobile.locator("#angle").isVisible());
+    await mobile.locator("#view-mode").tap();
+    await mobile.waitForSelector("#real-status", { state: "hidden" });
+    assert.equal(await mobile.inputValue("#real-camera"), "plan");
+    assert.equal(await mobile.innerText("#camera-name"), "Overhead");
+    for (const [width,height] of [[390,844],[320,568],[568,320]]) {
+      await mobile.setViewportSize({ width,height });
+      await frame(mobile);
+      assert.ok(await mobile.evaluate(() => [".dock", "#floor-views", "header", "#light"].every(selector => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+      })));
+      await settings(mobile);
+      await mobile.locator('[aria-label="Close settings"]').tap();
+    }
     assert.deepEqual(errors, []);
-    console.log("Offline viewer, keyboard theme, dimensions, camera groups, photo fit, picking, swatches, saved configurations, export and phone layout passed.");
+    console.log("Offline viewer, navigation, theme, dimensions, picking, cutaways, camera groups, photo fit, daylight, quality, PNG and mobile passed.");
   } finally {
     await browser.close();
   }

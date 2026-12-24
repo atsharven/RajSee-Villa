@@ -1,8 +1,8 @@
-// One draw call per view. Finishes update a shader palette without rebuilding the mesh.
+// Planning draws the current section in a single call.
 RajSee.createRenderer = canvas => {
   const { shapes, rotate, center } = RajSee.solids;
   const { palette, rgb } = RajSee.finishes;
-  const materials = Object.keys(palette());
+  const colors = palette(), materials = Object.keys(colors);
   const materialIds = new Map(materials.map((key, i) => [key, i]));
   const stride = 5, cutFace = materials.length;
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true });
@@ -51,10 +51,9 @@ RajSee.createRenderer = canvas => {
   }
 
   let mesh, framing;
-  function setPalette(colors) {
-    const values = materials.flatMap(id => rgb(colors[id]));
-    gl.uniform3fv(uniforms["palette[0]"], [...values, ...rgb("#887f6e")]);
-  }
+  const values = materials.flatMap(id => rgb(colors[id]));
+  gl.uniform3fv(uniforms["palette[0]"], [...values, ...rgb("#887f6e")]);
+
   function setParts(parts) {
     const shapeOf = part => shapes[part.shape || "box"];
     const count = parts.reduce((sum, part) => sum + shapeOf(part).indices.length, 0);
@@ -68,7 +67,12 @@ RajSee.createRenderer = canvas => {
       const vertices = new Float32Array(positions.length / 3 * stride);
       for (let i = 0, v = 0; i < positions.length; i += 3, v += stride) {
         const [x, y, z] = rotate(sx * positions[i], sy * positions[i+1], sz * positions[i+2], yaw, tilt);
-        const [nx, ny, nz] = rotate(normals[i], normals[i+1], normals[i+2], yaw, tilt);
+        let [nx, ny, nz] = rotate(normals[i], normals[i+1], normals[i+2], yaw, tilt);
+        if (part.shape === "slope" && ny > 0) {
+          const fall = RajSee.solids.drop * sy/sz;
+          ny = 1/Math.hypot(1,fall);
+          nz = ny*fall;
+        }
         const light = Math.max(0, -0.53*nx + 0.8*ny - 0.28*nz);
         const material = part.cutFace && ny > 0.99 ? cutFace : materialIds.get(RajSee.solids.faceMaterial(part, Math.floor(i / 12)));
         vertices.set([x + mid[0], y + mid[1], z + mid[2], material, 0.72 + 0.32*light], v);
@@ -104,7 +108,7 @@ RajSee.createRenderer = canvas => {
     framing = { angle, span, target };
     return framing;
   }
-  function draw(yaw, pitch, zoom, fitAngle) {
+  function draw(yaw, pitch, zoom, fitAngle, panX = 0, panY = 0) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -116,7 +120,7 @@ RajSee.createRenderer = canvas => {
     const [right, up, eye] = axes(yaw, pitch);
     const { span, target } = frameFor(fitAngle);
     const scale = Math.min((width-32)/span[0], (height-34)/span[1]) * 0.91 * zoom;
-    const cx = dot(target,right), cy = dot(target,up);
+    const cx = dot(target,right) - panX / scale, cy = dot(target,up) + panY / scale;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3fv(uniforms.rightAxis,right); gl.uniform3fv(uniforms.upAxis,up); gl.uniform3fv(uniforms.eyeAxis,eye);
@@ -125,11 +129,11 @@ RajSee.createRenderer = canvas => {
     return {
       scale,
       ray(x,y) {
-        const u = (x-width/2)/scale, v = (height/2-y)/scale;
+        const u = (x-width/2-panX)/scale, v = (height/2-y+panY)/scale;
         return [target.map((t,i) => t + right[i]*u + up[i]*v + eye[i]*80), eye.map(k => -k)];
       },
       project(p) { return [width/2 + (dot(p,right)-cx)*scale, height/2 - (dot(p,up)-cy)*scale]; }
     };
   }
-  return { setParts, setPalette, draw };
+  return { setParts, draw };
 };

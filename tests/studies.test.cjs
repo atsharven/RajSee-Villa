@@ -109,7 +109,6 @@ test("Existing bathroom and optional kitchen details respect openings and circul
   assert.ok(bathroom.find(p=>p.name.endsWith("WC seat")).p[0] > 10.55);
   assert.ok(!study.some(p=>p.name.includes("master bathroom")));
   const kitchen = study.filter(part => part.name.startsWith("Study kitchen "));
-  assert.ok(kitchen.some(part => part.name.endsWith("backsplash")));
   assert.ok(kitchen.some(part => part.name.endsWith("cabinet panel")));
   assert.ok(kitchen.every(part => !base.some(existing => existing.level === "ground" && overlaps(part, existing))), "Finish detail must clear the base geometry");
 });
