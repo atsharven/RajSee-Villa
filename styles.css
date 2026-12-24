@@ -179,6 +179,13 @@ footer { font-size: 13px; color: var(--muted) }
   #camera-name { font-size: 12px; padding: 0 15px 0 2px }
   .dock .picker svg:last-child { width: 12px; right: 1px }
 }
+@media (max-width: 300px) {
+  h1 { font-size: 16px; gap: 4px; white-space: nowrap }
+  h1 svg { width: 22px }
+  #theme-toggle { width: 42px; margin-right: 0 }
+  .actions > button:not(#theme-toggle) { min-width: 36px }
+  #compare-photo { width: 46px; font-size: 0; padding: 0; gap: 0 }
+}
 @media (max-height: 520px) and (orientation: landscape) {
   :root { --header: 50px; --bottom: 6px }
   header { display: flex; justify-content: space-between }

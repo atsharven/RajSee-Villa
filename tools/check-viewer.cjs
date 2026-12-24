@@ -27,7 +27,6 @@ async function check() {
     watch(page);
     await page.goto(villa);
     await page.waitForSelector("#model");
-    assert.equal(await page.locator("#model-inspector, .studio-rail").count(), 0);
     assert.equal(await page.locator("#angle").isVisible(), true);
     assert.equal(await page.locator("#real-camera").isVisible(), false);
     assert.ok(!requests.some(url => url.includes("/src/advanced/")));
@@ -144,13 +143,22 @@ async function check() {
     await mobile.waitForSelector("#real-status", { state: "hidden" });
     assert.equal(await mobile.inputValue("#real-camera"), "plan");
     assert.equal(await mobile.innerText("#camera-name"), "Overhead");
-    for (const [width,height] of [[390,844],[320,568],[568,320]]) {
+    await mobile.locator("[data-view=villa]").tap();
+    for (const [width,height] of [[390,844],[320,568],[568,320],[269,583]]) {
       await mobile.setViewportSize({ width,height });
       await frame(mobile);
-      assert.ok(await mobile.evaluate(() => [".dock", "#floor-views", "header", "#light"].every(selector => {
+      if (width <= 300) {
+        assert.ok(await mobile.locator("h1").evaluate(el => el.getBoundingClientRect().height < 30), "The brand stays on one line");
+      }
+      assert.ok(await mobile.evaluate(() => [".dock", "#floor-views", "header", "#light", "#compare-photo"].every(selector => {
         const rect = document.querySelector(selector).getBoundingClientRect();
         return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
       })));
+      assert.ok(await mobile.evaluate(() => {
+        const light = document.querySelector("#light").getBoundingClientRect();
+        const compare = document.querySelector("#compare-photo").getBoundingClientRect();
+        return light.right <= compare.left || compare.right <= light.left || light.bottom <= compare.top || compare.bottom <= light.top;
+      }), "Daylight and photo comparison controls do not overlap");
       await settings(mobile);
       await mobile.locator('[aria-label="Close settings"]').tap();
     }

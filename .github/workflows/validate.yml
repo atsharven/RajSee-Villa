@@ -20,5 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: node --test
+      - run: node tools/export-model.cjs
+      - run: git diff --exit-code -- assets/rajsee-villa.glb docs/geometry-index.json docs/window-renovation-study.svg src/model/dimensions.js
       - if: github.event_name != 'pull_request'
         run: node tools/bake-light.cjs --check
