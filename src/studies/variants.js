@@ -48,7 +48,7 @@ RajSee.studies = (() => {
     const face = -5.1;
     const boundary = (name, material, p, s) => box("boundary", name, material, p, s);
     const pierWidth = 0.25;
-    const uprights = [3.15, 6.1, 9.05, 12.25 - pierWidth];
+    const uprights = [3.15, 6.1, 9.05, RajSee.dimensions.neighbourWall.x - pierWidth];
     for (const x of [-2.25, 1, ...uprights]) {
       boundary("Illustrative front boundary pillar", "stone", [x, ground, face], [pierWidth, railTop - ground, 0.15937]);
     }
@@ -188,12 +188,10 @@ RajSee.studies = (() => {
   }
 
   function kitchenDetails(box) {
-    const counterHeight = RajSee.dimensions.kitchen.worktopHeight;
     for (const run of [
-      { wall: 8.45, face: 8.95, start: 12.8, end: 15.27, panels: 5 },
-      { wall: 11.655, face: 11.116, start: 10.55, end: 15.27, panels: 9 },
+      { face: 8.95, start: 12.8, end: 15.27, panels: 5 },
+      { face: 11.116, start: 10.55, end: 15.27, panels: 9 },
     ]) {
-      box("ground", "Study kitchen backsplash", "cream", [run.wall, counterHeight, run.start], [0.02, 0.44, run.end - run.start]);
       const moduleWidth = (run.end - run.start) / run.panels;
       for (let index = 0; index < run.panels; index++) {
         const z = run.start + index * moduleWidth;

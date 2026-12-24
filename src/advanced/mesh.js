@@ -6,13 +6,20 @@ RajSee.adv.mesh = (() => {
   const transform = (part, origin, unit) => rotated(unit.map((x, i) => x * part.s[i]), part).map((x, i) => x + origin[i]);
 
   function facesFor(part, index) {
-    if (part.noBake || part.shape || RajSee.finishes.isGlass(part.material)) return [];
+    if (part.noBake || part.shape === "cylinder" || RajSee.finishes.isGlass(part.material)) return [];
     const origin = center(part);
     return Array.from({ length: 6 }, (_, face) => {
       const axis = face >> 1, d = face % 2 ? -1 : 1, u = (axis + 1) % 3, v = (axis + 2) % 3;
       const local = [0, 0, 0], normal = [0, 0, 0], tangent = [0, 0, 0], bitangent = [0, 0, 0];
       local[axis] = d / 2; local[u] = local[v] = -0.5;
       normal[axis] = d; tangent[u] = part.s[u]; bitangent[v] = part.s[v];
+      if (part.shape === "slope" && face === 2) {
+        tangent[1] = -RajSee.solids.drop * part.s[1];
+        normal[2] = -tangent[1]/part.s[2];
+        const length = Math.hypot(1, normal[2]);
+        normal[1] /= length;
+        normal[2] /= length;
+      }
       return {
         part: index, u, v, size: [part.s[u], part.s[v]], normal: rotated(normal, part),
         origin: transform(part, origin, local), tangent: rotated(tangent, part), bitangent: rotated(bitangent, part),
@@ -77,7 +84,7 @@ RajSee.adv.mesh = (() => {
           (face.x + (unit[face.u] + .5) * face.w) / atlas.width,
           (face.y + (unit[face.v] + .5) * face.h) / atlas.height,
         ] : [fallbackU, .5 / atlas.height];
-        vertices.push(...transform(part, mid, unit), ...rotated(shape.normals.slice(i,i+3), part), Math.max(0, materials.indexOf(paint)), ...uv);
+        vertices.push(...transform(part, mid, unit), ...(face?.normal ?? rotated(shape.normals.slice(i,i+3), part)), Math.max(0, materials.indexOf(paint)), ...uv);
       }
       if (part.shape === "cylinder") {
         const base = vertices.length / stride;

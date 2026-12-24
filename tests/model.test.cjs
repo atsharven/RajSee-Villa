@@ -177,13 +177,28 @@ test("The photographed lobby openings, rear recess and service return stay in pl
   const neighbour = parts.filter(p => p.name === "Neighbour boundary wall");
   const villa = parts.filter(p => !["boundary", "site"].includes(p.level));
   const rightFace = Math.max(...villa.map(p => end(p, 0)));
-  assert.ok(neighbour.every(p => end(p, 1) < levels.roof && p.p[0] - rightFace >= 0.4));
+  assert.ok(neighbour.every(p => end(p, 1) < levels.roof && near(p.p[0],rightFace)));
   const top = name => Math.max(...parts.filter(p => p.name === name).map(p => end(p, 1)));
   assert.ok(top("Roof parapet") < top("Front stone surround top"));
   assert.ok(top("Front stone surround top") < top("Projecting right front wall"));
   assert.ok(near(top("Front stone surround top"), top("Front stone roof return")));
   for (let i = 1; i < neighbour.length; i++) {
     assert.ok(near(end(neighbour[i - 1], 2), neighbour[i].p[2]), "neighbour wall segments must share an edge");
+  }
+});
+
+test("The rear neighbour wall falls to the street and a ray above it reaches open sky", () => {
+  require("../src/viewer/inspect.js");
+  const wall = parts.find(p=>p.shape==="slope");
+  const { flankTop, rearTop } = RajSee.dimensions.neighbourWall;
+  for (const name of ["Front compound wall","Rear compound wall","First floor neighbour wall","Projecting right front wall"])
+    assert.ok(near(end(parts.find(p=>p.name===name),0),wall.p[0]),name);
+  const pick = RajSee.makePicker([{part:wall}]);
+  for (const fraction of [.05,.5,.95]) {
+    const z = wall.p[2]+fraction*wall.s[2], y = flankTop+(rearTop-flankTop)*fraction;
+    assert.ok(near(pick([wall.p[0]+.05,10,z],[0,-1,0]).point[1],y));
+    assert.ok(!pick([10,y+.01,z],[1,0,0]));
+    assert.ok(pick([10,y-.01,z],[1,0,0]));
   }
 });
 

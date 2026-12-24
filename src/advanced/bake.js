@@ -5,14 +5,14 @@ RajSee.adv.bake = (() => {
   function occluders(parts) {
     const list = [];
     parts.forEach((p, index) => {
-      if (RajSee.finishes.isGlass(p.material) || p.shape || p.noBake || p.s.some(v => v < 0.012)) return;
+      if (RajSee.finishes.isGlass(p.material) || p.shape === "cylinder" || p.noBake || p.s.some(v => v < 0.012)) return;
       const c = RajSee.solids.center(p), yaw = p.yaw || 0, tilt = p.tilt || 0, hs = p.s.map(v => v / 2);
       let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
       for (let k = 0; k < 8; k++) {
         const r = RajSee.solids.rotate((k & 1 ? hs[0] : -hs[0]), (k & 2 ? hs[1] : -hs[1]), (k & 4 ? hs[2] : -hs[2]), yaw, tilt);
         for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], c[i] + r[i]); hi[i] = Math.max(hi[i], c[i] + r[i]); }
       }
-      list.push({ index, c, hs, yaw, tilt, lo, hi, axis: !yaw && !tilt, cy: Math.cos(yaw), sy: Math.sin(yaw), ct: Math.cos(tilt), st: Math.sin(tilt) });
+      list.push({ index, c, hs, slope: p.shape === "slope" ? RajSee.solids.drop * hs[1]/hs[2] : 0, yaw, tilt, lo, hi, axis: !yaw && !tilt, cy: Math.cos(yaw), sy: Math.sin(yaw), ct: Math.cos(tilt), st: Math.sin(tilt) });
     });
     return list;
   }
@@ -71,6 +71,14 @@ RajSee.adv.bake = (() => {
       let a = (-b.hs[i] - O[i]) / D[i], c = (b.hs[i] - O[i]) / D[i];
       if (a > c) [a, c] = [c, a];
       t0 = Math.max(t0, a); t1 = Math.min(t1, c);
+      if (t0 > t1) return Infinity;
+    }
+    if (b.slope) {
+      const distance = b.hs[1] - oy - b.slope * (oz + b.hs[2]);
+      const speed = dy + b.slope * dz;
+      if (speed > 0) t1 = Math.min(t1, distance/speed);
+      else if (speed < 0) t0 = Math.max(t0, distance/speed);
+      else if (distance < 0) return Infinity;
       if (t0 > t1) return Infinity;
     }
     return t0 > 1e-4 ? t0 : (t1 > 1e-4 ? t1 : Infinity);

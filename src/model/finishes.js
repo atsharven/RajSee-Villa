@@ -4,6 +4,7 @@ RajSee.finishes = (() => {
     "wall": "#a6b5ba",
     "interior": "#e4dbca",
     "ceramic": "#f5f3eb",
+    "kitchen-tile": "#d5c09b",
     "bath-tile": "#ded2bd",
     "bath-band": "#886152",
     "floor": "#e8dfcc",
@@ -19,7 +20,7 @@ RajSee.finishes = (() => {
     "terrace": "#d5ccba",
     "roof": "#e1d8c5",
     "paving": "#c0b7a5",
-    "earth": "#a5997c",
+    "earth": "#89745f",
     "stair": "#aa9d87",
     "boundary": "#b7b3a5",
     "brick": "#ac785f",
@@ -65,6 +66,7 @@ RajSee.finishes = (() => {
         earth: "#85745f",
         paving: "#aea99d",
         interior: "#e9ddc4",
+        "bedroom-1": "#ead7d2", "bedroom-2": "#bad8d1",
         "master-floor": "#956c4e",
         counter: "#363331",
         terrace: "#a39e93",
@@ -108,7 +110,9 @@ RajSee.finishes = (() => {
   };
 
   function palette(choice = "base") {
-    return { ...base, ...choices[choice].colors };
+    const colors = choices[choice].colors;
+    const interior = colors?.interior ?? base.interior;
+    return { ...base, "bedroom-1": interior, "bedroom-2": interior, ...colors };
   }
 
   function rgb(hex) {

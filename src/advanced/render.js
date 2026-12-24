@@ -8,7 +8,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
   if (atlas.checksum !== assets.layout || atlas.width !== assets.width || atlas.height !== assets.height || atlas.faces.length !== assets.interior.length) throw Error("Villa lightmap needs rebuilding");
   let model, pick, solidCount, glassOrder, glassOffset, currentView, currentBoundary, currentLawn;
   let plants, plantVAO, barkCount, cardCount, turfCount, glassPlane;
-  let currentVariant, currentFurnished;
+  const palette = surfaces.pack(RajSee.finishes.palette(), {});
   let hdr = Boolean(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
   const resources = [];
   function own(value, release) {
@@ -97,21 +97,16 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     const height = pane.part.p[2];
     return { axis: 2, height, clip: [0,0,-1,height-.02] };
   }
-  function setSection(view, boundary, lawn, variant = "original", furnished = false) {
+  function setSection(view, boundary, lawn) {
     lawn = view === "villa" && lawn;
-    if (view === currentView && boundary === currentBoundary && lawn === currentLawn
-      && variant === currentVariant && furnished === currentFurnished) return;
+    if (view === currentView && boundary === currentBoundary && lawn === currentLawn) return;
     currentLawn = lawn;
     currentView = view;
     currentBoundary = boundary;
-    currentVariant = variant;
-    currentFurnished = furnished;
-    const study = RajSee.studies?.parts?.(parts, variant) ?? parts;
-    const active = furnished ? [...study, ...(RajSee.studies?.furniture?.() ?? []).map(part => ({ ...part, studyFurniture: true }))] : study;
-    model = mesh.build(active, keys, atlas, assets, view, boundary, lawn);
+    model = mesh.build(parts, keys, atlas, assets, view, boundary, lawn);
     glassPlane = frontGlass(model.panes);
     if (view === "villa") preparePlants();
-    pick = RajSee.makePicker(model.displayed);
+    pick = null;
     const opaque = model.opaque;
     solidCount = opaque.length;
     glassOrder = new Uint32Array(model.panes.reduce((count, pane) => count + pane.indices.length, 0));
@@ -126,7 +121,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     shadowSlot = lightTime = -2;
   }
 
-  let image, mirror, transmission, levels = [], lighting, palette, paletteRevision, shadowSlot = -1;
+  let image, mirror, transmission, levels = [], lighting, shadowSlot = -1;
   let lightTime = -2, lightIndex = 0, lightBlend = 0, paneEye;
 
   function releaseTargets() {
@@ -345,7 +340,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
 
   function draw(settings) {
     if (!canvas.clientWidth || !canvas.clientHeight || gl.isContextLost()) return;
-    setSection(settings.view ?? "villa", settings.boundary ?? true, settings.lawn ?? false, settings.variant, settings.furnished);
+    setSection(settings.view ?? "villa", settings.boundary ?? true, settings.lawn ?? false);
     const { eye, target, fov, inside } = settings.camera;
     const quality = settings.quality ?? "detail";
     const daylight = settings.slot >= 0;
@@ -362,10 +357,6 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     updateLight(settings.slot, settings.dayOfYear ?? 314);
     const exposure = lighting.studio ? 1 : settings.camera.exposure ?? (inside ? 2.14 : .94);
     outputExposure = hdr ? 0 : exposure;
-    if (settings.appearance !== paletteRevision) {
-      paletteRevision = settings.appearance;
-      palette = surfaces.pack(paletteRevision.colors, paletteRevision.overrides);
-    }
 
     const { w, h } = image;
     const aspect = canvas.clientWidth / canvas.clientHeight;
@@ -402,6 +393,7 @@ RajSee.adv.createRenderer = (canvas, assets) => {
     return {
       pick(x,y) {
         const u = (2*x/width-1)*aspect*tan, v = (1-2*y/height)*tan;
+        pick ??= RajSee.makePicker(model.displayed);
         return pick(eye,forward.map((n,i) => n + camera.right[i]*u + up[i]*v));
       },
       project(point) {

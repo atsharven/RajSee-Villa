@@ -43,6 +43,17 @@ RajSee.addGround = ground => {
   // Partitions and openings around the courtyard.
   ground.wall("Ground bedroom 1 partition", "interior", "z", 4.75, [10.375, 14.875], fullHeight, 0.11, [[10.95, 11.875, 0, 2.15]]);
   ground.wall("Ground toilet 1 partition", "interior", "x", 14.875, [2.025, 4.75], fullHeight, 0.11, [[3, 3.875, 0, 2.15]]);
+  ground.copies("Bedroom 1 bathroom jamb", "frame", [[3, 0, 14.803], [3.833, 0, 14.803]], [0.042, 2.15, 0.144]);
+  ground.box("Bedroom 1 bathroom lintel", "frame", [3.042, 2.108, 14.803], [0.791, 0.042, 0.144]);
+  // WA0074, WA0075 and the November doorway view locate these fittings.
+  const round = {shape:"cylinder", indoor:true};
+  ground.box("Bedroom 1 bathroom cistern", "ceramic", [3.12,.35,16.605], [.4,.39,.18]);
+  ground.box("Bedroom 1 bathroom pedestal", "ceramic", [3.17,0,16.25], [.3,.34,.37], round);
+  ground.box("Bedroom 1 bathroom WC seat", "ceramic", [3.125,.34,16.085], [.39,.09,.52], round);
+  ground.box("Bedroom 1 bathroom heater", "ceramic", [2.75,2.25,16.445], [.34,.57,.34], round);
+  ground.box("Bedroom 1 bathroom counter", "counter", [4.135,.76,15.055], [.54,.05,1.73]);
+  ground.box("Bedroom 1 bathroom basin", "ceramic", [4.18,.81,15.44], [.39,.045,.52], round);
+  ground.box("Bedroom 1 bathroom tap", "steel", [4.59,.81,15.69], [.038,.145,.038], round);
   ground.wall("Ground guest WC front wall", "interior", "x", 5.5, [8.375, 11.75], fullHeight, 0.11);
   ground.wall("Courtyard back wall", "wall", "z", 4.75, [5.5, 10.375], fullHeight, 0.16, [[6, 6.925, 0, courtSideDoor.head], [7.675, 9.875, court.largeSill, court.largeHead]]);
   casement(ground, "Ground courtyard large window", "z", 4.75, 7.675, 9.875, court.largeSill, court.largeHead, [0,0.25,0.75,1], [court.largeSill,0.84,court.largeHead - 0.4,court.largeHead], [[0,1],[2,1]]);
@@ -115,6 +126,17 @@ RajSee.addGround = ground => {
   ground.box("Kitchen ceiling beam", "interior", [8.45, ceilingY - 0.28, 12.8], [3.225, 0.28, 0.25], { overhead: true });
   const counterBase = kitchen.worktopHeight - kitchen.topThickness, rimTop = kitchen.worktopHeight + 0.015;
   const rearCounterFace = 15.30;
+  // The backsplash and dark rails continue to the corner behind the sink.
+  const tileTop = 1.45, tileDepth = 0.012, trimHeight = 0.055;
+  for (const [x, z] of [[8.45, 12.66], [11.663, 10.55]]) {
+    ground.box("Kitchen worktop backsplash", "kitchen-tile", [x, kitchen.worktopHeight + trimHeight, z],
+      [tileDepth, tileTop - kitchen.worktopHeight - 2 * trimHeight, rearCounterFace - z]);
+    for (const y of [kitchen.worktopHeight, tileTop - trimHeight]) {
+      ground.box("Kitchen backsplash dark border", "counter", [x, y, z],
+        [tileDepth, trimHeight, rearCounterFace - z]);
+    }
+  }
+  ground.box("Kitchen heater", "ceramic", [11.355,2.06,14.45], [.32,.46,.32], round);
   ground.box("Kitchen base cabinets", "cabinet", [8.46, 0, 12.8], [0.49, counterBase, rearCounterFace - 12.8]);
   ground.box("Kitchen worktop", "counter", [8.435, counterBase, 12.8], [8.975 - 8.435, kitchen.topThickness, rearCounterFace - 12.8]);
   for (const [left, right] of [[8.975, 9.52], [10.47, 11.105]]) {
@@ -162,6 +184,9 @@ RajSee.addGround = ground => {
   ground.wall("Rear solid exterior wall", "wall", "x", 19, [2.025, 8.375], fullHeight, 0.16, [[7.12, 8.375, 0, 2.66]]);
   ground.wall("Rear entry recess wall", "wall", "x", 18.56, [7.12, 8.375], fullHeight, 0.15, [[7.3, 7.3 + rearEntry.leafWidth, 0, rearEntry.openingHeight]]);
   ground.wall("Rear entry recess cheek", "wall", "z", 7.12, [18.56, 19], [0, 2.66], 0.13);
+  // WA0069 shows a raised recess to the left of the rear door.
+  ground.box("Bedroom 2 rear recess plinth","trim",[4.825,0,18.485],[2.23,.095,.435]);
+  ground.box("Bedroom 2 rear recess head","interior",[4.825,2.66,18.485],[2.23,ceilingY-2.66,.435],{overhead:true});
   ground.box("Rear entry recess hood", "wall", [7.185, 2.48, 18.635], [1.19, 0.18, 19.12 - 18.635]);
   ground.box("Rear screened bedroom entrance door", "door", [7.3, 0, 18.535], [rearEntry.leafWidth, rearEntry.leafHeight, 0.05]);
   ground.box("Rear screened bedroom entrance transom", "glass", [7.3, rearEntry.leafHeight, 18.538], [rearEntry.leafWidth, rearEntry.openingHeight - rearEntry.leafHeight, 0.044]);

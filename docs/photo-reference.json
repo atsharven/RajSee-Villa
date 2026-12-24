@@ -548,7 +548,7 @@
       "definition": "Estimated run over the modelled rear boundary, in X. Extend past the spiral to the property-side end; a continuation on neighbouring land is possible. Post count and endpoints remain provisional.",
       "values": {
         "start": 0.5,
-        "end": 11.98,
+        "end": 11.825,
         "posts": 13
       },
       "referenceViews": [
@@ -590,22 +590,26 @@
     },
     "neighbourWall": {
       "basis": "model estimate",
-      "definition": "Nearest face of the stepped right boundary in model X and absolute wall-top elevations from villa ground zero, in order from the street towards the rear.",
+      "definition": "Right boundary inner face at the outside face of the villa. Top elevations are relative to ground floor zero. The rear slope falls towards the rear street.",
       "values": {
-        "x": 12.25,
-        "frontTop": 1.8,
-        "sideTop": 2.6,
+        "x": 11.825,
+        "thickness": 0.18,
+        "frontTop": 2.15,
+        "sideTop": 3.08,
+        "frontStepZ": -2.13,
         "flankTop": 6,
-        "rearFlankTop": 5.5,
-        "rearStepTop": 5.1,
+        "slopeStartZ": 16.45,
         "rearTop": 3.5
       },
       "referenceViews": [
-        "IMG20261103114234.jpg",
         "IMG20261108113120.jpg",
+        "Iphone Back far.jpeg",
+        "Iphone Wide Back.jpeg",
+        "Iphone Back left.jpeg",
+        "IMG20261103114234.jpg",
         "IMG20261026170030.jpg"
       ],
-      "evidenceLimit": "Views establish a stepped front boundary and a lower neighbouring roof. Wall setback, depth breaks, hidden flank heights and the adjoining house envelope are inferred. x uses the nominal plot edge."
+      "evidenceLimit": "The owner confirms attachment and a sloped wall. The garden side has a raised end under a short guard. The rear falls continuously behind the spiral stair. Ends, thickness, rail count and heights are estimates. No survey boundary is implied."
     },
     "masterBath": {
       "basis": "model estimate",
@@ -4986,7 +4990,10 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [1280, 960],
+        "pixels": [
+          1280,
+          960
+        ],
         "sha256": "a033b16d2eaddaa81f454684d466f0d1752bcadc68fee0da53de7ad27e2e3c5e",
         "exif": null
       },
@@ -4997,16 +5004,23 @@
         "spiral",
         "rearEntry",
         "boundary",
-        "rearRail"
+        "rearRail",
+        "neighbourWall"
       ],
       "filenameHint": "Iphone in supplied filename; device and capture time unknown",
-      "area": "rear exterior"
+      "area": "rear exterior",
+      "dimensionEvidence": {
+        "neighbourWall": "A straight descending top edge above the spiral meets the rear enclosure. The wire line continues along it."
+      }
     },
     "Iphone Back left.jpeg": {
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [960, 1280],
+        "pixels": [
+          960,
+          1280
+        ],
         "sha256": "522827229fe31ecd136338e0bff116b717e1f6277814de94b858987b29774716",
         "exif": null
       },
@@ -5017,10 +5031,14 @@
         "spiral",
         "serviceTerrace",
         "kitchen",
-        "rearServiceWindow"
+        "rearServiceWindow",
+        "neighbourWall"
       ],
       "filenameHint": "Iphone in supplied filename; device and capture time unknown",
-      "area": "rear exterior"
+      "area": "rear exterior",
+      "dimensionEvidence": {
+        "neighbourWall": "The high side wall runs beside the spiral landing."
+      }
     },
     "Iphone Front left.jpeg": {
       "kind": "site photo",
@@ -5152,7 +5170,10 @@
       "kind": "site photo",
       "file": {
         "format": "JPEG",
-        "pixels": [1280, 960],
+        "pixels": [
+          1280,
+          960
+        ],
         "sha256": "59ff9d109f2236447925847e4f540f6f150b68a53b69da5f144fd4004676b0f9",
         "exif": null
       },
@@ -5163,10 +5184,14 @@
         "rearEntry",
         "spiral",
         "boundary",
-        "rearRail"
+        "rearRail",
+        "neighbourWall"
       ],
       "filenameHint": "Iphone in supplied filename; device and capture time unknown",
-      "area": "rear exterior"
+      "area": "rear exterior",
+      "dimensionEvidence": {
+        "neighbourWall": "A straight descending top edge above the spiral meets the rear enclosure. The wire line continues along it."
+      }
     },
     "Iphone Wide Front Close.jpeg": {
       "kind": "site photo",

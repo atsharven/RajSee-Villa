@@ -87,7 +87,14 @@ RajSee.adv.foliage = (() => {
     tree(-5.1, 23.5, 10.3, 4.8, 1.07, .32);
     tree(10.8, -8.65, 8.5, 3.25, .92, .28);
     tree(23, 28, 8.2, 4.2);
-    tree(15.4, -.38, 5.8, 2.75);
+    tree(15.4, -1.25, 5.8, 2.75);
+    // Rear street tree, bend in the front road and planting behind the adjoining garden.
+    tree(4.35, 22.25, 8.1, 3.0, .86, .18);
+    tree(13.45, -3.08, 4.3, 1.86, .86, .12);
+    tree(18.4, -7.2, 5.1, 3.2, .81, .28);
+    tree(-5.4, -5.65, 5.7, 3.1, .78);
+    tree(3.8, -21, 6.5, 5.8, .52);
+    tree(13.6, -23, 6.2, 5.4, .62);
     // Across the side road, the master bay looks onto tree cover at window height.
     tree(-21, .5, 7.7, 4.9, .62);
     tree(-28, 5.8, 6.4, 4.2, .48);

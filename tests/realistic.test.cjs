@@ -16,14 +16,17 @@ const pixelBytes = atlas.width * atlas.height * 4;
 const flags = bytes.subarray(pixelBytes);
 const paint = { interior: flags, paintRuns: lightmap.paintRuns };
 
-test("The neighbour envelope is lower and separate in both renderers", () => {
+test("The lower neighbour envelope abuts the outside face of the shared wall", () => {
   const model = RajSee.model.parts;
   const right = Math.max(...model.filter(p => !["site", "boundary"].includes(p.level)).map(p => p.p[0] + p.s[0]));
   const parapet = Math.max(...model.filter(p => p.name === "Roof parapet").map(p => p.p[1] + p.s[1]));
   const neighbour = parts.filter(p => p.noBake && p.name.startsWith("Neighbour "));
-  assert.ok(neighbour.length > 3);
+  const flank = model.find(p => p.name === "Neighbour boundary wall");
+  const outer = flank.p[0] + flank.s[0];
+  assert.ok(Math.abs(flank.p[0]-right)<1e-6);
+  assert.ok(Math.abs(neighbour.find(p=>p.name==="Neighbour volume").p[0]-outer)<1e-6);
   for (const p of neighbour) {
-    assert.ok(p.p[0] - right >= .4 && p.p[1] + p.s[1] < parapet, p.name);
+    assert.ok(p.p[0] >= outer - 1e-6 && p.p[1] + p.s[1] < parapet, p.name);
   }
 });
 
@@ -318,13 +321,31 @@ test("A pointer ray selects the nearest visible part and the finish of the hit f
   assert.equal(surfaces.pickMaterial({point:[11.675,2,13],face:1,material:"wall"}),"kitchen-accent");
 });
 
-test("Photo fits retain independent image landmarks at the original aspect", () => {
+test("Photo fits retain reference landmarks at the original aspect", () => {
   // Pixels are relative to the image itself, with viewer letterboxing removed.
   for (const [key,limit,checks] of [
     ["roadMatch",.012,[[4.65,5.74,1.05,597,230],[11.05,2.55,-.08,961,389]]],
     ["master",.012,[[4.65,3.35,1.2,387,482],[4.65,5.74,1.2,386,233]]],
     ["edge",.02,[[4.62,4.335,1.05,380,188],[9.3,2.55,-.08,630,294]]],
     ["balcony",.018,[[7.18,5.22,1.125,350,253],[5.78,3.9,1.125,446,349]]],
+    ["street",0.015,[[1.79,2.59,1.17,284,247],[9.3,2.55,-0.08,411,242]]],
+    ["garden",0.031,[[9.2,5.83,-0.43,398,162],[1.79,2.59,1.17,203,249]]],
+    ["facade",0.05,[[1.79,2.59,1.17,151,213],[9.2,5.83,-0.43,381,109]]],
+    ["side",0.026,[[4.67,5.95,6,389,177],[4.67,4.7,6,389,225]]],
+    ["rearStreet",0.017,[[7.3,2.02,18.61,217,266]]],
+    ["service",0.041,[[8.19,2.02,18.61,322,425],[7.3,2.02,18.61,372,426]]],
+    ["terrace",0.024,[[0.27,4.28,11.54,321,253],[0.55,3.68,11.54,316,297]]],
+    ["bedroom1",0.016,[[3,0,14.82,448,502],[3.875,2.15,14.82,525,292]]],
+    ["kitchen",0.016,[[9.54,2.02,15.32,339,282],[10.46,2.02,15.32,409,286]]],
+    ["neighbour",0.018,[[11.825,2.15,-2.13,302,280],[11.825,2.15,-5.1,476,292]]],
+    ["landing",0.029,[[4.75,5.95,7.75,247,52],[4.75,4.1,9.875,641,464]]],
+    ["bath",0.043,[[11.15,5.55,0.08,392,52],[9.4,4.08,0.08,639,349]]],
+    ["hall",0.018,[[4.93,2.19,5.425,518,245],[5.95,0,5.425,601,452]]],
+    ["lounge",0.02,[[4.83,0.15,7.675,184,690]]],
+    ["bedroom2",0.043,[[7.3,2.4,18.485,363,227],[8.19,0,18.485,417,388],[8.29,0.8,18.15,472,337]]],
+    ["bedroom3",0.04,[[8.26,5.407,12.33,626,257],[8.26,3.312,12.33,630,603]]],
+    ["rear",0.03,[[7.3,2.02,18.61,315,337],[8.19,2.02,18.61,265,342]]],
+    ["wc1",0.04,[[3.32,0.74,16.6,271,456],[4.135,0.81,16.785,371,422]]],
     ["court",.055,[[4.67,2.45,7.675,292,353],[4.67,4.7,6,368,287]]]
   ]) {
     const { eye,target,fov,fit:[w,h] } = { ...scene.cameras[key], ...scene.cameras[key].photoPose };
@@ -346,4 +367,16 @@ test("Indoor round fixtures receive room light and can be recoloured without cha
     for (let i=7; i<result.vertices.length; i+=mesh.stride)
       assert.equal(result.vertices[i]<0,indoor);
   }
+});
+
+test("Bedroom wall colours stop at the partition and edits stay in their room", () => {
+  const palette = RajSee.finishes.palette("photo");
+  const pick = (x,face)=>surfaces.pickMaterial({point:[x,1.5,14],face,material:"interior"});
+  assert.equal(pick(4.695,1),"bedroom-1");
+  assert.equal(pick(4.805,0),"bedroom-2");
+  const edits = {"bedroom-1": {color:"#123456"}};
+  assert.equal(surfaces.resolve("bedroom-1",palette,edits).color,"#123456");
+  assert.equal(surfaces.resolve("bedroom-2",palette,edits).color,palette["bedroom-2"]);
+  const base = RajSee.finishes.palette();
+  assert.deepEqual(surfaces.resolve("bedroom-1",base,{}),surfaces.resolve("interior",base,{}));
 });

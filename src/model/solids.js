@@ -11,7 +11,10 @@ RajSee.solids = (() => {
     }
     for (let i = 1; i < points.length - 1; i++) target.indices.push(start, start + i, start + i + 1);
   }
-  const box = mesh();
+  // Normalised fall of the shared wall from its high end (-Z) to the rear (+Z).
+  const { flankTop, rearTop } = RajSee.dimensions.neighbourWall;
+  const drop = (flankTop - rearTop) / (flankTop + .5);
+  const box = mesh(), slope = mesh();
   const low = -0.5, high = 0.5;
   for (const [axis, direction] of [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]]) {
     const normal = [0,0,0];
@@ -23,7 +26,12 @@ RajSee.solids = (() => {
       point[(axis + 2) % 3] = b;
       return point;
     });
-    face(box, direction > 0 ? points : points.reverse(), normal);
+    if (direction < 0) points.reverse();
+    face(box, points, normal);
+    const top = normal[1] === 1;
+    const length = Math.hypot(1,drop);
+    face(slope, points.map(([x,y,z]) => [x,y === high && z === high ? y-drop : y,z]),
+      top ? [0,1/length,drop/length] : normal);
   }
 
   const cylinder = mesh(), sides = 24;
@@ -58,5 +66,5 @@ RajSee.solids = (() => {
   function faceMaterial(part, face) {
     return face === 5 && part.frontPaint ? part.frontPaint : part.material;
   }
-  return { faceMaterial, shapes: { box, cylinder }, center, rotate, rotation };
+  return { faceMaterial, drop, shapes: { box, cylinder, slope }, center, rotate, rotation };
 })();

@@ -76,22 +76,22 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
 
   // Site, approaches and raised garden.
   site.box("Paved side driveway", "paving", [-2.1, -0.45, -4.9725], [2.25, 0.08, 25.7725]);
-  site.box("Garden boundary path", "paving", [0.9, -0.13, -5.00437], [10.95, 0.06, 0.41437]);
+  site.box("Garden boundary path", "paving", [0.9, -0.13, -5.00437], [rightWallX - .9, 0.06, 0.41437]);
   const sidePath = deckBuilder(site, -0.07, [footprint]);
-  sidePath("Garden right side path", "paving", [[11.35, -4.59, 12, -0.4]], 0.06);
+  sidePath("Garden right side path", "paving", [[11.35, -4.59, rightWallX, -0.4]], 0.06);
   site.box("Garden side retaining curb", "trim", [1.13, -0.39, -4.63], [0.16, 0.36, 3.13]);
   site.box("Front garden apron curb", "trim", [2.31, -0.37, -0.46], [innerX - 2.31, 0.38, 0.13]);
   site.box("Front entrance steps", "trim", [0.25, -0.4, -0.42], [0.31, 0.13, 1.77]);
   site.box("Front entrance steps", "trim", [0.56, -0.4, -0.42], [0.31, 0.26, 1.77]);
   site.box("Front entrance steps", "trim", [0.87, -0.4, -0.42], [0.31, 0.39, 1.77]);
-  site.box("Rear path", "paving", [2.03, -0.25, 19.16], [9.89, 0.18, 1.21]);
+  site.box("Rear path", "paving", [2.03, -0.25, 19.16], [rightWallX - 2.03, 0.18, 1.21]);
   site.box("Side road approach paving", "paving", [-0.02, -0.43, 1.35], [1.16, 0.07, 9.02]);
   site.box("Rear side paving", "paving", [0.05, -0.43, 14.9], [1.96, 0.08, 5.49]);
-  site.box("Site soil", "earth", [-2.25,-0.6,-5.1], [14.5,0.14,26.1]);
+  site.box("Site soil", "earth", [-2.25,-0.6,-5.1], [rightWallX + 2.25,0.14,26.1]);
   const paving = deckBuilder(site, 0, [...groundPlan, footprint]);
   paving("Front paved apron", "paving", [[1.18,-0.4,11.74,1.25]], 0.38);
   const yard = deckBuilder(site, -0.07, groundPlan);
-  yard("Rear service paving", "paving", [[8.38,15.38,11.88,19.16]], 0.18);
+  yard("Rear service paving", "paving", [[8.38,15.38,rightWallX,19.16]], 0.18);
   // The raised bed turns into the apron on a quarter circle.
   const garden = deckBuilder(site, -0.09, [footprint]);
   garden("Garden soil", "earth", [[1.29,-4.58,11.35,-1.53]] ,0.34);
@@ -107,7 +107,7 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
   boundary.wall("Front utility wall", "stone", "x", -5.042625, [1.25, 3.15], [-0.5, walls.utilityHeight - 0.5],
     0.11475, [[1.91, 2.22, 0.58, 0.93]]);
   boundary.box("Recessed utility meter panel", "shaft-dark", [1.91, 0.58, -5.055], [0.31, 0.35, 0.06]);
-  boundary.box("Front compound wall", "boundary", [3.15, -0.5, -5.1], [9.1, walls.frontHeight, 0.11475]);
+  boundary.box("Front compound wall", "boundary", [3.15, -0.5, -5.1], [rightWallX - 3.15, walls.frontHeight, 0.11475]);
   for (const [front, rear] of [[-4.94063,-4.4625], [-4.284,-1.275], [-1.0965,20.75]]) {
     boundary.box("Side compound wall", "boundary", [-2.25,-0.5,front], [0.18,walls.sideHeight,rear-front]);
   }
@@ -125,14 +125,29 @@ RajSee.addExterior = ({ roofHead, facade, site, boundary }, groundPlan) => {
       boundary.box("Front gate upright", "red", [left + offset, bottom, -5.075], [bar, height, 0.05]);
     }
   }
-  const neighbourProfile = [
-    [-5.1, neighbourWall.frontTop], [-1.1173, neighbourWall.sideTop], [-0.15032, neighbourWall.flankTop],
-    [16.44947, neighbourWall.rearFlankTop], [17.96632, neighbourWall.rearStepTop], [19.48316, neighbourWall.rearTop], [21, 0]
-  ];
-  for (let i = 0; i < neighbourProfile.length - 1; i++) {
-    const [front, top] = neighbourProfile[i], [rear] = neighbourProfile[i + 1];
-    boundary.box("Neighbour boundary wall", "boundary", [neighbourWall.x, -0.5, front], [0.18, top + 0.5, rear - front]);
+  // The garden steps up towards the tower. Behind the spiral the top falls in one plane.
+  const { thickness, frontTop: gardenTop, sideTop, frontStepZ, flankTop, slopeStartZ } = neighbourWall;
+  const flank = (start, end, top, options) => boundary.box("Neighbour boundary wall", "boundary",
+    [rightWallX, -0.5, start], [thickness, top + 0.5, end - start], options);
+  flank(-5.1, frontStepZ, gardenTop);
+  flank(frontStepZ, frontWallZ, sideTop);
+  flank(frontWallZ, slopeStartZ, flankTop);
+  flank(slopeStartZ, 21, flankTop, { shape: "slope" });
+  // The two wire runs follow the same fall as the rear masonry.
+  const run = 21 - slopeStartZ, fall = flankTop - neighbourWall.rearTop;
+  const wireX = rightWallX + thickness / 2, length = Math.hypot(run, fall);
+  for (const sign of [-1,1]) {
+    for (let i=0; i<=5; i++) {
+      boundary.box("Neighbour wire bracket", "metal", [wireX+sign*.053-.132,flankTop+.108-i*fall/5,slopeStartZ+i*run/5-.012],
+        [.264,.024,.024], {tilt:sign*1.15});
+    }
+    boundary.box("Neighbour sloping wire", "metal", [wireX+sign*.11-length/2,flankTop-fall/2+.226,slopeStartZ+run/2-.005],
+      [length,.01,.01], {yaw:-Math.PI/2,tilt:-Math.atan2(fall,run)});
   }
+  const guardLength = frontWallZ - frontStepZ;
+  boundary.row("Neighbour garden guard post", "trim", [rightWallX+.05,sideTop,frontStepZ], [.08,.68,.07],
+    [0,0,(guardLength-.07)/10], 11);
+  boundary.box("Neighbour garden guard cap", "trim", [rightWallX+.03,sideTop+.68,frontStepZ], [.12,.08,guardLength]);
   boundary.copies("Rear entrance brick pillar", "brick", [[-2.25, -0.5, 20.75], [0.18, -0.5, 20.75]], [0.32, 1.85, 0.32]);
   const rearRailBase = walls.rearHeight - 0.5, rearSpan = rearRail.end - rearRail.start;
   boundary.row("Rear boundary rail post", "rail", [rearRail.start, rearRailBase, 20.86], [0.033, 0.63, 0.04],

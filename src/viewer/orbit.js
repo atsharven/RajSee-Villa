@@ -1,12 +1,13 @@
 // Shared mouse, touch and keyboard controls for both cameras.
-RajSee.bindOrbit = (canvas, { orbit, magnify, reset }) => {
+RajSee.bindOrbit = (canvas, { orbit, magnify, pan, reset }) => {
   const pointers = new Map();
+  canvas.addEventListener("contextmenu", event => event.preventDefault());
   function distance() {
     const [a, b] = pointers.values();
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
   canvas.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || pointers.size === 2) return;
+    if (![0,2].includes(event.button) || pointers.size === 2) return;
     canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   });
@@ -15,13 +16,19 @@ RajSee.bindOrbit = (canvas, { orbit, magnify, reset }) => {
     if (!previous) return;
     const before = pointers.size === 2 ? distance() : 0;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (before > 1) magnify(distance() / before);
-    else if (pointers.size === 1) orbit((event.clientX-previous.x)*0.009, (event.clientY-previous.y)*0.007);
+    const dx = event.clientX - previous.x, dy = event.clientY - previous.y;
+    if (pointers.size === 2) {
+      if (before > 1 && distance() > 1) magnify(distance() / before);
+      pan(dx / 2, dy / 2);
+    } else if (event.buttons === 2 || event.shiftKey) pan(dx, dy);
+    else orbit(dx * .007, dy * .006);
   });
   canvas.addEventListener("lostpointercapture", event => pointers.delete(event.pointerId));
   canvas.addEventListener("wheel", event => {
     event.preventDefault();
-    magnify(Math.exp(-Math.sign(event.deltaY) * 0.1));
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    const delta = event.deltaY * unit * (event.ctrlKey ? .01 : .0015);
+    magnify(Math.exp(Math.max(-.3, Math.min(.3, -delta))));
   }, { passive: false });
   const keys = {
     ArrowLeft: () => orbit(-0.12, 0), ArrowRight: () => orbit(0.12, 0),

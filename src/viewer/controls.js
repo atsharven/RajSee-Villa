@@ -1,155 +1,96 @@
-// One floor selection and one set of visibility controls for both renderers.
+// The active canvas owns navigation. Floor and display preferences are shared.
 RajSee.controls = (() => {
   const get = id => document.getElementById(id);
   const floors = get("floor-views"), boundary = get("boundary"), labels = get("labels");
-  const variant = get("variant"), furnished = get("furnished"), palette = get("finish");
-  let view = "villa";
-  function selectView(next) {
-    const button = [...floors.children].find(tab => tab.dataset.view === next);
-    if (!button || next === view) return;
-    view = next;
+  const angle = get("angle"), camera = get("real-camera");
+  const modes = {};
+  let view = "villa", real = false;
+  const active = () => real ? modes.realistic : modes.planning;
+
+  function updateCaption() {
+    const select = real ? camera : angle;
+    get("camera-name").textContent = select.selectedOptions[0]?.textContent;
+  }
+  function sync() {
+    updateCaption();
+    const whole = view === "villa";
+    get("light").classList.toggle("compact", !whole);
+    get("boundary-option").hidden = !whole;
+    get("labels-option").hidden = whole;
+    get("garden-option").hidden = !whole;
+    get("planning-settings").hidden = real;
+    get("lighting").hidden = get("light").hidden = !real;
+    get("compare-photo").hidden = !real || !whole;
+    get("planning").hidden = angle.hidden = real;
+    get("realistic").hidden = camera.hidden = !real;
+    get("planning-mode").setAttribute("aria-pressed", String(!real));
+    get("view-mode").setAttribute("aria-pressed", String(real));
+    const ready = Boolean(active());
+    get("scale").hidden = get("hint").hidden = real || !ready;
+    document.querySelector(".dock").hidden = !ready;
+    for (const el of document.querySelectorAll("#light, #compare-photo, #settings label, #save")) {
+      el.inert = !ready;
+    }
+  }
+  function register(canvas, navigation) {
+    modes[canvas.parentElement.id] = navigation;
+    sync();
+  }
+  floors.onclick = event => {
+    const button = event.target.closest("button");
+    if (!button || view === button.dataset.view) return;
+    view = button.dataset.view;
     for (const tab of floors.children) tab.setAttribute("aria-pressed", String(tab === button));
-    get("boundary-option").hidden = view !== "villa";
-    get("labels-option").hidden = view === "villa";
     floors.dispatchEvent(new Event("change"));
-  }
-  floors.addEventListener("click", event => selectView(event.target.closest("button")?.dataset.view));
-
-  const workspace = get("workspace"), inspector = get("model-inspector");
-  const panelToggles = [...document.querySelectorAll(".studio-rail button")];
-  let activePanel;
-  function showPanel(panel) {
-    const focusOnClose = activePanel;
-    activePanel = panel;
-    for (const button of panelToggles) {
-      const open = button.dataset.panel === activePanel;
-      button.setAttribute("aria-expanded", String(open));
-      get(button.getAttribute("aria-controls")).hidden = !open;
-      if (open) get("panel-title").textContent = button.textContent.trim();
-    }
-    inspector.hidden = !panel;
-    workspace.classList.toggle("has-inspector", Boolean(panel));
-    inspector.querySelector(".inspector-content:not([hidden])")?.scrollTo(0, 0);
-    if (!panel) panelToggles.find(button => button.dataset.panel === focusOnClose)?.focus();
-  }
-  for (const button of panelToggles) {
-    button.onclick = () => showPanel(activePanel === button.dataset.panel ? undefined : button.dataset.panel);
-  }
-  get("close-inspector").onclick = () => showPanel();
-  workspace.addEventListener("keydown", event => {
-    if (event.key === "Escape" && activePanel) showPanel();
-  });
-
-  const filesMenu = document.querySelector(".files-menu");
-  document.addEventListener("click", event => {
-    if (!filesMenu.contains(event.target)) filesMenu.open = false;
-  });
-  filesMenu.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !filesMenu.open) return;
-    filesMenu.open = false;
-    filesMenu.querySelector("summary").focus();
-  });
-
-  const configList = get("config-list"), configName = get("config-name"), configNote = get("config-status");
-  const configLoad = get("config-load");
-  const storageKey = "rajsee.configurations.v1";
-  const fieldIds = ["measure", "variant", "furnished", "finish", "boundary", "labels", "angle",
-    "real-light", "season", "real-garden", "real-details", "real-compare", "real-quality"];
-  const configurations = new Map();
-  const realistic = {};
-  function savedOverrides() {
-    try {
-      return JSON.parse(localStorage.getItem("rajsee.finish-studies.v1"))?.[palette.value] ?? {};
-    } catch { return {}; }
-  }
-  try {
-    for (const [name, config] of Object.entries(JSON.parse(localStorage.getItem(storageKey)) ?? {})) {
-      if (config && typeof config === "object") configurations.set(name, config);
-    }
-  } catch {
-    // A local file can still hold configurations in memory.
-  }
-  function refreshConfigs() {
-    configList.replaceChildren(...(configurations.size
-      ? [...configurations.keys()].map(name => new Option(name, name))
-      : [new Option("No saved configurations", "")]));
-    configList.disabled = configurations.size === 0;
-    configLoad.disabled = configurations.size === 0;
-  }
-  refreshConfigs();
-  function announce(text) {
-    configNote.hidden = false;
-    configNote.textContent = text;
-  }
-  get("config-save").onclick = () => {
-    const name = configName.value.trim();
-    if (!name) {
-      announce("Enter a configuration name.");
-      configName.focus();
-      return;
-    }
-    const fields = {};
-    for (const id of fieldIds) {
-      const field = get(id);
-      fields[id] = field.type === "checkbox" ? field.checked : field.value;
-    }
-    const camera = get("real-camera").value || realistic.camera;
-    const overrides = realistic.getOverrides?.() ?? realistic.overrides?.[palette.value] ?? savedOverrides();
-    configurations.set(name, { view, fields, camera, overrides });
-    refreshConfigs();
-    configList.value = name;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(configurations)));
-      announce("Saved “" + name + "”.");
-    } catch {
-      announce("Saved “" + name + "” for this session. Browser storage is unavailable.");
-    }
+    sync();
   };
-  configLoad.onclick = () => {
-    const name = configList.value, config = configurations.get(name);
-    selectView(config.view);
-    for (const id of fieldIds) {
-      const field = get(id);
-      const saved = config.fields?.[id];
-      const value = id === "real-quality" && saved === "balanced" ? "detail" : saved;
-      if (field.type === "checkbox" && typeof value === "boolean") field.checked = value;
-      else if ([...field.options ?? []].some(option => option.value === value && !option.hidden)) field.value = value;
-      else continue;
-      field.dispatchEvent(new Event("change"));
-    }
-    if (typeof config.camera === "string") {
-      realistic.camera = config.camera;
-      realistic.applyCamera?.();
-    }
-    if (config.overrides && typeof config.overrides === "object") {
-      realistic.overrides = { ...realistic.overrides, [palette.value]: config.overrides };
-      realistic.applyOverrides?.();
-    }
-    configName.value = name;
-    announce("Loaded “" + name + "”.");
+  get("planning-mode").onclick = () => { real = false; sync(); };
+  get("view-mode").onclick = () => { real = true; sync(); RajSee.openRealistic(); };
+
+  for (const select of [camera, angle]) select.addEventListener("change", updateCaption);
+  function step(delta) {
+    const select = real ? camera : angle;
+    select.selectedIndex = (select.selectedIndex + delta + select.length) % select.length;
+    select.dispatchEvent(new Event("change"));
+  }
+  get("prev").onclick = () => step(-1);
+  get("next").onclick = () => step(1);
+  get("out").onclick = () => active().magnify(1 / 1.2);
+  get("in").onclick = () => active().magnify(1.2);
+  get("reset").onclick = () => active().reset();
+  get("save").onclick = () => {
+    // Read the WebGL buffer immediately after drawing, then encode off the UI thread.
+    const canvas = get(real ? "real-canvas" : "model");
+    active().draw(canvas.clientWidth, canvas.clientHeight);
+    if (!active()) return;
+    const name = real ? camera.value + "-" + get("real-light").value : angle.value;
+    const filename = ["RajSee", view, name].join("-") + ".png";
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    });
+    get("settings").hidePopover();
   };
-  const expand = document.getElementById("expand-view");
-  const drawing = expand.closest(".drawing");
-  if (document.fullscreenEnabled && drawing.requestFullscreen) {
+
+  const expand = get("expand-view");
+  if (document.fullscreenEnabled) {
     expand.hidden = false;
     expand.onclick = async () => {
       try {
-        if (document.fullscreenElement === drawing) await document.exitFullscreen();
-        else await drawing.requestFullscreen();
-      } catch {
-        // Embedded previews can expose the API while denying a fullscreen request.
-        expand.hidden = true;
-      }
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch { expand.hidden = true; }
     };
     document.addEventListener("fullscreenchange", () => {
-      const expanded = document.fullscreenElement === drawing;
-      const label = expanded ? "Exit full screen" : "Full screen";
-      expand.setAttribute("aria-label", label);
-      expand.title = label;
-      expand.setAttribute("aria-pressed", String(expanded));
+      expand.title = document.fullscreenElement ? "Exit full screen" : "Full screen";
+      expand.setAttribute("aria-label", expand.title);
     });
   }
-  return { floors, boundary, labels, variant, furnished, palette, realistic, selectView, showPanel, get view() { return view; } };
+  return { get, floors, labels, boundary, register, get view() { return view; } };
 })();
 
 // Coalesce input and resize events. A hidden canvas has no drawable area.
